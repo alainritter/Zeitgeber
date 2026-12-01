@@ -48,12 +48,25 @@ interface Particle {
 /** 16×9-Raster des Bilds als Hex-Farben; leer, wenn Canvas nicht lesbar ist. */
 function sampleImage(img: HTMLImageElement): string[] {
   try {
-    const c = document.createElement('canvas');
-    c.width = 16;
-    c.height = 9;
-    const ctx = c.getContext('2d');
-    if (!ctx) return [];
-    ctx.drawImage(img, 0, 0, 16, 9);
+    // Stufenweise halbieren: ein direkter Sprung auf 16×9 trifft nur wenige Quellpixel
+    // und übersieht helle Stellen zwischen den Abtastpunkten.
+    let src: CanvasImageSource = img;
+    let w = img.naturalWidth || 1024;
+    let h = img.naturalHeight || 576;
+    let ctx: CanvasRenderingContext2D | null = null;
+    while (true) {
+      const last = w <= 32 && h <= 18;
+      w = last ? 16 : Math.ceil(w / 2);
+      h = last ? 9 : Math.ceil(h / 2);
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      ctx = c.getContext('2d');
+      if (!ctx) return [];
+      ctx.drawImage(src, 0, 0, w, h);
+      src = c;
+      if (last) break;
+    }
     const d = ctx.getImageData(0, 0, 16, 9).data;
     const out: string[] = [];
     for (let i = 0; i < d.length; i += 4) {
