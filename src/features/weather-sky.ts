@@ -11,7 +11,7 @@
  * im Cache), bleibt die normale Theme-Fläche stehen — nie eine leere Ansicht (§10).
  */
 
-import { phaseMix, scrimAlpha, skyImage, starAlpha, type LightPhase, type WeatherScene } from '../core/weather-scene';
+import { phaseMix, requiredScrim, scrimAlpha, skyImage, starAlpha, type LightPhase, type WeatherScene } from '../core/weather-scene';
 
 export interface SkyState {
   scene: WeatherScene;
@@ -20,6 +20,9 @@ export interface SkyState {
   gustKmh: number;
   /** Niederschlag in mm je 15 min. */
   precipMm: number;
+  /** Aktuelle Palette: Scrim-Farbe und Textfarbe für den Kontrast auf dem Bild. */
+  bg: string;
+  text: string;
 }
 
 const FADE_MS = 2000;
@@ -29,6 +32,8 @@ const FX_SCENES: WeatherScene[] = ['rain', 'snow', 'storm'];
 interface Stage {
   el: HTMLElement;
   imgs: Record<LightPhase, HTMLImageElement>;
+  /** 16×9-Stichprobe je geladenem Bild (Hex), für den Kontrast-Scrim. */
+  samples: Partial<Record<LightPhase, string[]>>;
   scene: WeatherScene;
 }
 
@@ -38,6 +43,26 @@ interface Particle {
   v: number; // px/s
   len: number; // Regenstrich bzw. Flockenradius
   phase: number;
+}
+
+/** 16×9-Raster des Bilds als Hex-Farben; leer, wenn Canvas nicht lesbar ist. */
+function sampleImage(img: HTMLImageElement): string[] {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 16;
+    c.height = 9;
+    const ctx = c.getContext('2d');
+    if (!ctx) return [];
+    ctx.drawImage(img, 0, 0, 16, 9);
+    const d = ctx.getImageData(0, 0, 16, 9).data;
+    const out: string[] = [];
+    for (let i = 0; i < d.length; i += 4) {
+      out.push(`#${[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`);
+    }
+    return out;
+  } catch {
+    return [];
+  }
 }
 
 const rand = (a: number, b: number): number => a + Math.random() * (b - a);
@@ -105,7 +130,7 @@ export class WeatherSky {
     const densityChanged = Math.round((this.state?.precipMm ?? 0) * 2) !== Math.round(next.precipMm * 2);
     this.state = next;
     if (sceneChanged || !this.stage) this.swapStage(next.scene);
-    this.applyMix(next.elevation);
+    this.applyMix(next);
     this.root.dataset.scene = next.scene;
     this.root.style.setProperty('--wsky-drift', `${next.gustKmh > 40 ? 45 : 90}s`);
     if (sceneChanged || densityChanged) this.buildParticles();
@@ -118,6 +143,7 @@ export class WeatherSky {
     const el = document.createElement('div');
     el.className = 'wsky__stage';
     const imgs = {} as Record<LightPhase, HTMLImageElement>;
+    const samples: Stage['samples'] = {};
     for (const phase of ['day', 'twilight', 'night'] as LightPhase[]) {
       const img = document.createElement('img');
       img.alt = '';
@@ -125,6 +151,9 @@ export class WeatherSky {
       img.style.opacity = '0';
       // Fehlt das Bild, bleibt die Ebene leer und die Theme-Fläche scheint durch (§10).
       img.addEventListener('error', () => img.remove());
+      img.addEventListener('load', () => {
+        samples[phase] = sampleImage(img);
+      });
       img.src = `${import.meta.env.BASE_URL}${skyImage(scene, phase)}`;
       imgs[phase] = img;
       el.appendChild(img);
@@ -132,17 +161,26 @@ export class WeatherSky {
     el.style.opacity = '0';
     this.stageHost.appendChild(el);
     const old = this.stage;
-    this.stage = { el, imgs, scene };
+    this.stage = { el, imgs, samples, scene };
     // Zwei Frames später einblenden, damit die Transition anspringt.
     requestAnimationFrame(() => requestAnimationFrame(() => (el.style.opacity = '1')));
     if (old) window.setTimeout(() => old.el.remove(), FADE_MS + 200);
   }
 
-  private applyMix(elevation: number): void {
+  private applyMix(state: SkyState): void {
     if (!this.stage) return;
-    const mix = phaseMix(elevation);
+    const mix = phaseMix(state.elevation);
     const { from, to, t } = mix;
-    this.root.style.setProperty('--wsky-scrim', scrimAlpha(mix, this.stage.scene).toFixed(3));
+    // Designter Scrim ist die Untergrenze; sichtbare Bilder können mehr verlangen,
+    // damit der Text auf ihrem hellsten/dunkelsten Pixel AA erreicht.
+    let scrim = scrimAlpha(mix, this.stage.scene);
+    for (const phase of [from, to]) {
+      const px = this.stage.samples[phase];
+      if (px && px.length > 0 && (phase === from ? 1 - t : t) > 0) {
+        scrim = Math.max(scrim, requiredScrim(px, state.bg, state.text));
+      }
+    }
+    this.root.style.setProperty('--wsky-scrim', scrim.toFixed(3));
     this.root.style.setProperty('--wsky-stars', starAlpha(mix, this.stage.scene).toFixed(3));
     for (const [phase, img] of Object.entries(this.stage.imgs) as [LightPhase, HTMLImageElement][]) {
       let o = 0;

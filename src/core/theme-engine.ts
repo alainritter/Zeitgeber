@@ -99,7 +99,7 @@ const hex = (h: string): [number, number, number] => [
   parseInt(h.slice(5, 7), 16),
 ];
 const toHex = (c: number): string => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, '0');
-const mixHex = (a: string, b: string, t: number): string => {
+export const mixHex = (a: string, b: string, t: number): string => {
   if (t <= 0) return a;
   if (t >= 1) return b;
   const [ar, ag, ab] = hex(a);
@@ -118,7 +118,7 @@ const relLuminance = (h: string): number => {
 };
 
 /** Kontrastverhältnis zweier Farben nach WCAG (1 = identisch, 21 = max). */
-const contrast = (a: string, b: string): number => {
+export const contrast = (a: string, b: string): number => {
   const la = relLuminance(a);
   const lb = relLuminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);

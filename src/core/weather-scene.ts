@@ -5,6 +5,8 @@
  * Die Zonengrenzen stammen aus der Theme-Engine, hier wird nur überblendet.
  */
 
+import { contrast, mixHex } from './theme-engine';
+
 export type WeatherScene = 'clear' | 'partly' | 'overcast' | 'fog' | 'rain' | 'snow' | 'storm';
 export type LightPhase = 'day' | 'twilight' | 'night';
 
@@ -74,4 +76,24 @@ const STAR_SCENES: Partial<Record<WeatherScene, number>> = { clear: 1, partly: 0
 export function starAlpha(mix: PhaseMix, scene: WeatherScene): number {
   const night = mix.from === 'night' ? 1 - mix.t : mix.to === 'night' ? mix.t : 0;
   return night * (STAR_SCENES[scene] ?? 0);
+}
+
+/**
+ * Kleinste Scrim-Deckkraft, bei der Text auf jedem Stichproben-Pixel des Bilds
+ * mindestens `min` Kontrast hat (Bisektion). Helle Fotos hinter heller Schrift
+ * bzw. dunkle hinter dunkler brauchen so mehr Scrim als die designten Werte
+ * (die bleiben die Untergrenze). Schafft es selbst volle Deckkraft nicht: 1.
+ */
+export function requiredScrim(pixels: string[], scrimColor: string, text: string, min = 4.5): number {
+  const ok = (a: number): boolean => pixels.every((p) => contrast(text, mixHex(p, scrimColor, a)) >= min);
+  if (ok(0)) return 0;
+  if (!ok(1)) return 1;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 16; i++) {
+    const mid = (lo + hi) / 2;
+    if (ok(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
 }

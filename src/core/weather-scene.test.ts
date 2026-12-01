@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { phaseMix, sceneForCode, scrimAlpha, skyImage, starAlpha, WEATHER_SCENES } from './weather-scene';
+import { phaseMix, requiredScrim, sceneForCode, scrimAlpha, skyImage, starAlpha, WEATHER_SCENES } from './weather-scene';
 
 describe('sceneForCode', () => {
   it.each([
@@ -78,5 +78,17 @@ describe('starAlpha', () => {
   it('blendet mit der Dämmerung ein', () => {
     expect(starAlpha(phaseMix(-4), 'clear')).toBe(0);
     expect(starAlpha(phaseMix(-8), 'clear')).toBeCloseTo(0.5);
+  });
+});
+
+describe('requiredScrim', () => {
+  it('helles Pixel + dunkler Scrim + weißer Text braucht viel Deckkraft', () => {
+    expect(requiredScrim(['#FFFFFF'], '#000000', '#FFFFFF')).toBeGreaterThan(0.5);
+  });
+  it('dunkles Pixel braucht keinen Scrim', () => {
+    expect(requiredScrim(['#101010'], '#000000', '#FFFFFF')).toBe(0);
+  });
+  it('das hellste Pixel entscheidet', () => {
+    expect(requiredScrim(['#101010', '#FFFFFF'], '#000000', '#FFFFFF')).toBeGreaterThan(0.5);
   });
 });

@@ -635,7 +635,7 @@ function render(now: Date): void {
   const { palette, nightness, sky } = paletteForElevation(devSky().elevation ?? sun?.horizontal.elevation ?? -90);
   applyPalette(palette, sky, nightness);
   wall?.setNightness(nightness);
-  updateSky(sun?.horizontal.elevation ?? -90);
+  updateSky(sun?.horizontal.elevation ?? -90, palette);
 
   // Ansicht (Achse B): Zifferblatt, Himmelskarte oder Objektliste
   const wrap = $('#view-wrap');
@@ -945,7 +945,7 @@ function toggleSky(row: HTMLElement): void {
 }
 
 /** Szene und Lichtphase aus aktuellem Wetter und Sonnenhöhe an die Ebene geben. */
-function updateSky(elevation: number): void {
+function updateSky(elevation: number, palette: { bg: string; text: string }): void {
   if (!sky?.enabled) return;
   const dev = devSky();
   const code = nowcast?.now.code ?? weather?.weatherCode;
@@ -957,6 +957,8 @@ function updateSky(elevation: number): void {
     elevation: dev.elevation ?? elevation,
     gustKmh: nowcast?.now.gustKmh ?? (dev.scene === 'storm' ? 60 : 0),
     precipMm: nowcast?.now.precipMm ?? (dev.scene && wet ? 1.5 : 0),
+    bg: palette.bg,
+    text: palette.text,
   });
 }
 
