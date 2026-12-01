@@ -8,6 +8,8 @@
   --secondary: #2b3a42;
   --text: #1a1a1a;
   --text-dim: #5e5e5e;
+  --good: #2e7d4f;
+  --fair: #8a5a00;
   --on-accent: #ffffff;
   --bg-top: var(--bg);
   --bg-bottom: var(--bg);
@@ -783,11 +785,11 @@ body {
 }
 
 .locbar__v[data-rating='good'] {
-  color: #4caf7d;
+  color: var(--good);
 }
 
 .locbar__v[data-rating='fair'] {
-  color: #d8a24a;
+  color: var(--fair);
 }
 
 .loc__pin {

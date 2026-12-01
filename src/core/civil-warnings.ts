@@ -78,9 +78,9 @@ export interface CivilWarning {
 }
 
 const SEVERITY_COLOR: Record<Severity, string> = {
-  Minor: '#D8A24A',
-  Moderate: '#E0793C',
-  Severe: '#C94F3D',
+  Minor: '#8A5A00',
+  Moderate: '#B04A12',
+  Severe: '#C0392B',
   Extreme: '#8B2F3A',
 };
 

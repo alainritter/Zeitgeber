@@ -858,6 +858,8 @@ function applyPalette(
   r.setProperty('--secondary', p.secondary);
   r.setProperty('--text', p.text);
   r.setProperty('--text-dim', p.textDim);
+  r.setProperty('--good', p.good);
+  r.setProperty('--fair', p.fair);
   r.setProperty('--on-accent', p.onAccent);
   // Das Datumsfeld ist ein natives <input>; sein Kalender-Icon zeichnet der
   // Browser nach `color-scheme`, nicht nach unseren Palette-Variablen. Die

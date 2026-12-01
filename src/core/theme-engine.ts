@@ -38,6 +38,9 @@ export interface Palette {
   secondary: string;
   text: string;
   textDim: string;
+  /** Bewertungsfarben (Wetter-Badge) als Text auf bg/surface. */
+  good: string;
+  fair: string;
   /** Textfarbe auf Akzent-Flächen (Buttons) — kontraststark in beiden Themes. */
   onAccent: string;
   /** Ringfarbe der Zone auf dem Zifferblatt. */
@@ -58,6 +61,8 @@ const DAY: Palette = {
   secondary: '#2B3A42',
   text: '#1A1A1A',
   textDim: '#5E5E5E',
+  good: '#2E7D4F',
+  fair: '#8A5A00',
   onAccent: '#FFFFFF',
   ringDay: '#FBD07A',
   ringGolden: '#F0A05A',
@@ -75,6 +80,8 @@ const NIGHT: Palette = {
   secondary: '#8D6FE7',
   text: '#ECECEC',
   textDim: '#A6ACBA',
+  good: '#4CAF7D',
+  fair: '#D8A24A',
   onAccent: '#08221D',
   // Natürlicher Sonnenuntergangs-Verlauf (Gold → Amber → Rosé → Violett →
   // Indigo → Nachtblau), gedimmt für den dunklen Grund. Kein Grün.
@@ -297,6 +304,8 @@ export function paletteForElevation(
   // werden zum Text hin gezogen, bis sie auf jedem Grund tragen.
   palette.textDim = ensureContrastAll(preferWhite ? NIGHT.textDim : DAY.textDim, grounds, 4.5, palette.text);
   palette.accent = ensureContrastAll(palette.accent, grounds, 4.5, palette.text);
+  palette.good = ensureContrastAll(palette.good, grounds, 4.5, palette.text);
+  palette.fair = ensureContrastAll(palette.fair, grounds, 4.5, palette.text);
   palette.secondary = ensureContrastAll(palette.secondary, grounds.slice(0, 6), 3, palette.text);
 
   // Text auf Akzentflächen an die tatsächlich gemischte Akzentfarbe koppeln.

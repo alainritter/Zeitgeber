@@ -82,6 +82,8 @@ function violations(el: number): string[] {
   check('text', p.text, grounds, 4.5);
   check('textDim', p.textDim, grounds, 4.5);
   check('accent', p.accent, grounds, 4.5);
+  check('good', p.good, [p.bg, p.surface], 4.5);
+  check('fair', p.fair, [p.bg, p.surface], 4.5);
   check('secondary', p.secondary, [p.bg, ...skyStops(sky)], 3);
   check('onAccent', p.onAccent, [p.accent], 4.5);
   return out;
