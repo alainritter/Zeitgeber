@@ -135,28 +135,39 @@ const smallestPassing = (test: (t: number) => boolean): number => {
   return hi;
 };
 
+/** Fünf Stützstellen eines Verlaufs — die sRGB-Mischung ist nicht garantiert
+ * monoton in der Leuchtdichte, die Enden allein reichen für die Prüfung nicht. */
+const gradientStops = (top: string, bottom: string): string[] =>
+  [0, 0.25, 0.5, 0.75, 1].map((t) => mixHex(top, bottom, t));
+
+/** Schlechtester Kontrast einer Farbe über mehrere mögliche Gründe. */
+const worstContrast = (fg: string, bgs: string[]): number => Math.min(...bgs.map((b) => contrast(fg, b)));
+
 /**
- * Hält eine (gedämpfte) Farbe lesbar: reicht der Kontrast zum Grund nicht,
- * wird sie fein zum kräftigen Anker gezogen, bis das Ziel erreicht ist.
+ * Hält eine (gedämpfte) Farbe auf allen Gründen lesbar: reicht der Kontrast
+ * nicht, wird sie fein zum kräftigen Anker gezogen, bis das Ziel erreicht ist.
  */
-const ensureContrast = (color: string, bg: string, min: number, anchor: string): string => {
-  if (contrast(color, bg) >= min) return color;
-  const t = smallestPassing((t) => contrast(mixHex(color, anchor, t), bg) >= min);
+const ensureContrastAll = (color: string, bgs: string[], min: number, anchor: string): string => {
+  if (worstContrast(color, bgs) >= min) return color;
+  const t = smallestPassing((t) => worstContrast(mixHex(color, anchor, t), bgs) >= min);
   return mixHex(color, anchor, t);
 };
 
 /**
- * Gegenstück zu ensureContrast: statt die Textfarbe aufzuhellen, wird hier
- * der (bunte) Hintergrund fein Richtung Schwarz gezogen, bis weißer Text
- * darauf lesbar ist. So bleibt der Farbton der Dämmerungszone erkennbar,
- * statt ihn durch reines Aufhellen des Texts zu verlieren.
+ * Gegenstück zu ensureContrastAll: statt die Textfarbe zu ändern, wird der
+ * (bunte) Grund fein von der Textfarbe weggezogen (helle Schrift → Richtung
+ * Schwarz, dunkle → Richtung Weiß), bis der Text darauf lesbar ist. So
+ * bleibt der Farbton der Dämmerungszone erkennbar. `grounds` bildet aus dem
+ * verschobenen Gründe (bei Verläufen die Stützstellen; die Mischung ist
+ * linear, also darf jede Stützstelle einzeln verschoben werden).
  */
-const darkenForContrast = (bg: string, fg: string, min: number): string => {
-  if (contrast(fg, bg) >= min) return bg;
-  const t = smallestPassing((t) => contrast(fg, mixHex(bg, '#000000', t)) >= min);
-  const out = mixHex(bg, '#000000', t);
-  return out;
-};
+const awayFrom = (fg: string): string => (relLuminance(fg) > 0.5 ? '#000000' : '#FFFFFF');
+
+const pushGroundsForContrast = (fg: string, min: number, grounds: string[]): number =>
+  smallestPassing((t) => worstContrast(fg, grounds.map((g) => mixHex(g, awayFrom(fg), t))) >= min);
+
+const adjustBgForContrast = (bg: string, fg: string, min: number): string =>
+  mixHex(bg, awayFrom(fg), pushGroundsForContrast(fg, min, [bg]));
 
 /**
  * Hintergrund entlang der Dämmerungszonen (§12): dieselben Ringfarben, die
@@ -208,20 +219,18 @@ const skyGradient = (
     bottom: mixHex(DAY.bg, palette.ringGolden, warmth * 0.22),
   };
   const nightSky = {
-    top: darkenForContrast(zoneBackground(elevation - SKY_SPREAD, palette), textColor, 4.5),
-    bottom: darkenForContrast(
-      zoneBackground(Math.min(elevation + SKY_SPREAD, 6), palette),
-      textColor,
-      4.5,
-    ),
+    top: zoneBackground(elevation - SKY_SPREAD, palette),
+    bottom: zoneBackground(Math.min(elevation + SKY_SPREAD, 6), palette),
   };
   // Stetig statt eines harten Kippens an der Tag/Nacht-Grenze (elevation = 6°):
   // dieselbe `nightness`-Rampe wie beim Rest der Palette blendet zwischen der
-  // blassen Tagesformel und der kontrastgezwungenen Nachtformel.
-  return {
-    top: mixHex(daySky.top, nightSky.top, nightness),
-    bottom: mixHex(daySky.bottom, nightSky.bottom, nightness),
-  };
+  // blassen Tagesformel und der Nachtformel.
+  const top = mixHex(daySky.top, nightSky.top, nightness);
+  const bottom = mixHex(daySky.bottom, nightSky.bottom, nightness);
+  // Erst nach dem Mischen nachziehen (sonst weicht die Mischung es wieder
+  // auf): beide Enden gemeinsam, bis alle Stützstellen den Text tragen.
+  const t = pushGroundsForContrast(textColor, 4.5, gradientStops(top, bottom));
+  return { top: mixHex(top, awayFrom(textColor), t), bottom: mixHex(bottom, awayFrom(textColor), t) };
 };
 
 /** Kubische Ease-Kurve (glatte Enden) für den Tag/Nacht-Übergang. */
@@ -264,34 +273,38 @@ export function paletteForElevation(
   // Bunte Zonenfarben (v.a. Golden Hour) reichen an Helligkeit oft nicht aus,
   // um mit weißem Text AA zu erreichen — dieses Nachdunkeln ebenfalls weich
   // einblenden statt abrupt zuzuschlagen.
-  const darkBg = darkenForContrast(dayBg, NIGHT.text, 4.5);
+  const darkBg = adjustBgForContrast(dayBg, NIGHT.text, 4.5);
   palette.bg = mixHex(dayBg, darkBg, ease);
 
   // Textfarbe: Schwarz oder Weiß, je nachdem was gegen den tatsächlichen
   // Hintergrund mehr Kontrast bringt — nicht an einer festen Sonnenhöhe
   // festgemacht (siehe Funktionskommentar oben).
   const preferWhite = contrast('#FFFFFF', palette.bg) > contrast('#000000', palette.bg);
-  palette.text = ensureContrast(
+  palette.text = ensureContrastAll(
     preferWhite ? NIGHT.text : DAY.text,
-    palette.bg,
+    [palette.bg],
     4.5,
     preferWhite ? '#FFFFFF' : '#000000',
   );
-  // Gedämpfter Text bleibt gedämpft, aber garantiert lesbar (Ziel ~AA für Fließtext).
-  palette.textDim = ensureContrast(preferWhite ? NIGHT.textDim : DAY.textDim, palette.bg, 4, palette.text);
 
-  // Karten/Flächen (surface) folgen demselben weichen Kurs wie der Grund —
-  // sonst bleibt die Fläche zu hell für den gedämpften Text.
-  const darkSurface = darkenForContrast(palette.surface, palette.textDim, 3);
-  palette.surface = mixHex(palette.surface, darkSurface, ease);
+  // Der sichtbare Verlauf (--bg-top/--bg-bottom) und Karten tragen denselben
+  // Text — also bekommen sie dieselbe Garantie wie bg.
+  const sky = skyGradient(elevation, palette, nightness, palette.text);
+  palette.surface = adjustBgForContrast(palette.surface, palette.text, 4.5);
+  const grounds = [palette.bg, ...gradientStops(sky.top, sky.bottom), palette.surface];
+
+  // Gedämpfter Text, Akzent (wird auch als Textfarbe benutzt) und Grafikfarbe
+  // werden zum Text hin gezogen, bis sie auf jedem Grund tragen.
+  palette.textDim = ensureContrastAll(preferWhite ? NIGHT.textDim : DAY.textDim, grounds, 4.5, palette.text);
+  palette.accent = ensureContrastAll(palette.accent, grounds, 4.5, palette.text);
+  palette.secondary = ensureContrastAll(palette.secondary, grounds.slice(0, 6), 3, palette.text);
 
   // Text auf Akzentflächen an die tatsächlich gemischte Akzentfarbe koppeln.
-  palette.onAccent =
+  const onAccent =
     contrast(DAY.onAccent, palette.accent) >= contrast(NIGHT.onAccent, palette.accent)
       ? DAY.onAccent
       : NIGHT.onAccent;
-
-  const sky = skyGradient(elevation, palette, nightness, palette.text);
+  palette.onAccent = ensureContrastAll(onAccent, [palette.accent], 4.5, awayFrom(palette.accent));
 
   return { palette, nightness, sky };
 }
