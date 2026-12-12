@@ -10,6 +10,7 @@ export default defineConfig({
   css: { postcss: {} },
   // Eigener Port: 5173 kollidiert mit anderen Vite-Projekten (Service Worker der PWA).
   server: { port: 5181, strictPort: true },
+  worker: { format: 'es' },
   build: {
     target: 'es2022',
     outDir: 'dist',
