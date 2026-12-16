@@ -632,8 +632,8 @@ function render(now: Date): void {
   const moon = objects.find((o) => o.kind === 'moon');
 
   const tz = utcOffsetMinutes(now, location.timeZone);
-  const { palette, nightness, sky } = paletteForElevation(devSky().elevation ?? sun?.horizontal.elevation ?? -90);
-  applyPalette(palette, sky, nightness);
+  const { palette, nightness, sky: gradient } = paletteForElevation(devSky().elevation ?? sun?.horizontal.elevation ?? -90);
+  applyPalette(palette, gradient, nightness);
   wall?.setNightness(nightness);
   updateSky(sun?.horizontal.elevation ?? -90, palette);
 
@@ -696,6 +696,7 @@ function render(now: Date): void {
   renderWeather(moon);
   renderInfoCards(now);
   updateTimebar(now);
+  sky?.adaptZones();
 }
 
 /** Dauer-Karten der eingeschalteten Info-Module (§7.4) — reine Ableitung aus
@@ -945,7 +946,7 @@ function toggleSky(row: HTMLElement): void {
 }
 
 /** Szene und Lichtphase aus aktuellem Wetter und Sonnenhöhe an die Ebene geben. */
-function updateSky(elevation: number, palette: { bg: string; text: string }): void {
+function updateSky(elevation: number, palette: { bg: string; text: string; textDim: string }): void {
   if (!sky?.enabled) return;
   const dev = devSky();
   const code = nowcast?.now.code ?? weather?.weatherCode;
@@ -959,6 +960,7 @@ function updateSky(elevation: number, palette: { bg: string; text: string }): vo
     precipMm: nowcast?.now.precipMm ?? (dev.scene && wet ? 1.5 : 0),
     bg: palette.bg,
     text: palette.text,
+    textDim: palette.textDim,
   });
 }
 

@@ -3,7 +3,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { phaseMix, requiredScrim, sceneForCode, scrimAlpha, skyImage, starAlpha, WEATHER_SCENES } from './weather-scene';
+import { contrast } from './theme-engine';
+import { adaptText, phaseMix, requiredScrim, sceneForCode, scrimAlpha, skyImage, starAlpha, WEATHER_SCENES } from './weather-scene';
 
 describe('sceneForCode', () => {
   it.each([
@@ -90,5 +91,20 @@ describe('requiredScrim', () => {
   });
   it('das hellste Pixel entscheidet', () => {
     expect(requiredScrim(['#101010', '#FFFFFF'], '#000000', '#FFFFFF')).toBeGreaterThan(0.5);
+  });
+});
+
+describe('adaptText', () => {
+  it('lässt ausreichend lesbaren Text unverändert', () => {
+    expect(adaptText(['#FFFFFF'], '#FFFFFF', 0, '#1A1A1A')).toBe('#1A1A1A');
+  });
+  it('dunkelt graue Schrift auf mittlerem Blau ab, bis AA erreicht ist', () => {
+    const out = adaptText(['#5090C8', '#FFFFFF'], '#FFFFFF', 0, '#5E5E5E');
+    expect(contrast(out, '#5090C8')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(out, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+  });
+  it('hellt helle Schrift auf dunklem Grund auf', () => {
+    const out = adaptText(['#101820'], '#000000', 0, '#6A6A6A');
+    expect(contrast(out, '#101820')).toBeGreaterThanOrEqual(4.5);
   });
 });

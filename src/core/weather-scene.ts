@@ -97,3 +97,27 @@ export function requiredScrim(pixels: string[], scrimColor: string, text: string
   }
   return hi;
 }
+
+/**
+ * Schriftfarbe an das sichtbare Bild anpassen: Reicht der Kontrast auf einem Stichproben-Pixel
+ * (mit Scrim darüber) nicht, wird die Farbe fein zu Schwarz bzw. Weiß gezogen (Richtung der Seite, auf der
+ * die Gründe mehr Kontrast hergeben), bis überall `min` erreicht ist. Gedämpfter Text
+ * (`--text-dim`) fällt sonst auf hellen Wolken und mittlerem Blau unter AA.
+ */
+export function adaptText(pixels: string[], scrimColor: string, scrim: number, text: string, min = 4.5): string {
+  if (pixels.length === 0) return text;
+  const grounds = pixels.map((p) => mixHex(p, scrimColor, scrim));
+  const ok = (c: string): boolean => grounds.every((g) => contrast(c, g) >= min);
+  if (ok(text)) return text;
+  const worst = (c: string): number => Math.min(...grounds.map((g) => contrast(c, g)));
+  const anchor = worst('#000000') >= worst('#FFFFFF') ? '#000000' : '#FFFFFF';
+  if (!ok(anchor)) return anchor;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 16; i++) {
+    const mid = (lo + hi) / 2;
+    if (ok(mixHex(text, anchor, mid))) hi = mid;
+    else lo = mid;
+  }
+  return mixHex(text, anchor, hi);
+}

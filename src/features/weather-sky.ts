@@ -11,7 +11,7 @@
  * im Cache), bleibt die normale Theme-Fläche stehen — nie eine leere Ansicht (§10).
  */
 
-import { phaseMix, requiredScrim, scrimAlpha, skyImage, starAlpha, type LightPhase, type WeatherScene } from '../core/weather-scene';
+import { adaptText, phaseMix, requiredScrim, scrimAlpha, skyImage, starAlpha, type LightPhase, type WeatherScene } from '../core/weather-scene';
 
 export interface SkyState {
   scene: WeatherScene;
@@ -23,17 +23,25 @@ export interface SkyState {
   /** Aktuelle Palette: Scrim-Farbe und Textfarbe für den Kontrast auf dem Bild. */
   bg: string;
   text: string;
+  textDim: string;
 }
 
 const FADE_MS = 2000;
 const FRAME_MS = 1000 / 30;
 const FX_SCENES: WeatherScene[] = ['rain', 'snow', 'storm'];
+const FINE_COLS = 48;
+const FINE_ROWS = 27;
+/** Textbereiche, die ihre Schriftfarbe lokal nach dem Bild dahinter wählen. */
+const TONE_ZONES =
+  '.info-card__head, .info-card__body > *, .sky__cell, .readout__legal, .readout__solar, .offset, .offset__explain, .locbar__cell, .brand__tag, .chip, .seg__btn';
 
 interface Stage {
   el: HTMLElement;
   imgs: Record<LightPhase, HTMLImageElement>;
   /** 16×9-Stichprobe je geladenem Bild (Hex), für den Kontrast-Scrim. */
   samples: Partial<Record<LightPhase, string[]>>;
+  /** Feineres Raster (FINE_COLS×FINE_ROWS) je Bild für die lokale Schriftfarbe. */
+  fine: Partial<Record<LightPhase, string[]>>;
   scene: WeatherScene;
 }
 
@@ -45,19 +53,19 @@ interface Particle {
   phase: number;
 }
 
-/** 16×9-Raster des Bilds als Hex-Farben; leer, wenn Canvas nicht lesbar ist. */
-function sampleImage(img: HTMLImageElement): string[] {
+/** cols×rows-Raster des Bilds als Hex-Farben; leer, wenn Canvas nicht lesbar ist. */
+function sampleImage(img: HTMLImageElement, cols: number, rows: number): string[] {
   try {
-    // Stufenweise halbieren: ein direkter Sprung auf 16×9 trifft nur wenige Quellpixel
+    // Stufenweise halbieren: ein direkter Sprung aufs Zielraster trifft nur wenige Quellpixel
     // und übersieht helle Stellen zwischen den Abtastpunkten.
     let src: CanvasImageSource = img;
     let w = img.naturalWidth || 1024;
     let h = img.naturalHeight || 576;
     let ctx: CanvasRenderingContext2D | null = null;
     while (true) {
-      const last = w <= 32 && h <= 18;
-      w = last ? 16 : Math.ceil(w / 2);
-      h = last ? 9 : Math.ceil(h / 2);
+      const last = w <= cols * 2 && h <= rows * 2;
+      w = last ? cols : Math.ceil(w / 2);
+      h = last ? rows : Math.ceil(h / 2);
       const c = document.createElement('canvas');
       c.width = w;
       c.height = h;
@@ -67,7 +75,7 @@ function sampleImage(img: HTMLImageElement): string[] {
       src = c;
       if (last) break;
     }
-    const d = ctx.getImageData(0, 0, 16, 9).data;
+    const d = ctx.getImageData(0, 0, cols, rows).data;
     const out: string[] = [];
     for (let i = 0; i < d.length; i += 4) {
       out.push(`#${[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`);
@@ -88,6 +96,8 @@ export class WeatherSky {
   private ctx: CanvasRenderingContext2D | null;
   private stage: Stage | null = null;
   private state: SkyState | null = null;
+  private scrim = 0;
+  private zonePending = false;
   private particles: Particle[] = [];
   private raf: number | null = null;
   private lastFrame = 0;
@@ -117,15 +127,33 @@ export class WeatherSky {
     parent.prepend(this.root);
     this.ctx = this.canvas.getContext('2d');
 
-    new ResizeObserver(() => this.resize()).observe(this.root);
+    new ResizeObserver(() => {
+      this.resize();
+      this.adaptZones();
+    }).observe(this.root);
+    // Die Spalten scrollen einzeln: Der Bereich wandert über das Bild, die Farbe muss folgen.
+    document.addEventListener(
+      'scroll',
+      () => {
+        if (this.zonePending || !this.enabled) return;
+        this.zonePending = true;
+        requestAnimationFrame(() => {
+          this.zonePending = false;
+          this.adaptZones();
+        });
+      },
+      { capture: true, passive: true },
+    );
     document.addEventListener('visibilitychange', () => this.syncLoop());
     this.reduceMotion.addEventListener('change', () => this.syncLoop());
   }
 
   setEnabled(on: boolean): void {
     this.root.hidden = !on;
-    if (!on) this.stopLoop();
-    else {
+    if (!on) {
+      this.stopLoop();
+      this.adaptZones();
+    } else {
       this.resize();
       this.syncLoop();
     }
@@ -157,6 +185,7 @@ export class WeatherSky {
     el.className = 'wsky__stage';
     const imgs = {} as Record<LightPhase, HTMLImageElement>;
     const samples: Stage['samples'] = {};
+    const fine: Stage['fine'] = {};
     for (const phase of ['day', 'twilight', 'night'] as LightPhase[]) {
       const img = document.createElement('img');
       img.alt = '';
@@ -165,7 +194,9 @@ export class WeatherSky {
       // Fehlt das Bild, bleibt die Ebene leer und die Theme-Fläche scheint durch (§10).
       img.addEventListener('error', () => img.remove());
       img.addEventListener('load', () => {
-        samples[phase] = sampleImage(img);
+        samples[phase] = sampleImage(img, 16, 9);
+        fine[phase] = sampleImage(img, FINE_COLS, FINE_ROWS);
+        this.adaptZones();
       });
       img.src = `${import.meta.env.BASE_URL}${skyImage(scene, phase)}`;
       imgs[phase] = img;
@@ -174,7 +205,7 @@ export class WeatherSky {
     el.style.opacity = '0';
     this.stageHost.appendChild(el);
     const old = this.stage;
-    this.stage = { el, imgs, samples, scene };
+    this.stage = { el, imgs, samples, fine, scene };
     // Zwei Frames später einblenden, damit die Transition anspringt.
     requestAnimationFrame(() => requestAnimationFrame(() => (el.style.opacity = '1')));
     if (old) window.setTimeout(() => old.el.remove(), FADE_MS + 200);
@@ -194,6 +225,8 @@ export class WeatherSky {
       }
     }
     this.root.style.setProperty('--wsky-scrim', scrim.toFixed(3));
+    this.scrim = scrim;
+    this.adaptZones();
     this.root.style.setProperty('--wsky-stars', starAlpha(mix, this.stage.scene).toFixed(3));
     for (const [phase, img] of Object.entries(this.stage.imgs) as [LightPhase, HTMLImageElement][]) {
       let o = 0;
@@ -204,6 +237,59 @@ export class WeatherSky {
       if (img.style.opacity !== s) img.style.opacity = s;
       // Unsichtbare Phasenbilder nicht mitanimieren (Akku, §8).
       img.style.animationPlayState = o > 0 ? 'running' : 'paused';
+    }
+  }
+
+  /**
+   * Schriftfarbe je Textbereich nach dem Bild dahinter: Die Zellen des feinen Rasters unter dem
+   * Bereich (Cover-Abbildung, eine Zelle Rand für die Drift) bestimmen, ob `--text` und
+   * `--text-dim` dort dunkler oder heller werden müssen, damit sie AA erreichen. Ein globaler Wert
+   * kann das nicht leisten: Auf einem Foto mit Wolken und Blau liegt kein Grau überall über 4,5.
+   * Aufrufen nach jedem Render (Karten werden neu gebaut), bei Scroll und Größenänderung.
+   */
+  adaptZones(): void {
+    const st = this.state;
+    const stage = this.stage;
+    const zones = document.querySelectorAll<HTMLElement>(TONE_ZONES);
+    const rr = this.root.getBoundingClientRect();
+    const mix = st ? phaseMix(st.elevation) : null;
+    const grids: string[][] = [];
+    if (this.enabled && st && stage && mix && rr.width > 0 && rr.height > 0) {
+      for (const phase of [mix.from, mix.to]) {
+        const g = stage.fine[phase];
+        if (g && g.length === FINE_COLS * FINE_ROWS && (phase === mix.from ? 1 - mix.t : mix.t) > 0) grids.push(g);
+      }
+    }
+    if (grids.length === 0 || !st) {
+      for (const el of zones) {
+        el.style.removeProperty('--text');
+        el.style.removeProperty('--text-dim');
+      }
+      return;
+    }
+    // object-fit: cover — Bild füllt die Ebene, Überstand mittig beschnitten.
+    const iw = 16;
+    const ih = 9;
+    const k = Math.max(rr.width / iw, rr.height / ih);
+    const offX = (rr.width - iw * k) / 2;
+    const offY = (rr.height - ih * k) / 2;
+    const toCol = (x: number): number => Math.min(FINE_COLS - 1, Math.max(0, Math.floor(((x - rr.left - offX) / (iw * k)) * FINE_COLS)));
+    const toRow = (y: number): number => Math.min(FINE_ROWS - 1, Math.max(0, Math.floor(((y - rr.top - offY) / (ih * k)) * FINE_ROWS)));
+    for (const el of zones) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.bottom < rr.top || r.top > rr.bottom) continue;
+      const c0 = Math.max(0, toCol(r.left) - 1);
+      const c1 = Math.min(FINE_COLS - 1, toCol(r.right) + 1);
+      const r0 = Math.max(0, toRow(r.top) - 1);
+      const r1 = Math.min(FINE_ROWS - 1, toRow(r.bottom) + 1);
+      const px: string[] = [];
+      for (const g of grids) for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) px.push(g[y * FINE_COLS + x]);
+      const text = adaptText(px, st.bg, this.scrim, st.text, 7);
+      const dim = adaptText(px, st.bg, this.scrim, st.textDim, 4.5);
+      if (text === st.text) el.style.removeProperty('--text');
+      else el.style.setProperty('--text', text);
+      if (dim === st.textDim) el.style.removeProperty('--text-dim');
+      else el.style.setProperty('--text-dim', dim);
     }
   }
 

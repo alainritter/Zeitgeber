@@ -8,6 +8,8 @@ Versionierung nach [SemVer](https://semver.org/lang/de/).
 
 ### Hinzugefügt
 
+- Wetterhimmel: Schriftfarbe (`--text`, `--text-dim`) richtet sich je Textbereich nach der
+  Helligkeit des Bilds dahinter und folgt beim Scrollen (AA auf Wolken wie auf Blau)
 - Wetterhimmel: abschaltbare Hintergrundebene mit Himmelsbild je Wetter und
   Sonnenstand, Regen-, Schnee-, Nebel- und Blitzeffekt (Spec §28)
 - Wetter-Hinweise als Push-Kategorie (Sonne, Wind, Sturm, Regen) und Hinweis in
