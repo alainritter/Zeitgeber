@@ -5,7 +5,7 @@ import { sunPosition } from './astro-engine';
 /** Kontrastverhältnis nach WCAG 2.1 (Duplikat der internen Formel für den Test). */
 function contrast(a: string, b: string): number {
   const lum = (h: string): number => {
-    const parts = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const parts = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
     const lin = (c: number): number => {
       const s = c / 255;
       return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -32,7 +32,9 @@ describe('paletteForElevation — Lesbarkeit über den ganzen Tageslauf', () => 
   it('Text auf Akzentflächen bleibt lesbar', () => {
     for (const el of elevations) {
       const { palette } = paletteForElevation(el);
-      expect(contrast(palette.onAccent, palette.accent), `onAccent@${el}°`).toBeGreaterThanOrEqual(3);
+      expect(contrast(palette.onAccent, palette.accent), `onAccent@${el}°`).toBeGreaterThanOrEqual(
+        3
+      );
     }
   });
 
@@ -59,13 +61,15 @@ describe('paletteForElevation — Lesbarkeit über den ganzen Tageslauf', () => 
 function mix(a: string, b: string, t: number): string {
   const p = (h: string, i: number): number => parseInt(h.slice(i, i + 2), 16);
   const c = (i: number): string =>
-    Math.round(p(a, i) + (p(b, i) - p(a, i)) * t).toString(16).padStart(2, '0');
+    Math.round(p(a, i) + (p(b, i) - p(a, i)) * t)
+      .toString(16)
+      .padStart(2, '0');
   return `#${c(1)}${c(3)}${c(5)}`;
 }
 
 /** Stützstellen des sichtbaren Verlaufs top→bottom. */
 function skyStops(sky: { top: string; bottom: string }): string[] {
-  return [0, 0.25, 0.5, 0.75, 1].map((t) => mix(sky.top, sky.bottom, t));
+  return [0, 0.25, 0.5, 0.75, 1].map(t => mix(sky.top, sky.bottom, t));
 }
 
 /** Alle Kontrastpaare einer Palette; liefert Verstöße als Text. */

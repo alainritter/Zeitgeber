@@ -46,7 +46,10 @@ rows.sort((a, b) => b.pop - a.pop);
 // sobald jemand einen Ort ausserhalb der eigenen Zeitzone sucht (z. B. New York
 // von Europa aus). `geo-tz` arbeitet offline anhand der Zeitzonengrenzen.
 const packed = rows
-  .map((r) => `${r.name}|${r.lat.toFixed(3)}|${r.lon.toFixed(3)}|${r.cc}|${findTimeZone(r.lat, r.lon)[0]}`)
+  .map(
+    r =>
+      `${r.name}|${r.lat.toFixed(3)}|${r.lon.toFixed(3)}|${r.cc}|${findTimeZone(r.lat, r.lon)[0]}`
+  )
   .join('\n');
 
 const out = `/**

@@ -9,7 +9,7 @@ Astronomisch korrekte Sonnenuhr: zeigt nicht die Zeitzone, sondern den tatsächl
 
 ## Warum
 
-Fast jede Uhr kennt nur die Zeitzone, nicht den Ort. Zeitgeber zeigt beide Seiten: soziale Zeit und echte Lichtumgebung. Dazu kommt der soziale Jetlag (Abstand zwischen sozialem und biologischem Rhythmus, nach dem Munich Chronotype Questionnaire). Wer spät schläft *und* am Westrand einer Zeitzone lebt, sieht den kombinierten Gesamtversatz auf einem Zifferblatt. Optionale Module (Outdoor, Solarertrag, Himmelskarte, Satelliten u. a.) sind standardmäßig aus, siehe [`docs/features.md`](./docs/features.md).
+Fast jede Uhr kennt nur die Zeitzone, nicht den Ort. Zeitgeber zeigt beide Seiten: soziale Zeit und echte Lichtumgebung. Dazu kommt der soziale Jetlag (Abstand zwischen sozialem und biologischem Rhythmus, nach dem Munich Chronotype Questionnaire). Wer spät schläft _und_ am Westrand einer Zeitzone lebt, sieht den kombinierten Gesamtversatz auf einem Zifferblatt. Optionale Module (Outdoor, Solarertrag, Himmelskarte, Satelliten u. a.) sind standardmäßig aus, siehe [`docs/features.md`](./docs/features.md).
 
 ## Starten
 
@@ -23,14 +23,14 @@ Build: `npm run build`, native App: `cd native && npm install && npx expo start`
 
 ## Wissenschaftliche Grundlage
 
-| Domäne | Methode |
-|---|---|
-| Sonnenposition, Auf-/Untergang, Dämmerung | NOAA-Algorithmus (VSOP87-Ableitung), Refraktion |
-| Mondposition, Phase | Schlyter-Näherung inkl. Hauptperturbationen |
-| Planeten | Keplersche Bahnelemente, geozentrisch |
-| Fixsterne | J2000-Katalog, Transformation über Greenwich Sidereal Time |
-| Chronotyp, sozialer Jetlag | Munich Chronotype Questionnaire (Roenneberg/Wittmann) |
-| Zeitzonen | IANA über `Intl` |
+| Domäne                                    | Methode                                                    |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| Sonnenposition, Auf-/Untergang, Dämmerung | NOAA-Algorithmus (VSOP87-Ableitung), Refraktion            |
+| Mondposition, Phase                       | Schlyter-Näherung inkl. Hauptperturbationen                |
+| Planeten                                  | Keplersche Bahnelemente, geozentrisch                      |
+| Fixsterne                                 | J2000-Katalog, Transformation über Greenwich Sidereal Time |
+| Chronotyp, sozialer Jetlag                | Munich Chronotype Questionnaire (Roenneberg/Wittmann)      |
+| Zeitzonen                                 | IANA über `Intl`                                           |
 
 **Keine** astrologischen, esoterischen oder Solunar-Inhalte. Wissenschaftliche
 Korrektheit ist die Grundlage des Vertrauens in dieses Projekt.

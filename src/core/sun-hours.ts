@@ -12,7 +12,7 @@ import { sunPosition, sunTimes } from './astro-engine';
 
 const DEG = 180 / Math.PI;
 
-export interface Obstacle {
+interface Obstacle {
   /** Richtung des Hindernisses, Grad von Nord. */
   azimuth: number;
   /** Halbe Winkelbreite des Hindernisses, Grad. */
@@ -64,7 +64,11 @@ export function directSunHours(date: Date, loc: GeoLocation, opts: SunHoursOptio
     // der Abschattungswinkel atan(Höhe/Abstand).
     if (obstacle) {
       const blockAngle = Math.atan2(obstacle.height, obstacle.distance) * DEG;
-      if (angularDelta(sun.azimuth, obstacle.azimuth) < obstacle.halfWidth && sun.elevation < blockAngle) continue;
+      if (
+        angularDelta(sun.azimuth, obstacle.azimuth) < obstacle.halfWidth &&
+        sun.elevation < blockAngle
+      )
+        continue;
     }
 
     if (time.getTime() < noon) morning += stepMin;
@@ -75,7 +79,11 @@ export function directSunHours(date: Date, loc: GeoLocation, opts: SunHoursOptio
 }
 
 /** Sonnenstunden an Sommer- und Wintersonnenwende zum Vergleich. */
-export function seasonSunHours(year: number, loc: GeoLocation, opts: SunHoursOptions = {}): { summer: number; winter: number } {
+export function seasonSunHours(
+  year: number,
+  loc: GeoLocation,
+  opts: SunHoursOptions = {}
+): { summer: number; winter: number } {
   return {
     summer: directSunHours(new Date(year, 5, 21, 12), loc, opts).totalMin,
     winter: directSunHours(new Date(year, 11, 21, 12), loc, opts).totalMin,

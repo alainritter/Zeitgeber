@@ -65,7 +65,9 @@
 */
 body,
 body * {
-  transition: color 0.8s ease, background-color 0.8s ease;
+  transition:
+    color 0.8s ease,
+    background-color 0.8s ease;
 }
 
 /* Wetterhimmel setzt die Schriftfarbe je Bereich selbst (weather-sky.ts): kein Überblenden, sonst

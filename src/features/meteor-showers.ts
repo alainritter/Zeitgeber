@@ -9,7 +9,8 @@ import { showerOverview } from '../core/meteor-showers';
 import { moonlightForecast } from '../core/outdoor';
 import type { Translator } from '../i18n';
 
-const fmtDate = (d: Date): string => new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short' }).format(d);
+const fmtDate = (d: Date): string =>
+  new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short' }).format(d);
 
 export function renderMeteorCard(location: GeoLocation, date: Date, t: Translator): string {
   const overview = showerOverview(date, location).slice(0, 5);
@@ -22,7 +23,7 @@ export function renderMeteorCard(location: GeoLocation, date: Date, t: Translato
   };
 
   const rows = overview
-    .map((s) => {
+    .map(s => {
       const badge = s.active ? `<span class="meteor__badge">${t('meteor.active')}</span>` : '';
       const alt = s.radiantUp ? `${s.radiantAltitude}°` : t('meteor.radiantDown');
       return `<li class="meteor__row${s.active ? ' is-active' : ''}">
@@ -42,5 +43,7 @@ export function renderMeteorCard(location: GeoLocation, date: Date, t: Translato
 function nextPeakDate(peak: [number, number], date: Date): Date {
   const [m, d] = peak;
   const thisYear = new Date(date.getFullYear(), m, d);
-  return thisYear.getTime() >= date.getTime() - 2 * 86_400_000 ? thisYear : new Date(date.getFullYear() + 1, m, d);
+  return thisYear.getTime() >= date.getTime() - 2 * 86_400_000
+    ? thisYear
+    : new Date(date.getFullYear() + 1, m, d);
 }

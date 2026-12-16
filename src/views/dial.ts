@@ -87,7 +87,7 @@ function annularSector(rOut: number, rIn: number, a0: number, a1: number): strin
 
 const localHour = (date: Date | null, tzOff: number): number | null => {
   if (!date) return null;
-  return (((date.getTime() + tzOff * 60_000) / 3_600_000) % 24 + 24) % 24;
+  return ((((date.getTime() + tzOff * 60_000) / 3_600_000) % 24) + 24) % 24;
 };
 
 /** Gestrichener Bogen (nur Außenkante) zwischen zwei Winkeln. */
@@ -104,7 +104,9 @@ const hourToAngle = (h: number): number => ((h - 12) / 24) * 360;
 export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: string } {
   const { time, location, tzOffsetMinutes: tz, objects, t } = state;
   const times = sunTimes(time, location);
-  const { palette } = paletteForElevation(objects.find((o) => o.kind === 'sun')?.horizontal.elevation ?? -90);
+  const { palette } = paletteForElevation(
+    objects.find(o => o.kind === 'sun')?.horizontal.elevation ?? -90
+  );
 
   const svg = el('svg', {
     viewBox: `0 0 ${SIZE} ${SIZE}`,
@@ -181,7 +183,9 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
     const a = hourToAngle(h);
     const [x0, y0] = polar(R_TIME_OUT, a);
     const [x1, y1] = polar(R_TIME_OUT - 10, a);
-    ticks.appendChild(el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: palette.textDim, 'stroke-width': 1 }));
+    ticks.appendChild(
+      el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: palette.textDim, 'stroke-width': 1 })
+    );
     if (h % 6 === 0) {
       const [lx, ly] = polar(R_TIME_OUT + 20, a);
       const label = el('text', {
@@ -229,8 +233,24 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
       const [mx, my] = polar(R_OVERLAY, hourToAngle(h));
       const name = t(mk.labelKey);
       const circle = mk.hollow
-        ? el('circle', { cx: mx, cy: my, r: 4.5, fill: palette.bg, stroke: mk.color, 'stroke-width': 2, class: 'dial__hint', 'data-name': name })
-        : el('circle', { cx: mx, cy: my, r: 4.5, fill: mk.color, class: 'dial__hint', 'data-name': name });
+        ? el('circle', {
+            cx: mx,
+            cy: my,
+            r: 4.5,
+            fill: palette.bg,
+            stroke: mk.color,
+            'stroke-width': 2,
+            class: 'dial__hint',
+            'data-name': name,
+          })
+        : el('circle', {
+            cx: mx,
+            cy: my,
+            r: 4.5,
+            fill: mk.color,
+            class: 'dial__hint',
+            'data-name': name,
+          });
       const title = el('title', {});
       title.textContent = name;
       circle.appendChild(title);
@@ -245,11 +265,15 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
     const a = hourToAngle(solarNoonHour);
     const [sx, sy] = polar((R_TIME_OUT + R_TIME_IN) / 2, a);
     const solarNoonName = t('dial.solarNoon', {
-      time: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(times.solarNoon),
+      time: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(
+        times.solarNoon
+      ),
     });
     const noonMarker = el('g', { class: 'dial__hint', 'data-name': solarNoonName });
     noonMarker.appendChild(el('circle', { cx: sx, cy: sy, r: 9, fill: palette.accent }));
-    noonMarker.appendChild(el('circle', { cx: sx, cy: sy, r: 9, fill: 'none', stroke: palette.bg, 'stroke-width': 1 }));
+    noonMarker.appendChild(
+      el('circle', { cx: sx, cy: sy, r: 9, fill: 'none', stroke: palette.bg, 'stroke-width': 1 })
+    );
     const noonTitle = el('title', {});
     noonTitle.textContent = solarNoonName;
     noonMarker.appendChild(noonTitle);
@@ -267,8 +291,23 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
   }
 
   // --- Kompassring innen: Sonne & Mond an ihrer Azimut-Position -----------
-  svg.appendChild(el('circle', { cx: C, cy: C, r: R_COMPASS, fill: 'none', stroke: palette.textDim, 'stroke-width': 1, 'stroke-dasharray': '2 4' }));
-  for (const [dir, ang] of [['N', 0], ['O', 90], ['S', 180], ['W', 270]] as const) {
+  svg.appendChild(
+    el('circle', {
+      cx: C,
+      cy: C,
+      r: R_COMPASS,
+      fill: 'none',
+      stroke: palette.textDim,
+      'stroke-width': 1,
+      'stroke-dasharray': '2 4',
+    })
+  );
+  for (const [dir, ang] of [
+    ['N', 0],
+    ['O', 90],
+    ['S', 180],
+    ['W', 270],
+  ] as const) {
     const [dx, dy] = polar(R_COMPASS - 14, ang);
     const label = el('text', {
       x: dx,
@@ -287,16 +326,32 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
   // vertrauter Lesehilfe-Layer — bewusst blass, damit Sonnenstand und
   // Zonenring optisch führend bleiben. Vor Sonne/Mond gezeichnet, damit
   // deren Marker im Überlappungsfall darüberliegen.
-  const nowHour = ((time.getTime() + tz * 60_000) / 3_600_000 % 24 + 24) % 24;
+  const nowHour = ((((time.getTime() + tz * 60_000) / 3_600_000) % 24) + 24) % 24;
   const minuteOfHour = (nowHour - Math.floor(nowHour)) * 60;
   const secondOfMinute = (minuteOfHour - Math.floor(minuteOfHour)) * 60;
   const hourAngle = (nowHour % 12) * 30;
   const minuteAngle = minuteOfHour * 6;
   const secondAngle = secondOfMinute * 6;
-  const hand = (x2: number, y2: number, width: number, color: string, nameKey: string): SVGElement => {
+  const hand = (
+    x2: number,
+    y2: number,
+    width: number,
+    color: string,
+    nameKey: string
+  ): SVGElement => {
     const name = t(nameKey);
     const g = el('g', { class: 'dial__hint', opacity: 0.32, 'data-name': name });
-    g.appendChild(el('line', { x1: C, y1: C, x2, y2, stroke: color, 'stroke-width': width, 'stroke-linecap': 'round' }));
+    g.appendChild(
+      el('line', {
+        x1: C,
+        y1: C,
+        x2,
+        y2,
+        stroke: color,
+        'stroke-width': width,
+        'stroke-linecap': 'round',
+      })
+    );
     const title = el('title', {});
     title.textContent = name;
     g.appendChild(title);
@@ -313,7 +368,7 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
   // eigene Farbe. Der Name steht nicht mehr dauerhaft am Ring (überlagerte
   // sich mit Himmelsrichtungen und anderen Markern), sondern nur als Tooltip:
   // natives <title> für Maus-Hover, data-name für den Touch-Tooltip in main.ts.
-  for (const p of objects.filter((o) => o.kind === 'planet')) {
+  for (const p of objects.filter(o => o.kind === 'planet')) {
     if (p.horizontal.elevation <= -0.833) continue;
     const [px, py] = polar(R_COMPASS, p.horizontal.azimuth);
     const dot = el('circle', {
@@ -330,8 +385,8 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
     svg.appendChild(dot);
   }
 
-  const sun = objects.find((o) => o.kind === 'sun');
-  const moon = objects.find((o) => o.kind === 'moon');
+  const sun = objects.find(o => o.kind === 'sun');
+  const moon = objects.find(o => o.kind === 'moon');
   for (const obj of [moon, sun]) {
     if (!obj) continue;
     const above = obj.horizontal.elevation > -0.833;
@@ -343,7 +398,11 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
       // Blende die Kompass-Linie hinter dem Marker aus, damit dieser bei
       // reduzierter Deckkraft (unter dem Horizont) trotzdem darüber liegt.
       svg.appendChild(el('circle', { cx: ox, cy: oy, r, fill: palette.bg }));
-      const g = el('g', { opacity: above ? 1 : 0.35, class: 'dial__hint', 'data-name': t('object.sun') });
+      const g = el('g', {
+        opacity: above ? 1 : 0.35,
+        class: 'dial__hint',
+        'data-name': t('object.sun'),
+      });
       for (let i = 0; i < 8; i++) {
         const rad = (i / 8) * 2 * Math.PI;
         g.appendChild(
@@ -355,7 +414,7 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
             stroke: palette.ringDay,
             'stroke-width': 2,
             'stroke-linecap': 'round',
-          }),
+          })
         );
       }
       g.appendChild(el('circle', { cx: ox, cy: oy, r, fill: palette.ringDay }));
@@ -367,11 +426,23 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
       // Blende die Kompass-Linie hinter dem Marker aus, damit dieser bei
       // reduzierter Deckkraft (unter dem Horizont) trotzdem darüber liegt.
       svg.appendChild(el('circle', { cx: ox, cy: oy, r: 8, fill: palette.bg }));
-      const g = el('g', { opacity: above ? 1 : 0.3, class: 'dial__hint', 'data-name': t('object.moon') });
+      const g = el('g', {
+        opacity: above ? 1 : 0.3,
+        class: 'dial__hint',
+        'data-name': t('object.moon'),
+      });
       g.appendChild(el('circle', { cx: ox, cy: oy, r: 8, fill: palette.secondary }));
       // Beleuchtungsgrad als Sichel andeuten
       const illum = (obj.metadata?.illumination as number) ?? 0.5;
-      g.appendChild(el('circle', { cx: ox - (1 - illum) * 8, cy: oy, r: 8, fill: palette.surface, opacity: 0.55 }));
+      g.appendChild(
+        el('circle', {
+          cx: ox - (1 - illum) * 8,
+          cy: oy,
+          r: 8,
+          fill: palette.surface,
+          opacity: 0.55,
+        })
+      );
       const title = el('title', {});
       title.textContent = t('object.moon');
       g.appendChild(title);
@@ -392,7 +463,7 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
         d: annularSector(R_SLEEP + 5, R_SLEEP - 5, hourToAngle(onsetH), hourToAngle(wakeH)),
         fill: palette.secondary,
         opacity: 0.5,
-      }),
+      })
     );
     const [mx, my] = polar(R_SLEEP, hourToAngle(state.chrono.msfScMin / 60));
     sleepGroup.appendChild(el('circle', { cx: mx, cy: my, r: 4, fill: palette.secondary }));
@@ -405,13 +476,25 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
   // --- Zeiger auf die aktuelle gesetzliche Zeit ---------------------------
   const [hx, hy] = polar(R_TIME_OUT - 4, hourToAngle(nowHour));
   svg.appendChild(el('circle', { cx: C, cy: C, r: 4, fill: palette.text }));
-  svg.appendChild(el('line', { x1: C, y1: C, x2: hx, y2: hy, stroke: palette.text, 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+  svg.appendChild(
+    el('line', {
+      x1: C,
+      y1: C,
+      x2: hx,
+      y2: hy,
+      stroke: palette.text,
+      'stroke-width': 2.5,
+      'stroke-linecap': 'round',
+    })
+  );
 
   // --- Barrierefreie Zustandsbeschreibung (§13) ---------------------------
   const sunElev = sun ? Math.round(sun.horizontal.elevation) : 0;
   const zone = t(zoneForElevation(sun?.horizontal.elevation ?? -90).nameKey);
   const dir = t(azimuthDirKey(sun?.horizontal.azimuth ?? 0));
-  const timeStr = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(time);
+  const timeStr = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(
+    time
+  );
   const a11yLabel = t('a11y.dialState', { elev: sunElev, dir, time: timeStr, zone });
   svg.setAttribute('aria-label', a11yLabel);
 

@@ -32,8 +32,19 @@ export const METHODS: CalcMethod[] = [
   { id: 'MWL', source: 'Muslim World League', fajrAngle: 18, ishaAngle: 17 },
   { id: 'ISNA', source: 'Islamic Society of North America', fajrAngle: 15, ishaAngle: 15 },
   { id: 'Egypt', source: 'Egyptian General Authority of Survey', fajrAngle: 19.5, ishaAngle: 17.5 },
-  { id: 'Makkah', source: 'Umm al-Qura University, Makkah', fajrAngle: 18.5, ishaAngle: null, ishaInterval: 90 },
-  { id: 'Karachi', source: 'University of Islamic Sciences, Karachi', fajrAngle: 18, ishaAngle: 18 },
+  {
+    id: 'Makkah',
+    source: 'Umm al-Qura University, Makkah',
+    fajrAngle: 18.5,
+    ishaAngle: null,
+    ishaInterval: 90,
+  },
+  {
+    id: 'Karachi',
+    source: 'University of Islamic Sciences, Karachi',
+    fajrAngle: 18,
+    ishaAngle: 18,
+  },
   { id: 'Diyanet', source: 'Diyanet İşleri Başkanlığı (Türkiye)', fajrAngle: 18, ishaAngle: 17 },
 ];
 
@@ -58,7 +69,7 @@ export function prayerTimes(
   date: Date,
   loc: GeoLocation,
   method: CalcMethod = METHODS[0],
-  madhab: AsrMadhab = 'standard',
+  madhab: AsrMadhab = 'standard'
 ): PrayerTimes {
   const times = sunTimes(date, loc);
   const maghrib = times.sunset; // Maghrib zu Sonnenuntergang (gängige Konvention)

@@ -6,7 +6,7 @@
  * koordinaten liefert die vorhandene Transformation (astro-engine).
  */
 
-export type DsoType = 'galaxy' | 'nebula' | 'cluster';
+type DsoType = 'galaxy' | 'nebula' | 'cluster';
 
 export interface DeepSkyObject {
   name: string;

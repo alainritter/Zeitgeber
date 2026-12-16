@@ -28,9 +28,11 @@ const julianCentury = (jd: number): number => (jd - 2_451_545) / 36_525;
 
 // --- Sonnen-Grundgrössen nach NOAA -----------------------------------------
 
-const geomMeanLongSun = (t: number): number => mod360(280.46646 + t * (36_000.76983 + t * 0.0003032));
+const geomMeanLongSun = (t: number): number =>
+  mod360(280.46646 + t * (36_000.76983 + t * 0.0003032));
 const geomMeanAnomalySun = (t: number): number => 357.52911 + t * (35_999.05029 - 0.0001537 * t);
-const eccentricityEarthOrbit = (t: number): number => 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+const eccentricityEarthOrbit = (t: number): number =>
+  0.016708634 - t * (0.000042037 + 0.0000001267 * t);
 
 function sunEqOfCenter(t: number): number {
   const m = geomMeanAnomalySun(t) * RAD;
@@ -42,13 +44,15 @@ function sunEqOfCenter(t: number): number {
 }
 
 const sunTrueLong = (t: number): number => geomMeanLongSun(t) + sunEqOfCenter(t);
-const sunApparentLong = (t: number): number => sunTrueLong(t) - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * t) * RAD);
+const sunApparentLong = (t: number): number =>
+  sunTrueLong(t) - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * t) * RAD);
 
 function meanObliquityOfEcliptic(t: number): number {
   const sec = 21.448 - t * (46.815 + t * (0.00059 - t * 0.001813));
   return 23 + (26 + sec / 60) / 60;
 }
-const obliquityCorrection = (t: number): number => meanObliquityOfEcliptic(t) + 0.00256 * Math.cos((125.04 - 1934.136 * t) * RAD);
+const obliquityCorrection = (t: number): number =>
+  meanObliquityOfEcliptic(t) + 0.00256 * Math.cos((125.04 - 1934.136 * t) * RAD);
 
 function sunDeclination(t: number): number {
   const e = obliquityCorrection(t) * RAD;
@@ -78,7 +82,8 @@ function refraction(elevDeg: number): number {
   const te = Math.tan(elevDeg * RAD);
   let r: number;
   if (elevDeg > 5) r = 58.1 / te - 0.07 / te ** 3 + 0.000086 / te ** 5;
-  else if (elevDeg > -0.575) r = 1735 + elevDeg * (-518.2 + elevDeg * (103.4 + elevDeg * (-12.79 + elevDeg * 0.711)));
+  else if (elevDeg > -0.575)
+    r = 1735 + elevDeg * (-518.2 + elevDeg * (103.4 + elevDeg * (-12.79 + elevDeg * 0.711)));
   else r = -20.772 / te;
   return r / 3600;
 }
@@ -103,7 +108,7 @@ export function sunPosition(date: Date, loc: GeoLocation): HorizontalCoords {
   const eqTime = equationOfTime(t);
 
   const minutesUTC = (date.getTime() / 60_000) % 1440;
-  const trueSolarTime = ((minutesUTC + eqTime + 4 * loc.longitude) % 1440 + 1440) % 1440;
+  const trueSolarTime = (((minutesUTC + eqTime + 4 * loc.longitude) % 1440) + 1440) % 1440;
   let hourAngle = trueSolarTime / 4 - 180;
   if (hourAngle < -180) hourAngle += 360;
 
@@ -111,7 +116,9 @@ export function sunPosition(date: Date, loc: GeoLocation): HorizontalCoords {
   const declR = decl * RAD;
   const haR = hourAngle * RAD;
 
-  const cosZenith = clamp(Math.sin(latR) * Math.sin(declR) + Math.cos(latR) * Math.cos(declR) * Math.cos(haR));
+  const cosZenith = clamp(
+    Math.sin(latR) * Math.sin(declR) + Math.cos(latR) * Math.cos(declR) * Math.cos(haR)
+  );
   const zenith = Math.acos(cosZenith) * DEG;
   const elevation = 90 - zenith;
 
@@ -130,7 +137,7 @@ export function sunPosition(date: Date, loc: GeoLocation): HorizontalCoords {
 
 // --- Sonnenereignisse (Auf-/Untergang, Dämmerung) --------------------------
 
-export type SunEventAngle = -0.833 | -6 | -12 | -18;
+type SunEventAngle = -0.833 | -6 | -12 | -18;
 
 export interface SunTimes {
   sunrise: Date | null;
@@ -167,7 +174,9 @@ export function sunTimes(date: Date, loc: GeoLocation): SunTimes {
   const noonElevation = 90 - Math.abs(loc.latitude - decl);
 
   const eventTime = (angle: SunEventAngle, side: -1 | 1): Date | null => {
-    const cosH = Math.cos((90 - angle) * RAD) / (Math.cos(latR) * Math.cos(declR)) - Math.tan(latR) * Math.tan(declR);
+    const cosH =
+      Math.cos((90 - angle) * RAD) / (Math.cos(latR) * Math.cos(declR)) -
+      Math.tan(latR) * Math.tan(declR);
     if (cosH > 1 || cosH < -1) return null; // Polartag/-nacht für diese Zone
     const ha = Math.acos(clamp(cosH)) * DEG;
     return atMinutes(solarNoonUTCmin + side * 4 * ha);
@@ -209,7 +218,12 @@ export function solarDeclination(date: Date): number {
  * negativ). `side` wählt Vormittag (rise) oder Nachmittag (set). Null bei
  * Polartag/-nacht. Grundlage für Gebetszeiten (Fajr/Isha/Asr, §32.1).
  */
-export function sunTimeAtAltitude(date: Date, loc: GeoLocation, altitudeDeg: number, side: 'rise' | 'set'): Date | null {
+export function sunTimeAtAltitude(
+  date: Date,
+  loc: GeoLocation,
+  altitudeDeg: number,
+  side: 'rise' | 'set'
+): Date | null {
   const noon = new Date(date);
   noon.setUTCHours(12, 0, 0, 0);
   const t = julianCentury(julianDay(noon));
@@ -220,10 +234,14 @@ export function sunTimeAtAltitude(date: Date, loc: GeoLocation, altitudeDeg: num
 
   const latR = loc.latitude * RAD;
   const declR = decl * RAD;
-  const cosH = (Math.sin(altitudeDeg * RAD) - Math.sin(latR) * Math.sin(declR)) / (Math.cos(latR) * Math.cos(declR));
+  const cosH =
+    (Math.sin(altitudeDeg * RAD) - Math.sin(latR) * Math.sin(declR)) /
+    (Math.cos(latR) * Math.cos(declR));
   if (cosH > 1 || cosH < -1) return null;
   const ha = Math.acos(clamp(cosH)) * DEG;
-  return new Date(dayStart.getTime() + (solarNoonUTCmin + (side === 'set' ? 1 : -1) * 4 * ha) * 60_000);
+  return new Date(
+    dayStart.getTime() + (solarNoonUTCmin + (side === 'set' ? 1 : -1) * 4 * ha) * 60_000
+  );
 }
 
 // --- Mond (Schlyter) --------------------------------------------------------
@@ -249,14 +267,24 @@ function gmst(date: Date): number {
  * Geteilte Basis für Fixstern- und Deep-Sky-Provider (Spec §4:
  * Koordinatentransformation über Greenwich Sidereal Time).
  */
-export function equatorialToHorizontal(raDeg: number, decDeg: number, date: Date, loc: GeoLocation): HorizontalCoords {
+export function equatorialToHorizontal(
+  raDeg: number,
+  decDeg: number,
+  date: Date,
+  loc: GeoLocation
+): HorizontalCoords {
   const lst = mod360(gmst(date) + loc.longitude);
   const ha = mod360(lst - raDeg) * RAD;
   const latR = loc.latitude * RAD;
   const decR = decDeg * RAD;
-  const elev = Math.asin(clamp(Math.sin(latR) * Math.sin(decR) + Math.cos(latR) * Math.cos(decR) * Math.cos(ha))) * DEG;
+  const elev =
+    Math.asin(
+      clamp(Math.sin(latR) * Math.sin(decR) + Math.cos(latR) * Math.cos(decR) * Math.cos(ha))
+    ) * DEG;
   const az = mod360(
-    Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(latR) - Math.tan(decR) * Math.cos(latR)) * DEG + 180,
+    Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(latR) - Math.tan(decR) * Math.cos(latR)) *
+      DEG +
+      180
   );
   return { elevation: elev + refraction(elev), azimuth: az };
 }
@@ -278,7 +306,8 @@ export interface FullMoonDistance {
  */
 export function fullMoonDistance(ageDays: number): FullMoonDistance {
   const full = SYNODIC_MONTH_DAYS / 2;
-  const cycle = (x: number): number => ((x % SYNODIC_MONTH_DAYS) + SYNODIC_MONTH_DAYS) % SYNODIC_MONTH_DAYS;
+  const cycle = (x: number): number =>
+    ((x % SYNODIC_MONTH_DAYS) + SYNODIC_MONTH_DAYS) % SYNODIC_MONTH_DAYS;
   const toNext = cycle(full - ageDays);
   const sinceLast = cycle(ageDays - full);
   // Beim exakten Halbzyklus können toNext/sinceLast durch Fließkomma-Rundung
@@ -297,7 +326,7 @@ export function moonInfo(date: Date, loc: GeoLocation): MoonInfo {
   const i = 5.1454 * RAD;
   const w = (318.0634 + 0.1643573223 * d) * RAD;
   const a = 60.2666;
-  const e = 0.054900;
+  const e = 0.0549;
   const M = mod360(115.3654 + 13.0649929509 * d) * RAD;
 
   // Exzentrische Anomalie (zwei Iterationen genügen bei e≈0.055).
@@ -310,13 +339,13 @@ export function moonInfo(date: Date, loc: GeoLocation): MoonInfo {
 
   let lon = Math.atan2(
     Math.sin(N) * Math.cos(v + w) + Math.cos(N) * Math.sin(v + w) * Math.cos(i),
-    Math.cos(N) * Math.cos(v + w) - Math.sin(N) * Math.sin(v + w) * Math.cos(i),
+    Math.cos(N) * Math.cos(v + w) - Math.sin(N) * Math.sin(v + w) * Math.cos(i)
   );
   let lat = Math.asin(Math.sin(v + w) * Math.sin(i));
 
   // Sonnenlänge für Perturbationen & Elongation.
   const ws = (282.9404 + 4.70935e-5 * d) * RAD;
-  const Ms = mod360(356.0470 + 0.9856002585 * d) * RAD;
+  const Ms = mod360(356.047 + 0.9856002585 * d) * RAD;
   const Ls = ws + Ms;
   const Lm = N + w + M;
   const D = Lm - Ls; // mittlere Elongation
@@ -361,9 +390,14 @@ export function moonInfo(date: Date, loc: GeoLocation): MoonInfo {
   const ha = mod360(lst - ra) * RAD;
   const latR = loc.latitude * RAD;
   const decR = dec * RAD;
-  const elev = Math.asin(clamp(Math.sin(latR) * Math.sin(decR) + Math.cos(latR) * Math.cos(decR) * Math.cos(ha))) * DEG;
+  const elev =
+    Math.asin(
+      clamp(Math.sin(latR) * Math.sin(decR) + Math.cos(latR) * Math.cos(decR) * Math.cos(ha))
+    ) * DEG;
   const az = mod360(
-    Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(latR) - Math.tan(decR) * Math.cos(latR)) * DEG + 180,
+    Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(latR) - Math.tan(decR) * Math.cos(latR)) *
+      DEG +
+      180
   );
 
   // Phase über Elongation.

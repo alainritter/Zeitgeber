@@ -18,8 +18,8 @@ describe('outdoorOverlay', () => {
   it('liefert je zwei goldene und blaue Bögen, alle mit from < to', () => {
     const ov = outdoorOverlay(DAY, KA);
     expect(ov.id).toBe('outdoor');
-    const golden = ov.arcs.filter((a) => a.labelKey === 'outdoor.goldenHour');
-    const blue = ov.arcs.filter((a) => a.labelKey === 'outdoor.blueHour');
+    const golden = ov.arcs.filter(a => a.labelKey === 'outdoor.goldenHour');
+    const blue = ov.arcs.filter(a => a.labelKey === 'outdoor.blueHour');
     expect(golden).toHaveLength(2);
     expect(blue).toHaveLength(2);
     for (const a of [...golden, ...blue]) {

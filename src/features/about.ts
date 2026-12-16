@@ -42,9 +42,11 @@ export function openAbout(t: Translator): void {
   overlay.appendChild(card);
   document.body.appendChild(overlay);
 
-  (card.querySelector('#about-close') as HTMLElement).addEventListener('click', () => overlay.remove());
+  (card.querySelector('#about-close') as HTMLElement).addEventListener('click', () =>
+    overlay.remove()
+  );
   card.querySelector('.onboard__handle')?.addEventListener('click', () => overlay.remove());
-  overlay.addEventListener('click', (e) => {
+  overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.remove();
   });
 }

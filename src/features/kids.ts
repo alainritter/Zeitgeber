@@ -66,7 +66,10 @@ export function openKids(location: GeoLocation, date: Date, t: Translator): void
       q: t('kids.q.moonShape'),
       answer: () => {
         const m = moonInfo(date, location);
-        return t('kids.a.moonShape', { phase: t(m.phaseKey), pct: String(Math.round(m.illumination * 100)) });
+        return t('kids.a.moonShape', {
+          phase: t(m.phaseKey),
+          pct: String(Math.round(m.illumination * 100)),
+        });
       },
       why: t('kids.exp.moonShape'),
     },
@@ -74,7 +77,9 @@ export function openKids(location: GeoLocation, date: Date, t: Translator): void
       q: t('kids.q.sunset'),
       answer: () => {
         const times = sunTimes(date, location);
-        return times.sunset ? t('kids.a.sunset', { time: fmtTime(times.sunset) }) : t('kids.a.sunsetNone');
+        return times.sunset
+          ? t('kids.a.sunset', { time: fmtTime(times.sunset) })
+          : t('kids.a.sunsetNone');
       },
       why: t('kids.exp.sunset'),
     },
@@ -150,7 +155,7 @@ export function openKids(location: GeoLocation, date: Date, t: Translator): void
   });
   $('#kids-close').addEventListener('click', () => overlay.remove());
   card.querySelector('.onboard__handle')?.addEventListener('click', () => overlay.remove());
-  overlay.addEventListener('click', (e) => {
+  overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.remove();
   });
 

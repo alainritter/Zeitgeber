@@ -31,7 +31,9 @@ describe('directSunHours — Fassade', () => {
 describe('directSunHours — Verschattung', () => {
   it('ein hohes nahes Hindernis reduziert die Sonnenstunden', () => {
     const open = directSunHours(JUN, KA).totalMin;
-    const shaded = directSunHours(JUN, KA, { obstacle: { azimuth: 180, halfWidth: 40, height: 30, distance: 5 } }).totalMin;
+    const shaded = directSunHours(JUN, KA, {
+      obstacle: { azimuth: 180, halfWidth: 40, height: 30, distance: 5 },
+    }).totalMin;
     expect(shaded).toBeLessThan(open);
   });
 });

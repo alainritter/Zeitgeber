@@ -31,7 +31,12 @@ export function visibleBrightPlanet(date: Date, loc: GeoLocation): BrightPlanet 
     const p = planetPosition(id, date, loc);
     if (p.elevation < 10 || p.magnitude > 1.5) continue;
     if (!best || p.magnitude < best.magnitude) {
-      best = { nameKey: `object.${id}`, azimuth: p.azimuth, elevation: p.elevation, magnitude: p.magnitude };
+      best = {
+        nameKey: `object.${id}`,
+        azimuth: p.azimuth,
+        elevation: p.elevation,
+        magnitude: p.magnitude,
+      };
     }
   }
   return best;

@@ -12,7 +12,8 @@ import { seasonComparison, yieldSummary, type YieldSample } from '../core/solar-
 import { azimuthDirKey, type Translator } from '../i18n';
 import { icon } from '../icons';
 
-const fmtTime = (d: Date): string => new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(d);
+const fmtTime = (d: Date): string =>
+  new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(d);
 
 export function openSolarYield(location: GeoLocation, date: Date, t: Translator): void {
   let azimuth = 180; // Süd
@@ -58,16 +59,25 @@ export function openSolarYield(location: GeoLocation, date: Date, t: Translator)
   const azInput = $('#sy-az') as HTMLInputElement;
   const tiltInput = $('#sy-tilt') as HTMLInputElement;
 
-  const drawCurve = (curve: YieldSample[], windowStart: Date | null, windowEnd: Date | null, peak: YieldSample | null): void => {
+  const drawCurve = (
+    curve: YieldSample[],
+    windowStart: Date | null,
+    windowEnd: Date | null,
+    peak: YieldSample | null
+  ): void => {
     const W = 300;
     const H = 90;
     const x = (i: number) => (i / (curve.length - 1)) * W;
     const y = (f: number) => H - 6 - f * (H - 14);
-    const line = curve.map((s, i) => `${i === 0 ? 'M' : 'L'} ${x(i).toFixed(1)} ${y(s.factor).toFixed(1)}`).join(' ');
+    const line = curve
+      .map((s, i) => `${i === 0 ? 'M' : 'L'} ${x(i).toFixed(1)} ${y(s.factor).toFixed(1)}`)
+      .join(' ');
     const area = `${line} L ${W} ${H} L 0 ${H} Z`;
     const peakIdx = peak ? curve.indexOf(peak) : -1;
-    const winFrom = windowStart ? curve.findIndex((s) => s.time.getTime() === windowStart.getTime()) : -1;
-    const winTo = windowEnd ? curve.findIndex((s) => s.time.getTime() === windowEnd.getTime()) : -1;
+    const winFrom = windowStart
+      ? curve.findIndex(s => s.time.getTime() === windowStart.getTime())
+      : -1;
+    const winTo = windowEnd ? curve.findIndex(s => s.time.getTime() === windowEnd.getTime()) : -1;
     const svg = $('#sy-curve');
     svg.innerHTML =
       (winFrom >= 0 && winTo >= 0
@@ -75,8 +85,15 @@ export function openSolarYield(location: GeoLocation, date: Date, t: Translator)
         : '') +
       `<path d="${area}" fill="var(--accent)" opacity="0.22" />` +
       `<path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" />` +
-      (peakIdx >= 0 ? `<circle cx="${x(peakIdx).toFixed(1)}" cy="${y(peak!.factor).toFixed(1)}" r="3" fill="var(--accent)" />` : '') +
-      [6, 12, 18].map((h) => `<line x1="${((h * 60) / (24 * 60)) * W}" y1="${H - 4}" x2="${((h * 60) / (24 * 60)) * W}" y2="${H}" stroke="var(--text-dim)" stroke-width="1" />`).join('');
+      (peakIdx >= 0
+        ? `<circle cx="${x(peakIdx).toFixed(1)}" cy="${y(peak!.factor).toFixed(1)}" r="3" fill="var(--accent)" />`
+        : '') +
+      [6, 12, 18]
+        .map(
+          h =>
+            `<line x1="${((h * 60) / (24 * 60)) * W}" y1="${H - 4}" x2="${((h * 60) / (24 * 60)) * W}" y2="${H}" stroke="var(--text-dim)" stroke-width="1" />`
+        )
+        .join('');
   };
 
   const update = (): void => {
@@ -86,7 +103,8 @@ export function openSolarYield(location: GeoLocation, date: Date, t: Translator)
     $('#sy-tilt-val').textContent = `${tilt}°`;
 
     const s = yieldSummary(date, location, azimuth, tilt);
-    $('#sy-window').textContent = s.windowStart && s.windowEnd ? `${fmtTime(s.windowStart)} – ${fmtTime(s.windowEnd)}` : '—';
+    $('#sy-window').textContent =
+      s.windowStart && s.windowEnd ? `${fmtTime(s.windowStart)} – ${fmtTime(s.windowEnd)}` : '—';
     $('#sy-peak').textContent = s.peak && s.peak.factor > 0 ? fmtTime(s.peak.time) : '—';
 
     const cmp = seasonComparison(date.getFullYear(), location, azimuth, tilt);
@@ -100,7 +118,7 @@ export function openSolarYield(location: GeoLocation, date: Date, t: Translator)
   tiltInput.addEventListener('input', update);
   $('#sy-close').addEventListener('click', () => overlay.remove());
   card.querySelector('.onboard__handle')?.addEventListener('click', () => overlay.remove());
-  overlay.addEventListener('click', (e) => {
+  overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.remove();
   });
 

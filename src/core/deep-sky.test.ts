@@ -22,13 +22,13 @@ describe('deep-sky catalogue', () => {
   });
 
   it('zeigt den Orionnebel (M42) in einer Winternacht über dem Horizont', () => {
-    const m42 = DEEP_SKY.find((o) => o.name.startsWith('M42'))!;
+    const m42 = DEEP_SKY.find(o => o.name.startsWith('M42'))!;
     const h = equatorialToHorizontal(m42.ra, m42.dec, new Date('2026-01-15T22:00:00Z'), KA);
     expect(h.elevation).toBeGreaterThan(0);
   });
 
   it('enthält Galaxien, Nebel und Sternhaufen', () => {
-    const types = new Set(DEEP_SKY.map((o) => o.type));
+    const types = new Set(DEEP_SKY.map(o => o.type));
     expect(types.has('galaxy')).toBe(true);
     expect(types.has('nebula')).toBe(true);
     expect(types.has('cluster')).toBe(true);

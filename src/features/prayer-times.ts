@@ -34,7 +34,7 @@ export function openPrayerTimes(location: GeoLocation, date: Date, t: Translator
       <label class="prayer__field">
         <span>${t('prayer.method')}</span>
         <select id="pt-method">
-          ${METHODS.map((m) => `<option value="${m.id}">${m.id} — ${m.source}</option>`).join('')}
+          ${METHODS.map(m => `<option value="${m.id}">${m.id} — ${m.source}</option>`).join('')}
         </select>
       </label>
       <label class="prayer__field">
@@ -73,13 +73,17 @@ export function openPrayerTimes(location: GeoLocation, date: Date, t: Translator
   const update = (): void => {
     methodId = methodSel.value;
     madhab = madhabSel.value as AsrMadhab;
-    const method = METHODS.find((m) => m.id === methodId) ?? METHODS[0];
+    const method = METHODS.find(m => m.id === methodId) ?? METHODS[0];
     const pt = prayerTimes(date, location, method, madhab);
 
     $('#pt-list').innerHTML = ROWS.map(
-      (r) => `<li class="prayer__row"><span>${r.label}</span><b>${fmt(pt[r.key] as Date | null)}</b></li>`,
+      r =>
+        `<li class="prayer__row"><span>${r.label}</span><b>${fmt(pt[r.key] as Date | null)}</b></li>`
     ).join('');
-    $('#pt-ramadan').textContent = t('prayer.ramadan', { suhur: fmt(pt.fajr), iftar: fmt(pt.maghrib) });
+    $('#pt-ramadan').textContent = t('prayer.ramadan', {
+      suhur: fmt(pt.fajr),
+      iftar: fmt(pt.maghrib),
+    });
     $('#pt-source').textContent = t('prayer.sourceLine', { source: method.source });
   };
 
@@ -87,7 +91,7 @@ export function openPrayerTimes(location: GeoLocation, date: Date, t: Translator
   madhabSel.addEventListener('change', update);
   $('#pt-close').addEventListener('click', () => overlay.remove());
   card.querySelector('.onboard__handle')?.addEventListener('click', () => overlay.remove());
-  overlay.addEventListener('click', (e) => {
+  overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.remove();
   });
 

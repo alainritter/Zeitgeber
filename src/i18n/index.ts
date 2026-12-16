@@ -43,8 +43,10 @@ const de: Dict = {
   'sat.max': 'Höchststand',
   'sat.set': 'Untergang',
   'sat.noPass': 'In den nächsten 48 Stunden kein hoher Überflug.',
-  'sat.stale': 'Bahndaten sind {days} Tage alt – reduzierte Genauigkeit. Für exakte Überflüge werden online frische TLEs geladen.',
-  'sat.note': 'Berechnung per SGP4 aus TLE-Bahndaten. Aktuelle Daten von CelesTrak, lokal auf dem Gerät gerechnet.',
+  'sat.stale':
+    'Bahndaten sind {days} Tage alt – reduzierte Genauigkeit. Für exakte Überflüge werden online frische TLEs geladen.',
+  'sat.note':
+    'Berechnung per SGP4 aus TLE-Bahndaten. Aktuelle Daten von CelesTrak, lokal auf dem Gerät gerechnet.',
   'sat.close': 'Schließen',
   'view.dial': 'Zifferblatt',
   'view.list': 'Liste',
@@ -66,8 +68,10 @@ const de: Dict = {
   'solar.window': 'Ertragsfenster',
   'solar.peak': 'Bestes Zeitfenster',
   'solar.summerWinter': 'Sommer/Winter',
-  'solar.note': 'Reine Geometrie- und Einstrahlungsberechnung, keine Ertragsangabe in kWh (hängt von Modul, Wechselrichter, Verschmutzung und Wetter ab).',
-  'solar.curveAlt': 'Tageskurve des Einstrahlungs-Geometriefaktors, mit hervorgehobenem Ertragsfenster.',
+  'solar.note':
+    'Reine Geometrie- und Einstrahlungsberechnung, keine Ertragsangabe in kWh (hängt von Modul, Wechselrichter, Verschmutzung und Wetter ab).',
+  'solar.curveAlt':
+    'Tageskurve des Einstrahlungs-Geometriefaktors, mit hervorgehobenem Ertragsfenster.',
   'solar.close': 'Schließen',
 
   'prayer.button': 'Gebetszeiten',
@@ -84,7 +88,8 @@ const de: Dict = {
   'prayer.isha': 'ʿIschāʾ',
   'prayer.ramadan': 'Ramadan: Suhur bis {suhur}, Iftar um {iftar}.',
   'prayer.sourceLine': 'Methode: {source}.',
-  'prayer.disclaimer': 'Reine Zeitangabe, keine Deutung. Berechnete Zeiten vor verbindlicher Nutzung mit einem lokalen Gebetszeitenplan abgleichen.',
+  'prayer.disclaimer':
+    'Reine Zeitangabe, keine Deutung. Berechnete Zeiten vor verbindlicher Nutzung mit einem lokalen Gebetszeitenplan abgleichen.',
   'prayer.close': 'Schließen',
 
   'chrono.button': 'Rhythmus',
@@ -97,8 +102,10 @@ const de: Dict = {
   'chrono.chronotype': 'Chronotyp',
   'chrono.socialJetlag': 'Sozialer Jetlag',
   'chrono.combined': 'Gesamtversatz',
-  'chrono.explain': 'Sonnenzeit-Versatz {solar} und sozialer Jetlag {sjl} addieren sich. Dein Körper-Schlaffenster liegt bei {ideal}.',
-  'chrono.disclaimer': 'Beschreibende Werte nach dem Munich Chronotype Questionnaire (Roenneberg/Wittmann). Keine Diagnose, keine Empfehlung.',
+  'chrono.explain':
+    'Sonnenzeit-Versatz {solar} und sozialer Jetlag {sjl} addieren sich. Dein Körper-Schlaffenster liegt bei {ideal}.',
+  'chrono.disclaimer':
+    'Beschreibende Werte nach dem Munich Chronotype Questionnaire (Roenneberg/Wittmann). Keine Diagnose, keine Empfehlung.',
   'chrono.delete': 'Löschen',
   'chrono.export': 'Export',
   'chrono.close': 'Schließen',
@@ -120,7 +127,8 @@ const de: Dict = {
   'chrono.pressure.rising': 'steigend, {d} hPa in 3 h',
   'chrono.pressure.falling': 'fallend, {d} hPa in 3 h',
   'chrono.pressure.stable': 'stabil',
-  'chrono.moon.disclaimer': 'Mondphase und Luftdruck stehen hier als äußere Zyklen neben deinem Rhythmus. Ein Zusammenhang mit Schlaf oder Befinden ist wissenschaftlich nicht belegt; die App zeigt die Werte, ohne sie zu bewerten.',
+  'chrono.moon.disclaimer':
+    'Mondphase und Luftdruck stehen hier als äußere Zyklen neben deinem Rhythmus. Ein Zusammenhang mit Schlaf oder Befinden ist wissenschaftlich nicht belegt; die App zeigt die Werte, ohne sie zu bewerten.',
 
   'outdoor.button': 'Outdoor',
   'outdoor.title': 'Outdoor & Survival',
@@ -140,7 +148,8 @@ const de: Dict = {
   'outdoor.direction': 'Himmelsrichtung',
   'outdoor.sunIn': 'Sonne im',
   'outdoor.sunDown': 'Sonne unter dem Horizont',
-  'outdoor.note': 'Alle Werte funktionieren offline und ohne Kompass. Die Himmelsrichtung ergibt sich aus dem Sonnenstand.',
+  'outdoor.note':
+    'Alle Werte funktionieren offline und ohne Kompass. Die Himmelsrichtung ergibt sich aus dem Sonnenstand.',
   'outdoor.close': 'Schließen',
   'outdoor.goldenHour': 'Goldene Stunde',
   'outdoor.blueHour': 'Blaue Stunde',
@@ -170,13 +179,13 @@ const de: Dict = {
     'Die Hitze lässt langsam nach. Jetzt wäre ein guter Moment zum Lüften.',
   'remind.outdoor.golden':
     'In einer Viertelstunde beginnt die goldene Stunde. Schönes Licht draußen, falls du magst.',
-  'remind.outdoor.lastlight':
-    'Das Tageslicht wird bald knapp. Magst du langsam zusammenpacken?',
+  'remind.outdoor.lastlight': 'Das Tageslicht wird bald knapp. Magst du langsam zusammenpacken?',
   'remind.test.body': 'So melde ich mich – freundlich und nur, wenn es gerade passt.',
   'remind.status.push': 'Hintergrund-Push aktiv – Hinweise kommen auch bei geschlossener App.',
   'remind.status.foreground': 'Aktiv, solange die App geöffnet ist (z. B. im Wandmodus).',
   'remind.status.denied': 'Benachrichtigungen sind blockiert – bitte im Browser erlauben.',
-  'remind.status.unsupported': 'Dieser Browser kennt keine Benachrichtigungen – Hinweise erscheinen nur in der App.',
+  'remind.status.unsupported':
+    'Dieser Browser kennt keine Benachrichtigungen – Hinweise erscheinen nur in der App.',
 
   'warn.button': 'Warnungen',
   'warn.badge': 'Aktive Warnungen: {n}',
@@ -192,7 +201,8 @@ const de: Dict = {
     'Amtliche Warnungen des Bundes für deinen Landkreis. Ersetzt keine offiziellen Kanäle, Sirenen oder Anweisungen vor Ort. Der zugeordnete Landkreis basiert auf einer groben Standort-Näherung.',
 
   'about.button': 'Info',
-  'about.opensource': 'Open Source und werbefrei. Finanziert ausschließlich über freiwillige Spenden – kein Paywall, keine In-App-Käufe.',
+  'about.opensource':
+    'Open Source und werbefrei. Finanziert ausschließlich über freiwillige Spenden – kein Paywall, keine In-App-Käufe.',
   'about.support': 'Unterstützen',
   'about.repo': 'Quellcode auf GitHub',
   'about.close': 'Schließen',
@@ -200,7 +210,8 @@ const de: Dict = {
   'wheel.button': 'Jahreskreis',
   'wheel.title': 'Jahreskreis',
   'wheel.subtitle': 'Exakte astronomische Zeitpunkte {year}',
-  'wheel.note': 'Reine Zeitangabe des astronomischen Zeitpunkts, keine Deutung. Das nächste Ereignis ist hervorgehoben.',
+  'wheel.note':
+    'Reine Zeitangabe des astronomischen Zeitpunkts, keine Deutung. Das nächste Ereignis ist hervorgehoben.',
   'wheel.close': 'Schließen',
   'wheel.springEquinox': 'Frühlings-Tagundnachtgleiche',
   'wheel.summerSolstice': 'Sommersonnenwende',
@@ -231,7 +242,8 @@ const de: Dict = {
   'arch.total': 'Sonne heute',
   'arch.morning': 'Vormittag',
   'arch.afternoon': 'Nachmittag',
-  'arch.note': 'Direkte Besonnung der Fassade über den Tag. Macht „Wohnung mit Nachmittagssonne" überprüfbar.',
+  'arch.note':
+    'Direkte Besonnung der Fassade über den Tag. Macht „Wohnung mit Nachmittagssonne" überprüfbar.',
   'garden.button': 'Garten',
   'garden.title': 'Garten & Verschattung',
   'garden.direction': 'Hindernis-Richtung',
@@ -239,7 +251,8 @@ const de: Dict = {
   'garden.distance': 'Abstand',
   'garden.open': 'Sonne mit Hindernis',
   'garden.shaded': 'Verlust durch Schatten',
-  'garden.note': 'Sonnenstunden am Standort und Verschattung durch Gebäude oder Baum (Höhe und Abstand im selben Maß).',
+  'garden.note':
+    'Sonnenstunden am Standort und Verschattung durch Gebäude oder Baum (Höhe und Abstand im selben Maß).',
 
   'comfort.button': 'Hitze & Lüften',
   'comfort.title': 'Hitze & Lüften',
@@ -250,7 +263,8 @@ const de: Dict = {
   'comfort.shutters': 'Rolläden / Verschattung',
   'comfort.facadeSouth': 'Südfassade schließen',
   'comfort.facadeWest': 'Westfassade schließen',
-  'comfort.note': 'Empfehlung aus Sonnenstand und (falls online) Außentemperatur. Komfort- und Energiehinweis, keine Gesundheitsaussage.',
+  'comfort.note':
+    'Empfehlung aus Sonnenstand und (falls online) Außentemperatur. Komfort- und Energiehinweis, keine Gesundheitsaussage.',
   'comfort.close': 'Schließen',
 
   'wildlife.button': 'Wildtiere',
@@ -259,7 +273,8 @@ const de: Dict = {
   'wildlife.dusk': 'Abenddämmerung',
   'wildlife.moonlight': 'Mondlicht',
   'wildlife.hint': 'Viele Arten sind in der Dämmerung am aktivsten.',
-  'wildlife.note': 'Nur die gut dokumentierte Dämmerungsaktivität. Die Solunar-Theorie (Mondphasen bestimmen Tieraktivität) ist wissenschaftlich schwach belegt und wird nicht dargestellt.',
+  'wildlife.note':
+    'Nur die gut dokumentierte Dämmerungsaktivität. Die Solunar-Theorie (Mondphasen bestimmen Tieraktivität) ist wissenschaftlich schwach belegt und wird nicht dargestellt.',
   'wildlife.close': 'Schließen',
 
   'drone.button': 'Drohne',
@@ -270,7 +285,8 @@ const de: Dict = {
   'drone.remaining': 'noch {dur}',
   'drone.lightWindow': 'Lichtfenster (bürgerl. Dämmerung)',
   'drone.daylight': 'Tageslicht',
-  'drone.legal': 'Zeigt nur Lichtverhältnisse, keine Rechtsauskunft. Die Rechtslage hängt von Land und Betriebskategorie ab – vor dem Flug die geltenden Regeln prüfen.',
+  'drone.legal':
+    'Zeigt nur Lichtverhältnisse, keine Rechtsauskunft. Die Rechtslage hängt von Land und Betriebskategorie ab – vor dem Flug die geltenden Regeln prüfen.',
   'drone.close': 'Schließen',
 
   'meteor.button': 'Meteore',
@@ -282,7 +298,8 @@ const de: Dict = {
   'meteor.peakIn': 'Peak in {days} Tagen',
   'meteor.peakPast': 'Peak vor {days} Tagen',
   'meteor.moon': 'Mondlicht: {level} · {pct} % – heller Mond überstrahlt schwache Meteore.',
-  'meteor.note': 'Beste Sicht bei hohem Radiant, dunklem Himmel und wenig Mond. Zeiten und Raten sind typische Richtwerte.',
+  'meteor.note':
+    'Beste Sicht bei hohem Radiant, dunklem Himmel und wenig Mond. Zeiten und Raten sind typische Richtwerte.',
   'meteor.close': 'Schließen',
   'meteor.quadrantids': 'Quadrantiden',
   'meteor.lyrids': 'Lyriden',
@@ -302,7 +319,8 @@ const de: Dict = {
   'kids.q.sun': 'Wo ist die Sonne gerade?',
   'kids.a.sunUp': 'Die Sonne steht im {dir}.',
   'kids.a.sunDown': 'Die Sonne ist gerade nicht zu sehen – sie ist untergegangen.',
-  'kids.exp.sun': 'Die Erde dreht sich. Deshalb wandert die Sonne über den Himmel – morgens im Osten, abends im Westen.',
+  'kids.exp.sun':
+    'Die Erde dreht sich. Deshalb wandert die Sonne über den Himmel – morgens im Osten, abends im Westen.',
   'kids.q.light': 'Wie lange ist es noch hell?',
   'kids.a.lightHours': 'Noch {dur} hell.',
   'kids.a.lightDark': 'Es ist schon dunkel.',
@@ -310,29 +328,37 @@ const de: Dict = {
   'kids.q.moonDay': 'Ist der Mond gerade da?',
   'kids.a.moonUp': 'Ja, der Mond ist am Himmel.',
   'kids.a.moonDown': 'Gerade nicht – der Mond ist unter dem Horizont.',
-  'kids.exp.moonDay': 'Der Mond leuchtet nicht selbst – die Sonne bestrahlt ihn. Manchmal steht er auch am Tag am Himmel.',
+  'kids.exp.moonDay':
+    'Der Mond leuchtet nicht selbst – die Sonne bestrahlt ihn. Manchmal steht er auch am Tag am Himmel.',
   'kids.q.moonShape': 'Welche Form hat der Mond?',
   'kids.a.moonShape': '{phase} – {pct} % leuchten.',
-  'kids.exp.moonShape': 'Der Mond zeigt uns jeden Tag ein bisschen mehr oder weniger. In vier Wochen macht er das einmal ganz herum.',
+  'kids.exp.moonShape':
+    'Der Mond zeigt uns jeden Tag ein bisschen mehr oder weniger. In vier Wochen macht er das einmal ganz herum.',
   'kids.q.sunset': 'Wann geht die Sonne heute unter?',
   'kids.a.sunset': 'Heute um {time} Uhr.',
-  'kids.a.sunsetNone': 'Heute geht sie gar nicht unter – so weit oben oder unten auf der Erde bleibt es manchmal tagelang hell.',
-  'kids.exp.sunset': 'Die Erde dreht sich einmal am Tag um sich selbst. Deshalb geht die Sonne jeden Tag auf und wieder unter.',
+  'kids.a.sunsetNone':
+    'Heute geht sie gar nicht unter – so weit oben oder unten auf der Erde bleibt es manchmal tagelang hell.',
+  'kids.exp.sunset':
+    'Die Erde dreht sich einmal am Tag um sich selbst. Deshalb geht die Sonne jeden Tag auf und wieder unter.',
   'kids.q.sky': 'Warum ist der Himmel blau?',
   'kids.a.skyBlue': 'Genau – schau mal hoch, jetzt gerade ist er blau!',
   'kids.a.skyDark': 'Gerade ist es dunkel. Aber tagsüber ist der Himmel blau.',
-  'kids.exp.sky': 'Sonnenlicht sieht weiß aus, besteht aber aus vielen Farben. Blaues Licht wird von der Luft am stärksten in alle Richtungen gestreut – deshalb sehen wir überall am Himmel Blau.',
+  'kids.exp.sky':
+    'Sonnenlicht sieht weiß aus, besteht aber aus vielen Farben. Blaues Licht wird von der Luft am stärksten in alle Richtungen gestreut – deshalb sehen wir überall am Himmel Blau.',
   'kids.q.sameSize': 'Warum sehen Sonne und Mond am Himmel gleich groß aus?',
   'kids.a.sameSize': 'Reiner Zufall! Die Sonne ist viel größer, aber auch viel weiter weg.',
-  'kids.exp.sameSize': 'Die Sonne ist etwa 400-mal so groß wie der Mond – aber auch etwa 400-mal so weit entfernt. Deshalb gleicht sich das am Himmel genau aus.',
+  'kids.exp.sameSize':
+    'Die Sonne ist etwa 400-mal so groß wie der Mond – aber auch etwa 400-mal so weit entfernt. Deshalb gleicht sich das am Himmel genau aus.',
   'kids.q.sleep': 'Warum werden wir abends müde?',
   'kids.a.sleepDay': 'Jetzt ist es hell – da sagt dir dein Körper meistens: wach bleiben!',
   'kids.a.sleepNight': 'Jetzt ist es dunkel – da schüttet dein Körper einen Müde-Stoff aus.',
-  'kids.exp.sleep': 'In dir tickt eine innere Uhr. Wenn es dunkel wird, schüttet dein Körper den Stoff Melatonin aus – der macht müde und hilft beim Einschlafen.',
+  'kids.exp.sleep':
+    'In dir tickt eine innere Uhr. Wenn es dunkel wird, schüttet dein Körper den Stoff Melatonin aus – der macht müde und hilft beim Einschlafen.',
   'kids.task': 'Schau heute nach {dir} – findest du einen hellen Punkt? Das ist {planet}!',
   'kids.taskNone': 'Schau, wo die Sonne untergeht – das ist immer der Westen.',
 
-  'map.a11y': 'Himmelskarte: {count} Objekte über dem Horizont, darunter {objects}. Hellster Stern: {star}.',
+  'map.a11y':
+    'Himmelskarte: {count} Objekte über dem Horizont, darunter {objects}. Hellster Stern: {star}.',
 
   'list.empty': 'Gerade ist nichts über dem Horizont.',
   'list.optics': 'nur mit Optik',
@@ -350,7 +376,8 @@ const de: Dict = {
   'weatherAlert.storm': 'Ein Sturm zieht auf.',
   'weatherAlert.rain': 'Gleich fängt es an zu regnen (ab {time}).',
   'remind.weather': 'Wetter-Hinweise (Sonne, Wind, Sturm, Regen)',
-  'remind.weather.note': 'Kommen per Hintergrund-Push. Nachts zwischen 23 und 6 Uhr melde ich nur Stürme.',
+  'remind.weather.note':
+    'Kommen per Hintergrund-Push. Nachts zwischen 23 und 6 Uhr melde ich nur Stürme.',
 
   'weather.now': 'Aktuelles Wetter',
   'weather.cond.clear': 'Klar',
@@ -413,21 +440,26 @@ const de: Dict = {
   'onboard.next': 'Weiter',
   'onboard.start': 'Los geht’s',
   'onboard.profile.title': 'Was interessiert dich am meisten?',
-  'onboard.profile.body': 'Wir schalten dir die passenden Module direkt frei — du kannst das jederzeit im Menü ändern.',
+  'onboard.profile.body':
+    'Wir schalten dir die passenden Module direkt frei — du kannst das jederzeit im Menü ändern.',
   'onboard.profile.outdoor': 'Outdoor-Abenteuer',
   'onboard.profile.space': 'Weltraum & Sterne',
   'onboard.profile.solar': 'Solarstrom',
   'onboard.profile.sleep': 'Schlaf & Rhythmus',
   'onboard.1.title': 'Diese Uhr zeigt die echte Sonne',
-  'onboard.1.body': 'Keine gewohnte Uhr — das Zifferblatt folgt dem tatsächlichen Sonnenstand an deinem Ort.',
+  'onboard.1.body':
+    'Keine gewohnte Uhr — das Zifferblatt folgt dem tatsächlichen Sonnenstand an deinem Ort.',
   'onboard.2.title': '12 Uhr ist selten echter Mittag',
-  'onboard.2.body': 'Die Sonne steht je nach Ort und Datum deutlich vor oder nach 12:00 am höchsten. Genau das zeigt diese Uhr.',
+  'onboard.2.body':
+    'Die Sonne steht je nach Ort und Datum deutlich vor oder nach 12:00 am höchsten. Genau das zeigt diese Uhr.',
   'onboard.3.title': 'Dein Standort bestimmt dein Zifferblatt',
-  'onboard.3.body': 'Aus deinem Ort berechnen wir Auf- und Untergang, Dämmerung und den Sonnenzeit-Versatz — alles lokal auf dem Gerät.',
+  'onboard.3.body':
+    'Aus deinem Ort berechnen wir Auf- und Untergang, Dämmerung und den Sonnenzeit-Versatz — alles lokal auf dem Gerät.',
   'onboard.location.pending': 'Standort wird ermittelt …',
   'onboard.location.granted': 'Standort erkannt',
   'onboard.4.title': 'Was du sehen wirst',
-  'onboard.4.body': 'Sonne und Mond, die Dämmerungszonen als Farbringe und den Versatz zwischen deiner Uhr und der Sonne.',
+  'onboard.4.body':
+    'Sonne und Mond, die Dämmerungszonen als Farbringe und den Versatz zwischen deiner Uhr und der Sonne.',
 
   'wall.enter': 'Wandmodus',
   'wall.exit': 'Wandmodus beenden',
@@ -481,8 +513,10 @@ const en: Dict = {
   'sat.max': 'Peak',
   'sat.set': 'Set',
   'sat.noPass': 'No high pass in the next 48 hours.',
-  'sat.stale': 'Orbit data is {days} days old – reduced accuracy. Fresh TLEs are fetched online for exact passes.',
-  'sat.note': 'Computed via SGP4 from TLE orbit data. Current data from CelesTrak, computed locally on the device.',
+  'sat.stale':
+    'Orbit data is {days} days old – reduced accuracy. Fresh TLEs are fetched online for exact passes.',
+  'sat.note':
+    'Computed via SGP4 from TLE orbit data. Current data from CelesTrak, computed locally on the device.',
   'sat.close': 'Close',
   'view.dial': 'Dial',
   'view.list': 'List',
@@ -504,8 +538,10 @@ const en: Dict = {
   'solar.window': 'Yield window',
   'solar.peak': 'Best window',
   'solar.summerWinter': 'Summer/winter',
-  'solar.note': 'Pure geometry and incidence calculation — no yield in kWh (depends on module, inverter, soiling and weather).',
-  'solar.curveAlt': 'Daily curve of the irradiance geometry factor, with the yield window highlighted.',
+  'solar.note':
+    'Pure geometry and incidence calculation — no yield in kWh (depends on module, inverter, soiling and weather).',
+  'solar.curveAlt':
+    'Daily curve of the irradiance geometry factor, with the yield window highlighted.',
   'solar.close': 'Close',
 
   'prayer.button': 'Prayer times',
@@ -522,7 +558,8 @@ const en: Dict = {
   'prayer.isha': 'Isha',
   'prayer.ramadan': 'Ramadan: Suhur until {suhur}, Iftar at {iftar}.',
   'prayer.sourceLine': 'Method: {source}.',
-  'prayer.disclaimer': 'Times only, no interpretation. Verify computed times against a local prayer timetable before relying on them.',
+  'prayer.disclaimer':
+    'Times only, no interpretation. Verify computed times against a local prayer timetable before relying on them.',
   'prayer.close': 'Close',
 
   'chrono.button': 'Rhythm',
@@ -535,8 +572,10 @@ const en: Dict = {
   'chrono.chronotype': 'Chronotype',
   'chrono.socialJetlag': 'Social jetlag',
   'chrono.combined': 'Total offset',
-  'chrono.explain': 'Solar-time offset {solar} and social jetlag {sjl} add up. Your body’s sleep window is {ideal}.',
-  'chrono.disclaimer': 'Descriptive values per the Munich Chronotype Questionnaire (Roenneberg/Wittmann). No diagnosis, no recommendation.',
+  'chrono.explain':
+    'Solar-time offset {solar} and social jetlag {sjl} add up. Your body’s sleep window is {ideal}.',
+  'chrono.disclaimer':
+    'Descriptive values per the Munich Chronotype Questionnaire (Roenneberg/Wittmann). No diagnosis, no recommendation.',
   'chrono.delete': 'Delete',
   'chrono.export': 'Export',
   'chrono.close': 'Close',
@@ -558,7 +597,8 @@ const en: Dict = {
   'chrono.pressure.rising': 'rising, {d} hPa over 3 h',
   'chrono.pressure.falling': 'falling, {d} hPa over 3 h',
   'chrono.pressure.stable': 'steady',
-  'chrono.moon.disclaimer': 'Moon phase and air pressure appear here as external cycles alongside your rhythm. A link to sleep or wellbeing is not scientifically established; the app shows the values without judging them.',
+  'chrono.moon.disclaimer':
+    'Moon phase and air pressure appear here as external cycles alongside your rhythm. A link to sleep or wellbeing is not scientifically established; the app shows the values without judging them.',
 
   'outdoor.button': 'Outdoor',
   'outdoor.title': 'Outdoor & survival',
@@ -578,7 +618,8 @@ const en: Dict = {
   'outdoor.direction': 'Direction',
   'outdoor.sunIn': 'Sun in the',
   'outdoor.sunDown': 'Sun below the horizon',
-  'outdoor.note': 'All values work offline and without a compass. Direction is derived from the sun’s position.',
+  'outdoor.note':
+    'All values work offline and without a compass. Direction is derived from the sun’s position.',
   'outdoor.close': 'Close',
   'outdoor.goldenHour': 'Golden hour',
   'outdoor.blueHour': 'Blue hour',
@@ -608,13 +649,13 @@ const en: Dict = {
     'The heat is easing off. Now would be a good moment to air the place out.',
   'remind.outdoor.golden':
     'Golden hour starts in about fifteen minutes. Lovely light outside, if you fancy it.',
-  'remind.outdoor.lastlight':
-    'Daylight is running low. You might want to start packing up.',
+  'remind.outdoor.lastlight': 'Daylight is running low. You might want to start packing up.',
   'remind.test.body': 'This is how I’ll reach out – friendly, and only when it fits.',
   'remind.status.push': 'Background push active – nudges arrive even when the app is closed.',
   'remind.status.foreground': 'Active while the app is open (e.g. in wall mode).',
   'remind.status.denied': 'Notifications are blocked – please allow them in the browser.',
-  'remind.status.unsupported': 'This browser has no notifications – nudges only show inside the app.',
+  'remind.status.unsupported':
+    'This browser has no notifications – nudges only show inside the app.',
 
   'warn.button': 'Warnings',
   'warn.badge': 'Active warnings: {n}',
@@ -630,7 +671,8 @@ const en: Dict = {
     'Official federal warnings for your district. Does not replace official channels, sirens, or on-site instructions. The assigned district is based on a rough location approximation.',
 
   'about.button': 'Info',
-  'about.opensource': 'Open source and ad-free. Funded solely by voluntary donations – no paywall, no in-app purchases.',
+  'about.opensource':
+    'Open source and ad-free. Funded solely by voluntary donations – no paywall, no in-app purchases.',
   'about.support': 'Support',
   'about.repo': 'Source on GitHub',
   'about.close': 'Close',
@@ -638,7 +680,8 @@ const en: Dict = {
   'wheel.button': 'Wheel of the Year',
   'wheel.title': 'Wheel of the Year',
   'wheel.subtitle': 'Exact astronomical moments in {year}',
-  'wheel.note': 'The exact astronomical moment only, no interpretation. The next event is highlighted.',
+  'wheel.note':
+    'The exact astronomical moment only, no interpretation. The next event is highlighted.',
   'wheel.close': 'Close',
   'wheel.springEquinox': 'Spring equinox',
   'wheel.summerSolstice': 'Summer solstice',
@@ -677,18 +720,21 @@ const en: Dict = {
   'garden.distance': 'Distance',
   'garden.open': 'Sun with obstacle',
   'garden.shaded': 'Lost to shade',
-  'garden.note': 'Sun hours at the spot and shading from a building or tree (height and distance in the same unit).',
+  'garden.note':
+    'Sun hours at the spot and shading from a building or tree (height and distance in the same unit).',
 
   'comfort.button': 'Heat & airing',
   'comfort.title': 'Heat & airing',
   'comfort.ventilate': 'Airing',
-  'comfort.ventGeometry': 'Coolest without sun: from {evening} in the evening, until {morning} in the morning.',
+  'comfort.ventGeometry':
+    'Coolest without sun: from {evening} in the evening, until {morning} in the morning.',
   'comfort.ventTemp': 'Best airing window {window} (around {min} °C).',
   'comfort.today': 'Up to {max} °C today, hottest around {peak}.',
   'comfort.shutters': 'Shutters / shading',
   'comfort.facadeSouth': 'Close south facade',
   'comfort.facadeWest': 'Close west facade',
-  'comfort.note': 'Advice from sun position and (if online) outside temperature. Comfort and energy hint, not a health statement.',
+  'comfort.note':
+    'Advice from sun position and (if online) outside temperature. Comfort and energy hint, not a health statement.',
   'comfort.close': 'Close',
 
   'wildlife.button': 'Wildlife',
@@ -697,7 +743,8 @@ const en: Dict = {
   'wildlife.dusk': 'Dusk twilight',
   'wildlife.moonlight': 'Moonlight',
   'wildlife.hint': 'Many species are most active at dawn and dusk.',
-  'wildlife.note': 'Only the well-documented crepuscular activity. Solunar theory (moon phases drive animal activity) is weakly supported and is not shown.',
+  'wildlife.note':
+    'Only the well-documented crepuscular activity. Solunar theory (moon phases drive animal activity) is weakly supported and is not shown.',
   'wildlife.close': 'Close',
 
   'drone.button': 'Drone',
@@ -708,7 +755,8 @@ const en: Dict = {
   'drone.remaining': '{dur} left',
   'drone.lightWindow': 'Light window (civil twilight)',
   'drone.daylight': 'Daylight',
-  'drone.legal': 'Shows light conditions only, not legal advice. Rules depend on country and operating category – check the applicable rules before flying.',
+  'drone.legal':
+    'Shows light conditions only, not legal advice. Rules depend on country and operating category – check the applicable rules before flying.',
   'drone.close': 'Close',
 
   'meteor.button': 'Meteors',
@@ -720,7 +768,8 @@ const en: Dict = {
   'meteor.peakIn': 'Peak in {days} days',
   'meteor.peakPast': 'Peak {days} days ago',
   'meteor.moon': 'Moonlight: {level} · {pct} % – a bright moon washes out faint meteors.',
-  'meteor.note': 'Best seen with a high radiant, dark sky and little moon. Dates and rates are typical guide values.',
+  'meteor.note':
+    'Best seen with a high radiant, dark sky and little moon. Dates and rates are typical guide values.',
   'meteor.close': 'Close',
   'meteor.quadrantids': 'Quadrantids',
   'meteor.lyrids': 'Lyrids',
@@ -740,37 +789,47 @@ const en: Dict = {
   'kids.q.sun': 'Where is the sun right now?',
   'kids.a.sunUp': 'The sun is in the {dir}.',
   'kids.a.sunDown': 'The sun is out of sight right now – it has set.',
-  'kids.exp.sun': 'The Earth turns. That’s why the sun moves across the sky – east in the morning, west in the evening.',
+  'kids.exp.sun':
+    'The Earth turns. That’s why the sun moves across the sky – east in the morning, west in the evening.',
   'kids.q.light': 'How long will it stay light?',
   'kids.a.lightHours': '{dur} of light left.',
   'kids.a.lightDark': 'It is already dark.',
-  'kids.exp.light': 'When the sun sets, it slowly gets dark. That in-between time is called twilight.',
+  'kids.exp.light':
+    'When the sun sets, it slowly gets dark. That in-between time is called twilight.',
   'kids.q.moonDay': 'Is the moon out right now?',
   'kids.a.moonUp': 'Yes, the moon is in the sky.',
   'kids.a.moonDown': 'Not right now – the moon is below the horizon.',
-  'kids.exp.moonDay': 'The moon does not shine by itself – the sun lights it up. Sometimes it is even up during the day.',
+  'kids.exp.moonDay':
+    'The moon does not shine by itself – the sun lights it up. Sometimes it is even up during the day.',
   'kids.q.moonShape': 'What shape is the moon?',
   'kids.a.moonShape': '{phase} – {pct} % is lit.',
-  'kids.exp.moonShape': 'The moon shows us a little more or less each day. It goes all the way around once in about four weeks.',
+  'kids.exp.moonShape':
+    'The moon shows us a little more or less each day. It goes all the way around once in about four weeks.',
   'kids.q.sunset': 'When does the sun set today?',
   'kids.a.sunset': 'Today at {time}.',
-  'kids.a.sunsetNone': "Today it doesn't set at all – far up or down on Earth it can stay light for days at a time.",
-  'kids.exp.sunset': 'The Earth spins around once a day. That’s why the sun rises and sets every single day.',
+  'kids.a.sunsetNone':
+    "Today it doesn't set at all – far up or down on Earth it can stay light for days at a time.",
+  'kids.exp.sunset':
+    'The Earth spins around once a day. That’s why the sun rises and sets every single day.',
   'kids.q.sky': 'Why is the sky blue?',
   'kids.a.skyBlue': 'Exactly – look up, it’s blue right now!',
   'kids.a.skyDark': 'It’s dark right now. But during the day, the sky is blue.',
-  'kids.exp.sky': 'Sunlight looks white, but it’s made of many colors. Blue light gets scattered in all directions by the air the most – that’s why we see blue everywhere in the sky.',
+  'kids.exp.sky':
+    'Sunlight looks white, but it’s made of many colors. Blue light gets scattered in all directions by the air the most – that’s why we see blue everywhere in the sky.',
   'kids.q.sameSize': 'Why do the sun and moon look the same size in the sky?',
   'kids.a.sameSize': 'Pure coincidence! The sun is much bigger, but also much farther away.',
-  'kids.exp.sameSize': 'The sun is about 400 times bigger than the moon – but also about 400 times farther away. That balances out exactly in the sky.',
+  'kids.exp.sameSize':
+    'The sun is about 400 times bigger than the moon – but also about 400 times farther away. That balances out exactly in the sky.',
   'kids.q.sleep': 'Why do we get sleepy in the evening?',
   'kids.a.sleepDay': "It's light out right now – your body usually says: stay awake!",
   'kids.a.sleepNight': "It's dark right now – your body releases a sleepy substance.",
-  'kids.exp.sleep': 'You have an inner clock inside you. When it gets dark, your body releases melatonin – it makes you sleepy and helps you fall asleep.',
+  'kids.exp.sleep':
+    'You have an inner clock inside you. When it gets dark, your body releases melatonin – it makes you sleepy and helps you fall asleep.',
   'kids.task': 'Look {dir} today – can you find a bright dot? That is {planet}!',
   'kids.taskNone': 'Look where the sun sets – that is always west.',
 
-  'map.a11y': 'Sky map: {count} objects above the horizon, including {objects}. Brightest star: {star}.',
+  'map.a11y':
+    'Sky map: {count} objects above the horizon, including {objects}. Brightest star: {star}.',
 
   'list.empty': 'Nothing above the horizon right now.',
   'list.optics': 'optics only',
@@ -788,7 +847,8 @@ const en: Dict = {
   'weatherAlert.storm': 'A storm is approaching.',
   'weatherAlert.rain': 'Rain is about to start (from {time}).',
   'remind.weather': 'Weather alerts (sun, wind, storm, rain)',
-  'remind.weather.note': 'Delivered by background push. Between 11 pm and 6 am only storms are reported.',
+  'remind.weather.note':
+    'Delivered by background push. Between 11 pm and 6 am only storms are reported.',
 
   'weather.now': 'Current weather',
   'weather.cond.clear': 'Clear',
@@ -851,21 +911,26 @@ const en: Dict = {
   'onboard.next': 'Next',
   'onboard.start': 'Get started',
   'onboard.profile.title': 'What interests you most?',
-  'onboard.profile.body': 'We switch on the matching modules right away — you can change this any time in the menu.',
+  'onboard.profile.body':
+    'We switch on the matching modules right away — you can change this any time in the menu.',
   'onboard.profile.outdoor': 'Outdoor adventures',
   'onboard.profile.space': 'Space & stars',
   'onboard.profile.solar': 'Solar power',
   'onboard.profile.sleep': 'Sleep & rhythm',
   'onboard.1.title': 'This clock shows the real sun',
-  'onboard.1.body': 'Not an ordinary clock — the dial follows the actual position of the sun at your location.',
+  'onboard.1.body':
+    'Not an ordinary clock — the dial follows the actual position of the sun at your location.',
   'onboard.2.title': '12 o’clock is rarely real noon',
-  'onboard.2.body': 'Depending on place and date, the sun peaks well before or after 12:00. That is exactly what this clock reveals.',
+  'onboard.2.body':
+    'Depending on place and date, the sun peaks well before or after 12:00. That is exactly what this clock reveals.',
   'onboard.3.title': 'Your location shapes your dial',
-  'onboard.3.body': 'From your place we compute sunrise, sunset, twilight and the solar-time offset — all locally on the device.',
+  'onboard.3.body':
+    'From your place we compute sunrise, sunset, twilight and the solar-time offset — all locally on the device.',
   'onboard.location.pending': 'Locating …',
   'onboard.location.granted': 'Location detected',
   'onboard.4.title': 'What you will see',
-  'onboard.4.body': 'Sun and moon, the twilight zones as coloured rings, and the offset between your clock and the sun.',
+  'onboard.4.body':
+    'Sun and moon, the twilight zones as coloured rings, and the offset between your clock and the sun.',
 
   'wall.enter': 'Wall mode',
   'wall.exit': 'Exit wall mode',

@@ -18,7 +18,7 @@ function fmtH(min: number, t: Translator): string {
 function shell(
   titleKey: string,
   t: Translator,
-  glyph: { icon: IconName; color: string },
+  glyph: { icon: IconName; color: string }
 ): { overlay: HTMLElement; body: HTMLElement } {
   const overlay = document.createElement('div');
   overlay.className = 'onboard onboard--sheet';
@@ -32,9 +32,11 @@ function shell(
     <div class="onboard__actions"><span></span><button class="btn btn--primary" data-close>${t('sunhours.close')}</button></div>`;
   overlay.appendChild(card);
   document.body.appendChild(overlay);
-  (card.querySelector('[data-close]') as HTMLElement).addEventListener('click', () => overlay.remove());
+  (card.querySelector('[data-close]') as HTMLElement).addEventListener('click', () =>
+    overlay.remove()
+  );
   card.querySelector('.onboard__handle')?.addEventListener('click', () => overlay.remove());
-  overlay.addEventListener('click', (e) => {
+  overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.remove();
   });
   return { overlay, body: card.querySelector('.sunhours__body') as HTMLElement };
@@ -62,7 +64,8 @@ export function openArchitecture(location: GeoLocation, date: Date, t: Translato
     facade = Number(input.value);
     const opts = { facadeAzimuth: facade };
     const h = directSunHours(date, location, opts);
-    (body.querySelector('#ar-val') as HTMLElement).textContent = `${facade}° (${t(azimuthDirKey(facade))})`;
+    (body.querySelector('#ar-val') as HTMLElement).textContent =
+      `${facade}° (${t(azimuthDirKey(facade))})`;
     (body.querySelector('#ar-total') as HTMLElement).textContent = fmtH(h.totalMin, t);
     (body.querySelector('#ar-morning') as HTMLElement).textContent = fmtH(h.morningMin, t);
     (body.querySelector('#ar-afternoon') as HTMLElement).textContent = fmtH(h.afternoonMin, t);
@@ -105,11 +108,15 @@ export function openGarden(location: GeoLocation, date: Date, t: Translator): vo
       height: Math.max(0, Number(hh.value)),
       distance: Math.max(1, Number(dd.value)),
     };
-    (body.querySelector('#ga-dirval') as HTMLElement).textContent = `${obstacle.azimuth}° (${t(azimuthDirKey(obstacle.azimuth))})`;
+    (body.querySelector('#ga-dirval') as HTMLElement).textContent =
+      `${obstacle.azimuth}° (${t(azimuthDirKey(obstacle.azimuth))})`;
     const open = directSunHours(date, location).totalMin;
     const shaded = directSunHours(date, location, { obstacle }).totalMin;
     (body.querySelector('#ga-open') as HTMLElement).textContent = fmtH(shaded, t);
-    (body.querySelector('#ga-shaded') as HTMLElement).textContent = fmtH(Math.max(0, open - shaded), t);
+    (body.querySelector('#ga-shaded') as HTMLElement).textContent = fmtH(
+      Math.max(0, open - shaded),
+      t
+    );
     const s = seasonSunHours(date.getFullYear(), location, { obstacle });
     (body.querySelector('#ga-season') as HTMLElement).textContent = t('sunhours.season', {
       summer: fmtH(s.summer, t),

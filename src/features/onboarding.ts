@@ -55,8 +55,11 @@ const PROFILES: { key: OnboardProfile; labelKey: string; glyph: IconName }[] = [
  * main.ts zurück. Überspringt der Nutzer (oder verweigert er GPS), bleibt die
  * manuelle Ortseingabe in der Datenzeile über dem Zifferblatt der Rückfall.
  */
-export function showOnboarding(t: Translator, onLocation: (loc: GeoLocation) => void): Promise<OnboardProfile | null> {
-  return new Promise((resolve) => {
+export function showOnboarding(
+  t: Translator,
+  onLocation: (loc: GeoLocation) => void
+): Promise<OnboardProfile | null> {
+  return new Promise(resolve => {
     let index = 0;
     let selectedProfile: OnboardProfile | null = null;
     const totalSlides = SLIDES.length + 1;
@@ -130,7 +133,7 @@ export function showOnboarding(t: Translator, onLocation: (loc: GeoLocation) => 
 
     const paintProfiles = () => {
       profileList.innerHTML = '';
-      PROFILES.forEach((p) => {
+      PROFILES.forEach(p => {
         const opt = document.createElement('button');
         opt.type = 'button';
         opt.className = 'onboard__profile' + (selectedProfile === p.key ? ' is-selected' : '');

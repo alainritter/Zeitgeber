@@ -7,8 +7,8 @@ import type { GeoLocation } from './astro-engine';
 import { SHOWERS, isActive, showerOverview, showerStatus } from './meteor-showers';
 
 const KA: GeoLocation = { latitude: 49.0069, longitude: 8.4037 };
-const perseids = SHOWERS.find((s) => s.key === 'meteor.perseids')!;
-const quadrantids = SHOWERS.find((s) => s.key === 'meteor.quadrantids')!;
+const perseids = SHOWERS.find(s => s.key === 'meteor.perseids')!;
+const quadrantids = SHOWERS.find(s => s.key === 'meteor.quadrantids')!;
 
 describe('isActive', () => {
   it('Perseiden sind Mitte August aktiv', () => {

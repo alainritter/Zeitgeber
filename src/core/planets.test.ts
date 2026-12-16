@@ -20,13 +20,15 @@ function samplesOverYear(): Date[] {
 
 describe('planetPosition — Elongationsschranken innerer Planeten', () => {
   it('Merkur bleibt unter ~28° Elongation', () => {
-    const max = Math.max(...samplesOverYear().map((d) => planetPosition('mercury', d, KA).elongation));
+    const max = Math.max(
+      ...samplesOverYear().map(d => planetPosition('mercury', d, KA).elongation)
+    );
     expect(max).toBeLessThan(29);
     expect(max).toBeGreaterThan(15);
   });
 
   it('Venus bleibt unter ~47° Elongation', () => {
-    const max = Math.max(...samplesOverYear().map((d) => planetPosition('venus', d, KA).elongation));
+    const max = Math.max(...samplesOverYear().map(d => planetPosition('venus', d, KA).elongation));
     expect(max).toBeLessThan(48);
     expect(max).toBeGreaterThan(30);
   });

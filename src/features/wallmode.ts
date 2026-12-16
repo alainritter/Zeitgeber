@@ -13,7 +13,7 @@ export class WallMode {
 
   constructor(
     private root: HTMLElement,
-    private onExit: () => void,
+    private onExit: () => void
   ) {}
 
   get isActive(): boolean {

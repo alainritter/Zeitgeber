@@ -4,7 +4,12 @@
 
 import { describe, expect, it } from 'vitest';
 import type { GeoLocation } from './astro-engine';
-import { shutterWindow, ventilationByGeometry, ventilationByTemperature, type HourTemp } from './comfort';
+import {
+  shutterWindow,
+  ventilationByGeometry,
+  ventilationByTemperature,
+  type HourTemp,
+} from './comfort';
 
 const KA: GeoLocation = { latitude: 49.0069, longitude: 8.4037 };
 const JUN = new Date(2026, 5, 21, 12);

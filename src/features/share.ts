@@ -55,7 +55,7 @@ export async function renderViewToBlob(svg: SVGElement, meta: ShareMeta): Promis
   ctx.fillText(meta.brand, cx, OUT + PAD + 108);
 
   return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob-failed'))), 'image/png');
+    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('toBlob-failed'))), 'image/png');
   });
 }
 

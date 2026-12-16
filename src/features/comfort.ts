@@ -32,7 +32,10 @@ export function renderComfortCard(location: GeoLocation, date: Date, t: Translat
   const tv = tempForecast ? ventilationByTemperature(tempForecast.hours) : null;
   const ventText = tv
     ? t('comfort.ventTemp', { window: range(tv.coolStart, tv.coolEnd), min: String(tv.minTemp) })
-    : t('comfort.ventGeometry', { evening: fmt(vent.eveningFrom), morning: fmt(vent.morningUntil) });
+    : t('comfort.ventGeometry', {
+        evening: fmt(vent.eveningFrom),
+        morning: fmt(vent.morningUntil),
+      });
   const tempLine =
     tempForecast && tv
       ? `<p class="comfort__temp">${t('comfort.today', { max: String(tempForecast.maxToday ?? tv.maxTemp), peak: fmt(tv.peakHeat) })}</p>`

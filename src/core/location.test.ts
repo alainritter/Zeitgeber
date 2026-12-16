@@ -104,14 +104,20 @@ describe('Herkunft des Standorts', () => {
   });
 
   test('behandelt Altbestände ohne Herkunft als manuell gewählt', () => {
-    localStorage.setItem('zeitgeber.location', JSON.stringify({ ...DARMSTADT, label: 'Karlsruhe' }));
+    localStorage.setItem(
+      'zeitgeber.location',
+      JSON.stringify({ ...DARMSTADT, label: 'Karlsruhe' })
+    );
     const loaded = loadLocation();
     expect(loaded?.source).toBe('manual');
     expect(loaded?.latitude).toBeCloseTo(49.87, 1);
   });
 
   test('verwirft ein veraltet gespeichertes Label statt es weiterzuschleppen', () => {
-    localStorage.setItem('zeitgeber.location', JSON.stringify({ ...DARMSTADT, label: 'Karlsruhe' }));
+    localStorage.setItem(
+      'zeitgeber.location',
+      JSON.stringify({ ...DARMSTADT, label: 'Karlsruhe' })
+    );
     expect(placeLabel(loadLocation()!)).toBe('Darmstadt');
   });
 });

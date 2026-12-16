@@ -8,7 +8,7 @@ import type { GeoLocation } from './astro-engine.js';
 import { distanceKm } from './location.js';
 import { KREISE_PACKED } from '../data/kreise.js';
 
-export interface Kreis {
+interface Kreis {
   ags: string;
   name: string;
   latitude: number;
@@ -20,7 +20,7 @@ let kreise: Kreis[] | null = null;
 /** Die gepackte Liste wird erst beim ersten Bedarf zerlegt (402 Zeilen). */
 function allKreise(): Kreis[] {
   if (kreise) return kreise;
-  kreise = KREISE_PACKED.split('\n').map((line) => {
+  kreise = KREISE_PACKED.split('\n').map(line => {
     const [ags, name, lat, lon] = line.split('|');
     return { ags, name, latitude: +lat, longitude: +lon };
   });
@@ -47,7 +47,11 @@ let lastKreisQuery: { lat: number; lon: number; hit: NearestKreis | null } | nul
 
 /** Nächstgelegener bekannter Kreis, oder null wenn keiner näher als `KREIS_MAX_KM` liegt. */
 export function nearestKreis(loc: GeoLocation): NearestKreis | null {
-  if (lastKreisQuery && lastKreisQuery.lat === loc.latitude && lastKreisQuery.lon === loc.longitude) {
+  if (
+    lastKreisQuery &&
+    lastKreisQuery.lat === loc.latitude &&
+    lastKreisQuery.lon === loc.longitude
+  ) {
     return lastKreisQuery.hit;
   }
   let best: NearestKreis | null = null;

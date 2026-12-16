@@ -1,7 +1,7 @@
 # Architektur
 
 Ein schlanker Core plus Module auf **drei getrennten Achsen** – die Trennung
-zwischen *was am Himmel ist* und *wie es dargestellt wird* hält alles entkoppelt:
+zwischen _was am Himmel ist_ und _wie es dargestellt wird_ hält alles entkoppelt:
 Ein neuer Provider erscheint automatisch in allen Ansichten, eine neue Ansicht
 zeigt automatisch alle Objekte.
 

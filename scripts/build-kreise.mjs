@@ -77,7 +77,9 @@ for (const f of geo.features) {
 
 rows.sort((a, b) => a.ags.localeCompare(b.ags));
 
-const packed = rows.map((r) => `${r.ags}|${r.name}|${r.lat.toFixed(3)}|${r.lon.toFixed(3)}`).join('\n');
+const packed = rows
+  .map(r => `${r.ags}|${r.name}|${r.lat.toFixed(3)}|${r.lon.toFixed(3)}`)
+  .join('\n');
 
 const out = `/**
  * kreise — GENERIERT von scripts/build-kreise.mjs. Nicht von Hand aendern.

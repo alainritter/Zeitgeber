@@ -8,16 +8,27 @@
 
 import type { GeoLocation } from '../core/astro-engine';
 import { fullMoonDistance, moonInfo } from '../core/astro-engine';
-import { analyzeSleep, combinedOffset, minutesToHHMM, type ChronoResult, type SleepLog } from '../core/chronobiology';
+import {
+  analyzeSleep,
+  combinedOffset,
+  minutesToHHMM,
+  type ChronoResult,
+  type SleepLog,
+} from '../core/chronobiology';
 import { icon } from '../icons';
 import type { Translator } from '../i18n';
 import { fetchPressureTrend } from './weather';
 
 const STORAGE_KEY = 'zeitgeber.chrono';
 
-const DEFAULT_LOG: SleepLog = { workOnset: '23:30', workWake: '06:30', freeOnset: '00:30', freeWake: '08:30' };
+const DEFAULT_LOG: SleepLog = {
+  workOnset: '23:30',
+  workWake: '06:30',
+  freeOnset: '00:30',
+  freeWake: '08:30',
+};
 
-export function loadChronoLog(): SleepLog | null {
+function loadChronoLog(): SleepLog | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as SleepLog) : null;
@@ -58,7 +69,7 @@ export function openChronobiology(
   location: GeoLocation,
   now: Date,
   t: Translator,
-  onChange: () => void,
+  onChange: () => void
 ): void {
   const log: SleepLog = loadChronoLog() ?? { ...DEFAULT_LOG };
 
@@ -165,7 +176,7 @@ export function openChronobiology(
 
   $('#c-close').addEventListener('click', () => overlay.remove());
   card.querySelector('.onboard__handle')?.addEventListener('click', () => overlay.remove());
-  overlay.addEventListener('click', (e) => {
+  overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.remove();
   });
 
@@ -190,7 +201,7 @@ export function openChronobiology(
 
   // Luftdruck nur, wenn das Netz etwas liefert; sonst bleibt die Zeile aus (§10).
   const ARROW: Record<string, string> = { rising: '↑', falling: '↓', stable: '→' };
-  void fetchPressureTrend(location, now).then((change) => {
+  void fetchPressureTrend(location, now).then(change => {
     if (!change || !overlay.isConnected) return;
     $('#c-pressure-arrow').textContent = ARROW[change.trend];
     // Das Vorzeichen trägt schon das Trendwort — die Zahl bleibt positiv.

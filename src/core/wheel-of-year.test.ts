@@ -20,7 +20,7 @@ describe('wheelOfYear — Genauigkeit', () => {
   });
 
   it('legt die Sonnenwenden und Tagundnachtgleichen in die richtigen Monate', () => {
-    const by = (key: string) => events.find((e) => e.key === key)!.date.getUTCMonth();
+    const by = (key: string) => events.find(e => e.key === key)!.date.getUTCMonth();
     expect(by('wheel.springEquinox')).toBe(2); // März
     expect(by('wheel.summerSolstice')).toBe(5); // Juni
     expect(by('wheel.autumnEquinox')).toBe(8); // September

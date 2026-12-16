@@ -5,13 +5,20 @@
  */
 
 import type { GeoLocation } from '../core/astro-engine';
-import { goldenBlueWindows, moonlightForecast, sunDirection, usableLight, type LightWindow } from '../core/outdoor';
+import {
+  goldenBlueWindows,
+  moonlightForecast,
+  sunDirection,
+  usableLight,
+  type LightWindow,
+} from '../core/outdoor';
 import { azimuthDirKey, type Translator } from '../i18n';
 
 const fmt = (d: Date | null): string =>
   d ? new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(d) : '—';
 
-const win = (w: LightWindow): string => (w.start && w.end ? `${fmt(w.start)} – ${fmt(w.end)}` : '—');
+const win = (w: LightWindow): string =>
+  w.start && w.end ? `${fmt(w.start)} – ${fmt(w.end)}` : '—';
 
 export interface OutdoorPin {
   pinned: boolean;
@@ -20,7 +27,12 @@ export interface OutdoorPin {
 
 /** Card wird bei jedem Tick neu gerendert — die Pin-Checkbox meldet sich daher
  * per Event-Delegation (`data-action="outdoor-pin"`) statt per eigenem Listener. */
-export function renderOutdoorCard(location: GeoLocation, date: Date, t: Translator, pin?: OutdoorPin): string {
+export function renderOutdoorCard(
+  location: GeoLocation,
+  date: Date,
+  t: Translator,
+  pin?: OutdoorPin
+): string {
   const light = usableLight(date, location);
   const windows = goldenBlueWindows(date, location);
   const moon = moonlightForecast(date, location);
@@ -54,11 +66,15 @@ export function renderOutdoorCard(location: GeoLocation, date: Date, t: Translat
       <div><dt>${t('outdoor.direction')}</dt><dd>${dir.above ? `${t('outdoor.sunIn')} ${t(azimuthDirKey(dir.azimuth))} (${Math.round(dir.azimuth)}°)` : t('outdoor.sunDown')}</dd></div>
     </dl>
 
-    ${pin ? `
+    ${
+      pin
+        ? `
     <button type="button" class="mrow mrow--pin" role="switch" aria-checked="${pin.pinned}" data-action="outdoor-pin">
       <span class="mrow__label">${t('overlay.pin')}</span>
       <span class="mrow__switch" aria-hidden="true"></span>
-    </button>` : ''}
+    </button>`
+        : ''
+    }
 
     <p class="solar__note">${t('outdoor.note')}</p>
   `;

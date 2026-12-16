@@ -16,7 +16,13 @@ import type { GeoLocation } from '../core/astro-engine';
 import { collectReminders, dayKey, type ReminderCategory } from '../core/reminders';
 import { arsFromAgs, nearestKreis } from '../core/civil-warnings';
 import type { Lang, Translator } from '../i18n';
-import { hasPushSubscription, pushSupported, subscribeToPush, unsubscribeFromPush, type PushMeta } from './push';
+import {
+  hasPushSubscription,
+  pushSupported,
+  subscribeToPush,
+  unsubscribeFromPush,
+  type PushMeta,
+} from './push';
 
 const ENABLED_KEY = 'zeitgeber.reminders';
 const FIRED_KEY = 'zeitgeber.remindersFired';
@@ -96,7 +102,7 @@ function saveFired(fired: Record<string, true>, now: Date): void {
 
 // --- Berechtigung -----------------------------------------------------------
 
-export type PermState = NotificationPermission | 'unsupported';
+type PermState = NotificationPermission | 'unsupported';
 
 function notifyPermission(): PermState {
   if (typeof Notification === 'undefined') return 'unsupported';
@@ -142,7 +148,10 @@ async function enableReminders(): Promise<{ perm: PermState; push: boolean }> {
   setEnabledFlag(true);
   let perm: PermState = 'unsupported';
   if (typeof Notification !== 'undefined') {
-    perm = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+    perm =
+      Notification.permission === 'default'
+        ? await Notification.requestPermission()
+        : Notification.permission;
   }
   pushActive = perm === 'granted' ? await subscribeToPush(currentMeta()) : false;
   if (pushActive) stopLoop();
@@ -311,9 +320,13 @@ export function openReminders(t: Translator, onChange?: () => void): void {
     await refreshReminderMeta(); // Kategorien im Server-Abo nachziehen
   });
 
-  (card.querySelector('#rm-test') as HTMLElement).addEventListener('click', () => previewReminder(t));
-  (card.querySelector('#rm-close') as HTMLElement).addEventListener('click', () => overlay.remove());
-  overlay.addEventListener('click', (e) => {
+  (card.querySelector('#rm-test') as HTMLElement).addEventListener('click', () =>
+    previewReminder(t)
+  );
+  (card.querySelector('#rm-close') as HTMLElement).addEventListener('click', () =>
+    overlay.remove()
+  );
+  overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.remove();
   });
 }

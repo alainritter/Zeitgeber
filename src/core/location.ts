@@ -89,9 +89,9 @@ export function requestGeolocation(): Promise<GeoLocation> {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
-      (err) => reject(err),
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
+      pos => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      err => reject(err),
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 }
     );
   });
 }
@@ -124,7 +124,7 @@ let cities: City[] | null = null;
 /** Die gepackte Liste wird erst beim ersten Bedarf zerlegt (~4000 Zeilen). */
 function allCities(): City[] {
   if (cities) return cities;
-  cities = CITIES_PACKED.split('\n').map((line) => {
+  cities = CITIES_PACKED.split('\n').map(line => {
     const [label, lat, lon, country, timeZone] = line.split('|');
     return { label, latitude: +lat, longitude: +lon, country, timeZone };
   });
@@ -196,8 +196,8 @@ export function findCity(query: string): City | null {
   if (!q) return null;
   const list = allCities();
   return (
-    list.find((c) => c.label.toLowerCase() === q) ??
-    list.find((c) => c.label.toLowerCase().startsWith(q)) ??
+    list.find(c => c.label.toLowerCase() === q) ??
+    list.find(c => c.label.toLowerCase().startsWith(q)) ??
     null
   );
 }

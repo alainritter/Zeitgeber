@@ -7,7 +7,14 @@
  */
 
 import type { GeoLocation } from '../core/astro-engine';
-import { FALLBACK_TLES, getTles, nextPass, satellitePosition, setTles, type Tle } from '../core/satellites';
+import {
+  FALLBACK_TLES,
+  getTles,
+  nextPass,
+  satellitePosition,
+  setTles,
+  type Tle,
+} from '../core/satellites';
 import type { Translator } from '../i18n';
 import { icon } from '../icons';
 
@@ -15,7 +22,10 @@ const CELESTRAK = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FO
 
 /** TLE-Textblock (3 Zeilen je Satellit) in Objekte parsen. */
 function parseTle(text: string): Tle[] {
-  const lines = text.split(/\r?\n/).map((l) => l.trimEnd()).filter(Boolean);
+  const lines = text
+    .split(/\r?\n/)
+    .map(l => l.trimEnd())
+    .filter(Boolean);
   const out: Tle[] = [];
   for (let i = 0; i + 2 < lines.length; i += 3) {
     if (lines[i + 1].startsWith('1 ') && lines[i + 2].startsWith('2 ')) {
@@ -51,7 +61,7 @@ async function fetchTles(): Promise<boolean> {
     const tles = parseTle(await res.text());
     if (tles.length === 0) throw new Error('empty');
     // ISS-Namensschlüssel erhalten, Rest übernehmen.
-    setTles(tles.map((t) => (t.name.includes('ZARYA') ? { ...t, nameKey: 'sat.iss' } : t)));
+    setTles(tles.map(t => (t.name.includes('ZARYA') ? { ...t, nameKey: 'sat.iss' } : t)));
     return true;
   } catch {
     return false;
@@ -59,10 +69,14 @@ async function fetchTles(): Promise<boolean> {
 }
 
 const fmt = (d: Date): string =>
-  new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(d);
+  new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d);
 
 export function renderSatCard(location: GeoLocation, date: Date, t: Translator): string {
-  const iss = getTles().find((s) => s.nameKey === 'sat.iss') ?? FALLBACK_TLES[0];
+  const iss = getTles().find(s => s.nameKey === 'sat.iss') ?? FALLBACK_TLES[0];
   const now = satellitePosition(iss, date, location);
   const pass = nextPass(iss, date, location, 48);
   const ageWarn = now && Math.abs(now.tleAgeDays) > 7;

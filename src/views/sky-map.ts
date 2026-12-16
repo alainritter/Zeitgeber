@@ -33,25 +33,75 @@ function project(elevation: number, azimuth: number): [number, number] {
 const objName = (o: CelestialObject, t: Translator): string =>
   (o.metadata?.name as string) ?? t(o.nameKey);
 
-export function renderSkyMap(objects: CelestialObject[], t: Translator): { svg: SVGElement; a11yLabel: string } {
-  const sun = objects.find((o) => o.kind === 'sun');
+export function renderSkyMap(
+  objects: CelestialObject[],
+  t: Translator
+): { svg: SVGElement; a11yLabel: string } {
+  const sun = objects.find(o => o.kind === 'sun');
   const { palette, nightness } = paletteForElevation(sun?.horizontal.elevation ?? -90);
 
-  const svg = el('svg', { viewBox: `0 0 ${SIZE} ${SIZE}`, width: '100%', height: '100%', role: 'img', class: 'skymap' });
+  const svg = el('svg', {
+    viewBox: `0 0 ${SIZE} ${SIZE}`,
+    width: '100%',
+    height: '100%',
+    role: 'img',
+    class: 'skymap',
+  });
 
   // Himmelshintergrund: nachts dunkel, tags hell — folgt der Theme-Engine.
-  svg.appendChild(el('circle', { cx: C, cy: C, r: R, fill: nightness > 0.5 ? palette.ringNight : palette.ringDay, opacity: 0.35 }));
+  svg.appendChild(
+    el('circle', {
+      cx: C,
+      cy: C,
+      r: R,
+      fill: nightness > 0.5 ? palette.ringNight : palette.ringDay,
+      opacity: 0.35,
+    })
+  );
 
   // Höhenringe 30° / 60° und Horizont.
   for (const alt of [30, 60]) {
-    svg.appendChild(el('circle', { cx: C, cy: C, r: ((90 - alt) / 90) * R, fill: 'none', stroke: palette.textDim, 'stroke-width': 0.75, 'stroke-dasharray': '2 5', opacity: 0.6 }));
+    svg.appendChild(
+      el('circle', {
+        cx: C,
+        cy: C,
+        r: ((90 - alt) / 90) * R,
+        fill: 'none',
+        stroke: palette.textDim,
+        'stroke-width': 0.75,
+        'stroke-dasharray': '2 5',
+        opacity: 0.6,
+      })
+    );
   }
-  svg.appendChild(el('circle', { cx: C, cy: C, r: R, fill: 'none', stroke: palette.textDim, 'stroke-width': 1.25 }));
+  svg.appendChild(
+    el('circle', {
+      cx: C,
+      cy: C,
+      r: R,
+      fill: 'none',
+      stroke: palette.textDim,
+      'stroke-width': 1.25,
+    })
+  );
 
   // Himmelsrichtungen am Horizont (N oben, O links, S unten, W rechts).
-  for (const [dir, az] of [['N', 0], ['O', 90], ['S', 180], ['W', 270]] as const) {
+  for (const [dir, az] of [
+    ['N', 0],
+    ['O', 90],
+    ['S', 180],
+    ['W', 270],
+  ] as const) {
     const [x, y] = project(-4, az);
-    const label = el('text', { x, y, fill: palette.text, 'font-size': 12, 'font-weight': '600', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+    const label = el('text', {
+      x,
+      y,
+      fill: palette.text,
+      'font-size': 12,
+      'font-weight': '600',
+      'text-anchor': 'middle',
+      'dominant-baseline': 'central',
+    });
     label.textContent = dir;
     svg.appendChild(label);
   }
@@ -59,10 +109,17 @@ export function renderSkyMap(objects: CelestialObject[], t: Translator): { svg: 
   svg.appendChild(el('circle', { cx: C, cy: C, r: 1.5, fill: palette.textDim }));
 
   // Nur Objekte über dem Horizont zeichnen.
-  const visible = objects.filter((o) => o.horizontal.elevation > 0);
+  const visible = objects.filter(o => o.horizontal.elevation > 0);
 
   // Sterne zuerst (Hintergrund), dann Planeten, dann Sonne/Mond obenauf.
-  const order: Record<string, number> = { star: 0, dso: 0, planet: 1, satellite: 1, moon: 2, sun: 3 };
+  const order: Record<string, number> = {
+    star: 0,
+    dso: 0,
+    planet: 1,
+    satellite: 1,
+    moon: 2,
+    sun: 3,
+  };
   visible.sort((a, b) => (order[a.kind] ?? 1) - (order[b.kind] ?? 1));
 
   for (const o of visible) {
@@ -72,7 +129,17 @@ export function renderSkyMap(objects: CelestialObject[], t: Translator): { svg: 
       svg.appendChild(el('circle', { cx: x, cy: y, r: rad, fill: palette.text, opacity: 0.85 }));
     } else if (o.kind === 'dso') {
       // Deep-Sky: kleiner offener Marker, ohne Beschriftung (Details in der Liste).
-      svg.appendChild(el('circle', { cx: x, cy: y, r: 3, fill: 'none', stroke: palette.secondary, 'stroke-width': 1.2, opacity: 0.8 }));
+      svg.appendChild(
+        el('circle', {
+          cx: x,
+          cy: y,
+          r: 3,
+          fill: 'none',
+          stroke: palette.secondary,
+          'stroke-width': 1.2,
+          opacity: 0.8,
+        })
+      );
     } else if (o.kind === 'sun') {
       svg.appendChild(el('circle', { cx: x, cy: y, r: 9, fill: palette.accent }));
       addLabel(svg, x, y, objName(o, t), palette.text);
@@ -80,7 +147,9 @@ export function renderSkyMap(objects: CelestialObject[], t: Translator): { svg: 
       const illum = (o.metadata?.illumination as number) ?? 0.5;
       const g = el('g', {});
       g.appendChild(el('circle', { cx: x, cy: y, r: 7, fill: palette.secondary }));
-      g.appendChild(el('circle', { cx: x - (1 - illum) * 7, cy: y, r: 7, fill: palette.surface, opacity: 0.55 }));
+      g.appendChild(
+        el('circle', { cx: x - (1 - illum) * 7, cy: y, r: 7, fill: palette.surface, opacity: 0.55 })
+      );
       svg.appendChild(g);
       addLabel(svg, x, y, objName(o, t), palette.text);
     } else {
@@ -90,11 +159,11 @@ export function renderSkyMap(objects: CelestialObject[], t: Translator): { svg: 
   }
 
   const visNames = visible
-    .filter((o) => o.kind !== 'star')
-    .map((o) => objName(o, t))
+    .filter(o => o.kind !== 'star')
+    .map(o => objName(o, t))
     .slice(0, 6)
     .join(', ');
-  const brightestStar = visible.find((o) => o.kind === 'star');
+  const brightestStar = visible.find(o => o.kind === 'star');
   const dir = sun ? t(azimuthDirKey(sun.horizontal.azimuth)) : '';
   const a11yLabel = t('map.a11y', {
     count: String(visible.length),
@@ -108,7 +177,13 @@ export function renderSkyMap(objects: CelestialObject[], t: Translator): { svg: 
 }
 
 function addLabel(svg: SVGElement, x: number, y: number, text: string, color: string): void {
-  const label = el('text', { x: x + 10, y, fill: color, 'font-size': 10, 'dominant-baseline': 'central' });
+  const label = el('text', {
+    x: x + 10,
+    y,
+    fill: color,
+    'font-size': 10,
+    'dominant-baseline': 'central',
+  });
   label.textContent = text;
   svg.appendChild(label);
 }

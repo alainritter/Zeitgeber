@@ -10,7 +10,7 @@ import type { GeoLocation } from './astro-engine';
 import { FALLBACK_TLES, nextPass, satellitePosition } from './satellites';
 
 const KA: GeoLocation = { latitude: 49.0069, longitude: 8.4037 };
-const iss = FALLBACK_TLES.find((t) => t.name.startsWith('ISS'))!;
+const iss = FALLBACK_TLES.find(t => t.name.startsWith('ISS'))!;
 
 // TLE-Epoche: 2024, Tag 79.077… → in ein Datum umrechnen.
 function epochDate(): Date {

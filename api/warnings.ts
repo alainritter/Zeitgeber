@@ -19,7 +19,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const upstream = await fetch(`https://warnung.bund.de/api31/dashboard/${ars}.json`, { signal: ctrl.signal });
+    const upstream = await fetch(`https://warnung.bund.de/api31/dashboard/${ars}.json`, {
+      signal: ctrl.signal,
+    });
     if (!upstream.ok) {
       res.status(upstream.status).json([]);
       return;

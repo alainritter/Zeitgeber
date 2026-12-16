@@ -8,7 +8,7 @@
  * Gesundheitsaussage (§5, §26.6).
  */
 
-export type PressureTrend = 'rising' | 'falling' | 'stable';
+type PressureTrend = 'rising' | 'falling' | 'stable';
 
 export interface PressurePoint {
   time: Date;

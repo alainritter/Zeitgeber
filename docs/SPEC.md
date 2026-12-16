@@ -1,13 +1,13 @@
 # Zeitgeber — Technische Spezifikation
 
-| | |
-|---|---|
-| **Version** | 1.3 |
-| **Stand** | 12. August 2026 |
-| **Status** | Referenz-Web-Client umgesetzt (Phase 1 vollständig, Phase 2/3 großteils); native App und Provider in Arbeit |
-| **Lizenz** | MIT, Open Source |
-| **Arbeitstitel** | Zeitgeber |
-| **Referenz-Implementierung** | https://github.com/alainritter/Zeitgeber |
+|                              |                                                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Version**                  | 1.3                                                                                                         |
+| **Stand**                    | 12. August 2026                                                                                             |
+| **Status**                   | Referenz-Web-Client umgesetzt (Phase 1 vollständig, Phase 2/3 großteils); native App und Provider in Arbeit |
+| **Lizenz**                   | MIT, Open Source                                                                                            |
+| **Arbeitstitel**             | Zeitgeber                                                                                                   |
+| **Referenz-Implementierung** | https://github.com/alainritter/Zeitgeber                                                                    |
 
 > Eigenständiger Neubau. Konzeptionell inspiriert von Gordon's Sun Clock (dynamisches Zifferblatt nach Sonnenstand) und Sky Tonight (AR-Kamera-Liveview). Kein Code-Reuse, eigene Architektur, eigener Funktionsumfang.
 
@@ -15,98 +15,65 @@
 
 ## Änderungsverlauf
 
-| Version | Änderung |
-|---|---|
-| 0.1 | Grundgerüst: Tech-Stack, Architektur, Design, i18n, AR-Feature |
-| 0.2 | Onboarding, Wetter, Wandmodus/Widgets, Fehlerzustände, Teilen/Export |
-| 0.3 | Chronobiologie, Kinder-Layer, Outdoor-Layer; regulatorische Leitplanken erstmals |
-| 0.4 | Dynamischer Wecker als eigene Kernfunktion |
-| 0.5 | Architektur auf Drei-Achsen-Modell umgestellt; Planeten-Provider |
-| 0.6 | Chronobiologie zum Alleinstellungsmerkmal ausgebaut; Begriffstrennung Sonnenzeit-Versatz vs. sozialer Jetlag |
-| 0.7 | Zielgruppenanalyse; sonnenstandsgebundene religiöse Termine |
-| 0.8 | Sieben anwendungsgebundene Module (Solar, Garten, Architektur, Drohnen, Jahreskreis, UV, Wildtiere) |
-| 0.9 | Smarthome-Integration als eigenständiger Begleitdienst |
-| 1.0 | Vollständige Neustrukturierung in sieben Teile, durchlaufende Nummerierung, regulatorische Leitplanken konsolidiert, Meta-Kopf und Inhaltsverzeichnis ergänzt |
-| 1.1 | Sechs Grundsatzentscheidungen getroffen (Abschnitt 38): rein lokale Datenhaltung ohne Backend, keine Kamera-Ansicht auf Web, Spenden über GitHub Sponsors und PayPal, rechtliche Prüfung vor Phase 2, etablierte Konventionen für Gebetszeiten, `uv-window` gestrichen |
-| 1.2 | Referenz-Web-Client umgesetzt und veröffentlicht. Neues Modul `comfort` (Hitzeschutz: Lüften & Verschattung, Abschnitt 31.8). Modul-Menü als Sammelstelle der optionalen Panels (Abschnitt 11.5). Monetarisierungsmodell bestätigt (Open Source + Spenden, kein In-App-Kauf). Umsetzungsstand dokumentiert (Abschnitt 40). |
-| 1.3 | Spenden ausschließlich über PayPal (Abschnitt 38.3); GitHub Sponsors gestrichen. |
-| **1.4** | **Wetterhimmel als abschaltbare Hintergrundebene und Wetter-Hinweise als Push-Kategorie (Abschnitt 28).** |
+| Version | Änderung                                                                                                                                                                                                                                                                                                                   |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.1     | Grundgerüst: Tech-Stack, Architektur, Design, i18n, AR-Feature                                                                                                                                                                                                                                                             |
+| 0.2     | Onboarding, Wetter, Wandmodus/Widgets, Fehlerzustände, Teilen/Export                                                                                                                                                                                                                                                       |
+| 0.3     | Chronobiologie, Kinder-Layer, Outdoor-Layer; regulatorische Leitplanken erstmals                                                                                                                                                                                                                                           |
+| 0.4     | Dynamischer Wecker als eigene Kernfunktion                                                                                                                                                                                                                                                                                 |
+| 0.5     | Architektur auf Drei-Achsen-Modell umgestellt; Planeten-Provider                                                                                                                                                                                                                                                           |
+| 0.6     | Chronobiologie zum Alleinstellungsmerkmal ausgebaut; Begriffstrennung Sonnenzeit-Versatz vs. sozialer Jetlag                                                                                                                                                                                                               |
+| 0.7     | Zielgruppenanalyse; sonnenstandsgebundene religiöse Termine                                                                                                                                                                                                                                                                |
+| 0.8     | Sieben anwendungsgebundene Module (Solar, Garten, Architektur, Drohnen, Jahreskreis, UV, Wildtiere)                                                                                                                                                                                                                        |
+| 0.9     | Smarthome-Integration als eigenständiger Begleitdienst                                                                                                                                                                                                                                                                     |
+| 1.0     | Vollständige Neustrukturierung in sieben Teile, durchlaufende Nummerierung, regulatorische Leitplanken konsolidiert, Meta-Kopf und Inhaltsverzeichnis ergänzt                                                                                                                                                              |
+| 1.1     | Sechs Grundsatzentscheidungen getroffen (Abschnitt 38): rein lokale Datenhaltung ohne Backend, keine Kamera-Ansicht auf Web, Spenden über GitHub Sponsors und PayPal, rechtliche Prüfung vor Phase 2, etablierte Konventionen für Gebetszeiten, `uv-window` gestrichen                                                     |
+| 1.2     | Referenz-Web-Client umgesetzt und veröffentlicht. Neues Modul `comfort` (Hitzeschutz: Lüften & Verschattung, Abschnitt 31.8). Modul-Menü als Sammelstelle der optionalen Panels (Abschnitt 11.5). Monetarisierungsmodell bestätigt (Open Source + Spenden, kein In-App-Kauf). Umsetzungsstand dokumentiert (Abschnitt 40). |
+| 1.3     | Spenden ausschließlich über PayPal (Abschnitt 38.3); GitHub Sponsors gestrichen.                                                                                                                                                                                                                                           |
+| **1.4** | **Wetterhimmel als abschaltbare Hintergrundebene und Wetter-Hinweise als Push-Kategorie (Abschnitt 28).**                                                                                                                                                                                                                  |
 
 ---
 
 ## Inhalt
 
 **Teil I — Grundlagen**
+
 1. Ziele & Leitprinzipien
 2. Alleinstellungsmerkmal
 3. Zielgruppen
 4. Wissenschaftliche Grundlage
 5. Regulatorische Leitplanken
 
-**Teil II — Architektur & Technik**
-6. Tech-Stack
-7. Modularchitektur (Drei-Achsen-System)
-8. Performance
-9. Plattformkompatibilität
-10. Fehler- & Ausnahmezustände
+**Teil II — Architektur & Technik** 6. Tech-Stack 7. Modularchitektur (Drei-Achsen-System) 8. Performance 9. Plattformkompatibilität 10. Fehler- & Ausnahmezustände
 
-**Teil III — Gestaltung**
-11. UX/UI-Design
-12. Theme-Engine
-13. Barrierefreiheit
-14. Onboarding
-15. Lokalisierung
-16. Klangebene
+**Teil III — Gestaltung** 11. UX/UI-Design 12. Theme-Engine 13. Barrierefreiheit 14. Onboarding 15. Lokalisierung 16. Klangebene
 
-**Teil IV — Provider (Achse A)**
-17. Sonne & Mond
-18. Planeten
-19. Sterne, Sternbilder, Deep Sky
-20. Satelliten & Flugzeuge
-21. Meteorschauer & Kometen
+**Teil IV — Provider (Achse A)** 17. Sonne & Mond 18. Planeten 19. Sterne, Sternbilder, Deep Sky 20. Satelliten & Flugzeuge 21. Meteorschauer & Kometen
 
-**Teil V — Ansichten (Achse B)**
-22. Zifferblatt
-23. Kamera-Liveview
-24. Weitere Ansichten
-25. Wandmodus & Widgets
+**Teil V — Ansichten (Achse B)** 22. Zifferblatt 23. Kamera-Liveview 24. Weitere Ansichten 25. Wandmodus & Widgets
 
-**Teil VI — Fähigkeiten (Achse C)**
-26. Chronobiologie
-27. Dynamischer Wecker
-28. Wetter
-29. Outdoor & Survival
-30. Kinder & Familie
-31. Anwendungsgebundene Module
-32. Sonnenstandsgebundene Termine
-33. Teilen & Export
+**Teil VI — Fähigkeiten (Achse C)** 26. Chronobiologie 27. Dynamischer Wecker 28. Wetter 29. Outdoor & Survival 30. Kinder & Familie 31. Anwendungsgebundene Module 32. Sonnenstandsgebundene Termine 33. Teilen & Export
 
-**Teil VII — Erweiterung & Betrieb**
-34. Smarthome-Begleitdienst
-35. Nicht-funktionale Anforderungen
-36. Lizenz & Monetarisierung
-37. Roadmap
-38. Getroffene Grundsatzentscheidungen
-39. Verbleibende offene Punkte
-40. Umsetzungsstand (Referenz-Web-Client)
+**Teil VII — Erweiterung & Betrieb** 34. Smarthome-Begleitdienst 35. Nicht-funktionale Anforderungen 36. Lizenz & Monetarisierung 37. Roadmap 38. Getroffene Grundsatzentscheidungen 39. Verbleibende offene Punkte 40. Umsetzungsstand (Referenz-Web-Client)
 
 ---
+
 ---
 
 # Teil I — Grundlagen
 
 ## 1. Ziele & Leitprinzipien
 
-| Prinzip | Bedeutung |
-|---|---|
-| Wissenschaftlich korrekt | Berechnungen auf Ephemeriden-Basis, nachvollziehbar, testbar |
-| Performance | 60 FPS UI, Kaltstart < 2 s, Berechnungen außerhalb des UI-Threads |
-| Skalierbarkeit | Modularchitektur — neue Funktionen ohne Kernumbau |
-| Kompatibilität | iOS, Android, Web (Desktop und Mobil), ein Codebase |
-| Barrierefreiheit | WCAG 2.2 AA als Minimalziel |
-| Gestaltung | Ultra clean, ergonomisch, leicht futuristisch-japanisch ("Wabi-Tech") |
-| Lokalisierung | i18n-Architektur ab Tag eins, MVP: DE/EN |
-| Privatsphäre | So viel wie möglich auf dem Gerät, keine unnötige Telemetrie |
+| Prinzip                  | Bedeutung                                                             |
+| ------------------------ | --------------------------------------------------------------------- |
+| Wissenschaftlich korrekt | Berechnungen auf Ephemeriden-Basis, nachvollziehbar, testbar          |
+| Performance              | 60 FPS UI, Kaltstart < 2 s, Berechnungen außerhalb des UI-Threads     |
+| Skalierbarkeit           | Modularchitektur — neue Funktionen ohne Kernumbau                     |
+| Kompatibilität           | iOS, Android, Web (Desktop und Mobil), ein Codebase                   |
+| Barrierefreiheit         | WCAG 2.2 AA als Minimalziel                                           |
+| Gestaltung               | Ultra clean, ergonomisch, leicht futuristisch-japanisch ("Wabi-Tech") |
+| Lokalisierung            | i18n-Architektur ab Tag eins, MVP: DE/EN                              |
+| Privatsphäre             | So viel wie möglich auf dem Gerät, keine unnötige Telemetrie          |
 
 Diese Prinzipien stehen bewusst vor dem Funktionsumfang. Wo eine Funktion mit einem Prinzip kollidiert, gewinnt das Prinzip — das gilt insbesondere für wissenschaftliche Korrektheit (siehe Abschnitte 4, 31).
 
@@ -124,9 +91,9 @@ Entscheidend: Das ist kein aufgesetztes Zusatzmerkmal, sondern die logische Zusp
 
 **Kommunikation nach außen** — trägt sich ohne Gesundheitsclaims:
 
-- *"Deine Uhr lügt. Nicht absichtlich — sie kennt nur deine Zeitzone, nicht deinen Ort."*
-- *"12 Uhr ist fast nie Mittag."*
-- *"Finde heraus, wie weit deine Zeit von deiner Sonne entfernt ist."*
+- _"Deine Uhr lügt. Nicht absichtlich — sie kennt nur deine Zeitzone, nicht deinen Ort."_
+- _"12 Uhr ist fast nie Mittag."_
+- _"Finde heraus, wie weit deine Zeit von deiner Sonne entfernt ist."_
 
 ---
 
@@ -143,28 +110,33 @@ Wer das kann, für den ist der Sonnenzeit-Versatz **handlungsrelevant**. Wer es 
 ### 3.2 Primärzielgruppen (hohe Zeitautonomie)
 
 **Solo-Selbstständige und Homeoffice-Arbeitende**
+
 - 2025 arbeiteten 24,6 % aller Erwerbstätigen in Deutschland zumindest teilweise von zu Hause. Bei Solo-Selbstständigen sind es 53,0 %, davon 78,4 % täglich oder überwiegend.
-- Maximale Zeitautonomie bei gleichzeitig fehlendem externem Taktgeber (kein Pendeln, kein Bürobeginn). Genau die Gruppe, bei der der Rhythmus am ehesten wegdriftet — und die etwas dagegen tun *kann*.
+- Maximale Zeitautonomie bei gleichzeitig fehlendem externem Taktgeber (kein Pendeln, kein Bürobeginn). Genau die Gruppe, bei der der Rhythmus am ehesten wegdriftet — und die etwas dagegen tun _kann_.
 - Ansprache: Orientierungspunkt, nicht Selbstoptimierung
 
 **Forschende und Wissenschaftler**
+
 - Höchste Homeoffice-Quote aller Berufsgruppen (rund 53 %)
 - Strategisch besonders wertvoll: Sie prüfen die Berechnung. Hält sie stand, werden sie zu Multiplikatoren. Open Source (Abschnitt 36) ist für diese Gruppe ein Vertrauensargument, kein Nebenaspekt.
 - Fachbezug in Chronobiologie, Meteorologie, Geografie, Astronomie
 - Liefert erfahrungsgemäß die besten Beiträge im Open-Source-Betrieb
 
 **Fotografinnen und Fotografen**
+
 - Goldene und blaue Stunde sind täglicher Arbeitsparameter (Abschnitt 29)
 - Etablierter Markt für Sonnenstands-Anwendungen in diesem Segment, entsprechend wechselbereit
 - Brauchen keine Erklärung, verstehen den Nutzen in Sekunden
 - Für die Spendenlogik relevant: eine Gruppe, die den Wert professionell einordnen kann
 
 **Amateurastronomen und Himmelsbeobachter**
+
 - Kernnutzer für die Provider Planeten, Sterne, Satelliten und die Kamera-Ansicht
 - Anspruchsvoll bezüglich Genauigkeit — deckt sich mit dem Leitprinzip
 - Achtung: hier ist der Markt am dichtesten besetzt. Nicht als Hauptpositionierung wählen, sondern als mitgenommenes Segment.
 
 **Outdoor-, Survival- und Naturnutzer**
+
 - Restlicht-Countdown, Mondlicht, Himmelsrichtung ohne Kompass (Abschnitt 29)
 - Klein, aber loyal und mundpropagandastark
 - Offline-Fähigkeit ist für sie Voraussetzung, kein Nebenmerkmal
@@ -172,12 +144,14 @@ Wer das kann, für den ist der Sonnenzeit-Versatz **handlungsrelevant**. Wer es 
 ### 3.3 Sekundärzielgruppen (geringe Zeitautonomie — mit Bedacht behandeln)
 
 **Schichtarbeitende**
+
 - Rund 14,8 % der Erwerbstätigen in Deutschland leisten Schichtarbeit (2023), Tendenz seit den 1990er Jahren deutlich steigend
 - Höchste Betroffenheit von zirkadianer Fehlanpassung — bei **geringster Handlungsfreiheit**
 - **Produktethische Vorgabe:** Einer Person täglich anzuzeigen, wie weit ihr Leben von ihrem Rhythmus abweicht, ohne dass sie etwas ändern kann, ist keine Hilfe, sondern eine Belastung. Für diese Gruppe bleibt die Darstellung **beschreibend statt bewertend** — kein "Defizit", keine Warnfarben, keine Verschlechterungskurve.
 - Sinnvoller Nutzen: wann im Umfeld noch Tageslicht verfügbar ist, nicht wie stark abgewichen wird
 
 **Eltern von Kindern und Jugendlichen**
+
 - Der Chronotyp verschiebt sich in der Pubertät biologisch nach hinten — realer Konflikt mit Schulanfangszeiten
 - Anschlussfähig an den Kinder-Layer (Abschnitt 30)
 - Ansprache rein erklärend, niemals als Erziehungswerkzeug
@@ -198,21 +172,22 @@ Die Spezialisierung passiert über optionale Module, nicht über die Startseite.
 
 ## 4. Wissenschaftliche Grundlage
 
-| Domäne | Quelle/Methode |
-|---|---|
-| Sonnenposition, Auf-/Untergang, Dämmerungszonen | VSOP87 (via `astronomy-engine`), Refraktion nach Bennett-Formel |
-| Mondposition, Mondphasen | ELP2000-82B (via `astronomy-engine`) |
-| Planetenpositionen | VSOP87 |
-| Sterne und Sternbilder | Hipparcos-Katalog (Subset bis Magnitude 6), Sternbildgrenzen nach IAU |
-| Satelliten und ISS | TLE-Daten (Two-Line Elements) + SGP4-Propagator (`satellite.js`) |
-| Flugzeuge | ADS-B-Livedaten (OpenSky Network) |
-| Zeitzonen und gesetzliche Zeit | IANA-Zeitzonendatenbank (`Intl` nativ oder `luxon`) |
-| Koordinatentransformation | RA/Dec → Alt/Az über Greenwich Sidereal Time |
-| Chronotyp und sozialer Jetlag | Munich Chronotype Questionnaire (MCTQ), Roenneberg/Wittmann |
+| Domäne                                          | Quelle/Methode                                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| Sonnenposition, Auf-/Untergang, Dämmerungszonen | VSOP87 (via `astronomy-engine`), Refraktion nach Bennett-Formel       |
+| Mondposition, Mondphasen                        | ELP2000-82B (via `astronomy-engine`)                                  |
+| Planetenpositionen                              | VSOP87                                                                |
+| Sterne und Sternbilder                          | Hipparcos-Katalog (Subset bis Magnitude 6), Sternbildgrenzen nach IAU |
+| Satelliten und ISS                              | TLE-Daten (Two-Line Elements) + SGP4-Propagator (`satellite.js`)      |
+| Flugzeuge                                       | ADS-B-Livedaten (OpenSky Network)                                     |
+| Zeitzonen und gesetzliche Zeit                  | IANA-Zeitzonendatenbank (`Intl` nativ oder `luxon`)                   |
+| Koordinatentransformation                       | RA/Dec → Alt/Az über Greenwich Sidereal Time                          |
+| Chronotyp und sozialer Jetlag                   | Munich Chronotype Questionnaire (MCTQ), Roenneberg/Wittmann           |
 
 **Validierung:** Unit-Tests gegen NASA-JPL-Horizons-Referenzwerte für definierte Stichtage und Stichorte. Abweichungstoleranzen: unter 0,1° für Sichtbarkeitsfunktionen, strenger für die Kernuhr.
 
 **Abgrenzung — verbindlich:**
+
 - Keine astrologischen Inhalte. Die Anwendung zeigt astronomische Positionen, keine Deutungen.
 - Keine Solunar-Theorie (Abschnitt 31).
 - Keine esoterisch begründeten Funktionen, unabhängig von ihrer Beliebtheit.
@@ -234,15 +209,15 @@ Die regulatorische Grenze verläuft am **Claim**, nicht an der Funktion. Ein Son
 ### 5.2 Gesundheitsbezug
 
 - **Keine Krankheitsbezüge** in Produkttexten, Store-Beschreibung, UI oder Marketing. Keine Nennung von Diagnosen als Zielgruppe, auch nicht implizit.
-- **Keine Empfehlungen in Befehlsform.** Statt *"Steh jetzt auf"* → *"Sonnenaufgang war vor 20 Minuten."* Die Schlussfolgerung zieht der Nutzer.
+- **Keine Empfehlungen in Befehlsform.** Statt _"Steh jetzt auf"_ → _"Sonnenaufgang war vor 20 Minuten."_ Die Schlussfolgerung zieht der Nutzer.
 - Bei Verweis auf Forschung: Quellenangabe, deskriptiv, ohne Anwendungsempfehlung auf die Person.
 
-| Zulässig | Unzulässig |
-|---|---|
-| "Der Sonnenhöchststand ist heute um 13:24. Deine Uhr zeigt 12:00." | "Das verbessert deine Konzentration." |
-| "Dein sozialer Jetlag beträgt 1:45 h." | "Hilft bei Schlafstörungen." |
+| Zulässig                                                                             | Unzulässig                                                         |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| "Der Sonnenhöchststand ist heute um 13:24. Deine Uhr zeigt 12:00."                   | "Das verbessert deine Konzentration."                              |
+| "Dein sozialer Jetlag beträgt 1:45 h."                                               | "Hilft bei Schlafstörungen."                                       |
 | "Die Sonne erreicht heute maximal 17° Höhe. UV-B-Schwelle wird nicht überschritten." | Jede Aussage zu Vitamin-D-Versorgung, Bedarf oder Aufenthaltsdauer |
-| "Sonnenaufgang war vor 20 Minuten." | "Reduziere deine Symptome." |
+| "Sonnenaufgang war vor 20 Minuten."                                                  | "Reduziere deine Symptome."                                        |
 
 Hintergrund: Sobald eine Zweckbestimmung zur Behandlung oder Linderung einer Krankheit vorliegt, greift potenziell die EU-Medizinprodukteverordnung (MDR).
 
@@ -259,6 +234,7 @@ Module mit religiösem oder weltanschaulichem Bezug (Abschnitt 32) liefern **Zei
 Fachliche rechtliche Durchsicht sämtlicher Store-Texte und UI-Strings. Das gehört geprüft, nicht nach Bauchgefühl entschieden.
 
 ---
+
 ---
 
 # Teil II — Architektur & Technik
@@ -304,7 +280,7 @@ Fachliche rechtliche Durchsicht sämtlicher Store-Texte und UI-Strings. Das geh�
 
 ### 7.1 Grundgedanke
 
-Ein **schlanker Core** plus Module auf **drei getrennten Achsen**. Entscheidend ist die Trennung zwischen *was am Himmel ist* (Provider) und *wie es dargestellt wird* (Ansichten).
+Ein **schlanker Core** plus Module auf **drei getrennten Achsen**. Entscheidend ist die Trennung zwischen _was am Himmel ist_ (Provider) und _wie es dargestellt wird_ (Ansichten).
 
 **Warum drei Achsen:** Ein Objekt wie "Planeten" muss im Zifferblatt, in der Kamera-Ansicht, in einer Liste und in der Suche erscheinen. Wären Objekte und Ansichten dieselbe Modulart, müsste jedes Objekt jede Ansicht einzeln kennen — bei 10 Objekten und 5 Ansichten sind das 50 Kopplungen. Mit getrennten Achsen sind es 15 unabhängige Module.
 
@@ -340,17 +316,17 @@ Jeder Provider liefert dasselbe Format — nur so bleiben Ansichten providerunab
 interface CelestialObject {
   id: string;
   providerId: string;
-  nameKey: string;              // i18n-Schlüssel, kein fertiger String
-  position: EquatorialCoords;   // RA/Dec — Umrechnung in Alt/Az macht der Core
-  magnitude?: number;           // scheinbare Helligkeit, für Sichtbarkeitsfilter
-  angularSize?: number;         // für Sonne/Mond (echter Auf-/Untergang)
+  nameKey: string; // i18n-Schlüssel, kein fertiger String
+  position: EquatorialCoords; // RA/Dec — Umrechnung in Alt/Az macht der Core
+  magnitude?: number; // scheinbare Helligkeit, für Sichtbarkeitsfilter
+  angularSize?: number; // für Sonne/Mond (echter Auf-/Untergang)
   kind: 'star' | 'planet' | 'moon' | 'sun' | 'satellite' | 'aircraft' | 'dso';
-  metadata?: Record<string, unknown>;  // providerspezifisch, für Detailkarte
+  metadata?: Record<string, unknown>; // providerspezifisch, für Detailkarte
 }
 
 interface ObjectProvider {
   id: string;
-  updateInterval: number;       // ms — Sterne: sehr selten, Flugzeuge: ~10 s
+  updateInterval: number; // ms — Sterne: sehr selten, Flugzeuge: ~10 s
   requiresNetwork: boolean;
   requiresPermissions?: Permission[];
   getObjects(ctx: { time: Date; location: GeoLocation }): CelestialObject[];
@@ -364,8 +340,8 @@ interface ObjectProvider {
 ```ts
 interface SkyView {
   id: string;
-  supportedKinds?: CelestialObject['kind'][];  // optionale Filterung
-  requiresSensors?: Sensor[];                  // Capability-Detection
+  supportedKinds?: CelestialObject['kind'][]; // optionale Filterung
+  requiresSensors?: Sensor[]; // Capability-Detection
   Component: React.FC<{ objects: CelestialObject[] }>;
 }
 ```
@@ -396,13 +372,13 @@ Ansichten abonnieren den `object-bus` und erhalten alle aktiven Objekte. Sie ken
 
 ## 9. Plattformkompatibilität
 
-| Plattform | Ansatz |
-|---|---|
-| iOS | React Native (Expo), ab iOS 15 |
-| Android | React Native (Expo), ab Android 8 (API 26) |
-| Web Desktop | `react-native-web`; Himmelskarte statt Kamera-Ansicht (Abschnitt 38.2) |
-| Web Mobil | wie Desktop — die Kamera-Ansicht wird auf Web grundsätzlich nicht angeboten |
-| Tablet-Wandmodus | eigenes Layout-Preset (Abschnitt 25) |
+| Plattform        | Ansatz                                                                      |
+| ---------------- | --------------------------------------------------------------------------- |
+| iOS              | React Native (Expo), ab iOS 15                                              |
+| Android          | React Native (Expo), ab Android 8 (API 26)                                  |
+| Web Desktop      | `react-native-web`; Himmelskarte statt Kamera-Ansicht (Abschnitt 38.2)      |
+| Web Mobil        | wie Desktop — die Kamera-Ansicht wird auf Web grundsätzlich nicht angeboten |
+| Tablet-Wandmodus | eigenes Layout-Preset (Abschnitt 25)                                        |
 
 PWA-Fähigkeit (installierbar, offline über Service Worker) für die Web-Version einplanen — deckt sich mit der Anforderung an Offline-Fähigkeit und lokale Datenhaltung.
 
@@ -412,20 +388,21 @@ PWA-Fähigkeit (installierbar, offline über Service Worker) für die Web-Versio
 
 Eine sensorlastige Anwendung hat viele Fehlerpfade. Sie müssen bewusst gestaltet sein und dürfen nicht in einem leeren Bildschirm enden.
 
-| Zustand | Verhalten |
-|---|---|
-| Kein GPS-Signal / Standort verweigert | Rückfall auf manuelle Ortseingabe (Suchfeld + Karte), Kernuhr bleibt voll funktionsfähig |
-| Kamera-Erlaubnis verweigert | Kamera-Ansicht schaltet auf die 2D-Himmelskarte um, Hinweis mit Direktlink zu den Systemeinstellungen |
-| Kompass dekalibriert | Erkennung über den Genauigkeitswert des Magnetometers, animierter Kalibrierungshinweis, Overlay bleibt sichtbar aber als ungenau markiert |
-| Externe Schnittstelle nicht erreichbar oder Rate-Limit | Betroffener Layer zeigt letzten Stand mit Zeitstempel oder deaktiviert sich sauber; niemals Absturz |
-| TLE-Daten älter als 7 Tage | Hinweis auf reduzierte Genauigkeit, Berechnung läuft weiter |
-| Gerät ohne Gyroskop/Magnetometer | Kamera-Ansicht wird gar nicht erst angeboten (Capability-Detection, Abschnitt 7.4) |
-| Gerätezeit falsch gestellt | Optionaler Abgleich (GPS-Zeit oder NTP), Hinweis bei großer Abweichung |
-| Geplante Alarme vom System entfernt | Aktiver Hinweis an den Nutzer statt stillem Ausfall (Abschnitt 27) |
+| Zustand                                                | Verhalten                                                                                                                                 |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Kein GPS-Signal / Standort verweigert                  | Rückfall auf manuelle Ortseingabe (Suchfeld + Karte), Kernuhr bleibt voll funktionsfähig                                                  |
+| Kamera-Erlaubnis verweigert                            | Kamera-Ansicht schaltet auf die 2D-Himmelskarte um, Hinweis mit Direktlink zu den Systemeinstellungen                                     |
+| Kompass dekalibriert                                   | Erkennung über den Genauigkeitswert des Magnetometers, animierter Kalibrierungshinweis, Overlay bleibt sichtbar aber als ungenau markiert |
+| Externe Schnittstelle nicht erreichbar oder Rate-Limit | Betroffener Layer zeigt letzten Stand mit Zeitstempel oder deaktiviert sich sauber; niemals Absturz                                       |
+| TLE-Daten älter als 7 Tage                             | Hinweis auf reduzierte Genauigkeit, Berechnung läuft weiter                                                                               |
+| Gerät ohne Gyroskop/Magnetometer                       | Kamera-Ansicht wird gar nicht erst angeboten (Capability-Detection, Abschnitt 7.4)                                                        |
+| Gerätezeit falsch gestellt                             | Optionaler Abgleich (GPS-Zeit oder NTP), Hinweis bei großer Abweichung                                                                    |
+| Geplante Alarme vom System entfernt                    | Aktiver Hinweis an den Nutzer statt stillem Ausfall (Abschnitt 27)                                                                        |
 
 **Grundregel:** Kein Modulausfall darf die Kernuhr beeinträchtigen. Module scheitern isoliert.
 
 ---
+
 ---
 
 # Teil III — Gestaltung
@@ -435,6 +412,7 @@ Eine sensorlastige Anwendung hat viele Fehlerpfade. Sie müssen bewusst gestalte
 Leitidee: Reduktion (Ma — bewusste Leere) trifft dezente Zukunftsästhetik. Ruhige Präzision statt Cyberpunk-Überladung.
 
 ### 11.1 Designsprache
+
 - Viel Leerraum, wenige bedeutungsvolle Elemente
 - Kreisformen dominant; das Zifferblatt ist das zentrale Motiv, keine eckigen Container darum
 - Feine Linien statt Schatten oder Skeuomorphismus
@@ -442,21 +420,23 @@ Leitidee: Reduktion (Ma — bewusste Leere) trifft dezente Zukunftsästhetik. Ru
 
 ### 11.2 Farbsystem (Vorschlag, anpassbar)
 
-| Rolle | Tag | Nacht |
-|---|---|---|
-| Hintergrund | #F7F5F0 (warmes Washi-Weiß) | #0B0D12 (Blue-Black) |
+| Rolle        | Tag                             | Nacht                        |
+| ------------ | ------------------------------- | ---------------------------- |
+| Hintergrund  | #F7F5F0 (warmes Washi-Weiß)     | #0B0D12 (Blue-Black)         |
 | Primärakzent | #C94F3D (gedämpftes Vermillion) | #6FE0C9 (Mint-Cyan, gedimmt) |
-| Sekundär | #2B3A42 (tiefes Indigo-Grau) | #8D6FE7 (Violett, gedimmt) |
-| Text | #1A1A1A | #E8E8E8 |
+| Sekundär     | #2B3A42 (tiefes Indigo-Grau)    | #8D6FE7 (Violett, gedimmt)   |
+| Text         | #1A1A1A                         | #E8E8E8                      |
 
 Der Nachtmodus folgt einem echten Nachtsicht-Gedanken: reduzierte Blauanteile, gedimmte Helligkeit, damit die Anwendung im Freien nicht blendet.
 
 ### 11.3 Typografie
+
 - **Space Grotesk** oder **Zen Maru Gothic** für Überschriften
 - **Inter** für Bedienelemente
 - **JetBrains Mono** für Zahlen und Zeitangaben — erzeugt den technisch-präzisen Eindruck
 
 ### 11.4 Bewegung
+
 - Zonenübergänge als weicher Verlauf über den Tag, nicht abrupt
 - Tag/Nacht-Wechsel als langsames "Atmen", physikalisch plausibel
 - Mikro-Interaktionen dezent und abschaltbar (Reduce Motion, Abschnitt 13)
@@ -480,11 +460,11 @@ als direkte Umschalter — sie sind keine Panels.
 
 **Zonendefinitionen** (Sonnenhöhe):
 
-| Zonen | Grenzen |
-|---|---|
-| 2 Zonen | Tag > −0,2667° \| Nacht ≤ −0,2667° |
-| 3 Zonen | Tag \| Dämmerung −0,2667…−6° \| Nacht < −6° |
-| 4 Zonen | Tag \| bürgerlich −0,2667…−6° \| nautisch −6…−12° \| Nacht < −12° |
+| Zonen   | Grenzen                                                                   |
+| ------- | ------------------------------------------------------------------------- |
+| 2 Zonen | Tag > −0,2667° \| Nacht ≤ −0,2667°                                        |
+| 3 Zonen | Tag \| Dämmerung −0,2667…−6° \| Nacht < −6°                               |
+| 4 Zonen | Tag \| bürgerlich −0,2667…−6° \| nautisch −6…−12° \| Nacht < −12°         |
 | 5 Zonen | Tag > 6° \| Sonnenuntergang 6…−0,2667° \| bürgerlich \| nautisch \| Nacht |
 
 ---
@@ -534,6 +514,7 @@ als direkte Umschalter — sie sind keine Panels.
 - Ausschließlich lizenzfreie oder selbst produzierte Klänge
 
 ---
+
 ---
 
 # Teil IV — Provider (Achse A)
@@ -555,10 +536,12 @@ Beide bilden die Grundlage für nahezu alle Fähigkeiten aus Teil VI.
 Der am häufigsten unterschätzte Provider: Planeten sind mit bloßem Auge sichtbar, wandern über Wochen erkennbar und sind für Einsteiger der beste Zugang zur Himmelsbeobachtung — deutlich zugänglicher als Deep-Sky-Objekte.
 
 **Umfang:**
+
 - Merkur, Venus, Mars, Jupiter, Saturn (mit bloßem Auge sichtbar)
 - Uranus und Neptun (nur mit Optik — trotzdem anzeigen, entsprechend markiert)
 
 **Zusatzdaten:**
+
 - Scheinbare Helligkeit — schwankt bei Mars und Venus erheblich
 - Elongation (Winkelabstand zur Sonne) — bestimmt die Beobachtbarkeit
 - Sichtbarkeitsfenster: "heute ab 21:40 im Südwesten, bis 23:15"
@@ -566,6 +549,7 @@ Der am häufigsten unterschätzte Provider: Planeten sind mit bloßem Auge sicht
 - Rückläufige Bewegung als Hinweis
 
 **Ereignisse** (hoher Nutzwert, geringer Aufwand):
+
 - **Konjunktionen** — enge Begegnungen zweier Planeten oder Planet und Mond, die sichtbarsten Himmelsereignisse überhaupt
 - **Oppositionen** — beste Beobachtungszeit für äußere Planeten
 - Größte Elongation bei Merkur und Venus
@@ -586,11 +570,13 @@ Sterne benötigen ein sehr langes Aktualisierungsintervall — hier zahlt sich `
 ## 20. Satelliten & Flugzeuge
 
 **Satelliten:**
+
 - TLE-Daten periodisch nachladen (CelesTrak, kostenlos)
 - SGP4-Propagation auf dem Gerät (`satellite.js`)
 - ISS priorisiert, Passvorhersage für den aktuellen Standort
 
 **Flugzeuge:**
+
 - ADS-B-Livedaten über das OpenSky Network: Position, Höhe, Kennung
 - Aktualisierung moderat (10–15 s) und nur bei aktiver Ansicht — Rate-Limits beachten
 - Höchster Netzbedarf aller Provider; entsprechend als letztes priorisiert
@@ -604,6 +590,7 @@ Sterne benötigen ein sehr langes Aktualisierungsintervall — hier zahlt sich `
 **Kometen:** ereignisgetrieben, da nur bei aktuellen Erscheinungen relevant. Bahnelemente extern nachladbar.
 
 ---
+
 ---
 
 # Teil V — Ansichten (Achse B)
@@ -646,6 +633,7 @@ Die Standardansicht und der Kern der Anwendung.
 Der Wandbetrieb — ein älteres Tablet als lebende Wanduhr — ist die stärkste Alltagsanwendung und braucht eigene technische Vorkehrungen.
 
 **Wandmodus:**
+
 - Bildschirm wachhalten, ausschließlich in diesem Modus
 - **Automatische Abdunklung** nach Sonnenstand, damit die Anzeige nachts nicht blendet
 - **Einbrennschutz** für OLED-Displays durch minimale, langsame Positionsverschiebung
@@ -653,6 +641,7 @@ Der Wandbetrieb — ein älteres Tablet als lebende Wanduhr — ist die stärkst
 - Tippen blendet kurzzeitig die vollständige Oberfläche ein
 
 **Widgets:**
+
 - iOS über WidgetKit (Homescreen und Sperrbildschirm), erfordert einen nativen Anteil
 - Android über App Widget (Glance)
 - Inhalt: Miniatur-Zifferblatt, Auf- und Untergang, aktuelle Sonnenhöhe
@@ -660,6 +649,7 @@ Der Wandbetrieb — ein älteres Tablet als lebende Wanduhr — ist die stärkst
 - Voraussetzung: Die Zifferblatt-Darstellung muss headless nutzbar sein — als reine Funktion von Zustand zu Bild, nicht an den Lebenszyklus der Anwendung gekoppelt
 
 ---
+
 ---
 
 # Teil VI — Fähigkeiten (Achse C)
@@ -673,6 +663,7 @@ Umsetzung des Alleinstellungsmerkmals aus Abschnitt 2.
 Diese Größen werden in populären Darstellungen häufig verwechselt und bleiben in der Anwendung strikt getrennt:
 
 **A) Sonnenzeit-Versatz**
+
 - Differenz zwischen gesetzlichem Mittag und tatsächlichem Sonnenhöchststand
 - Ergibt sich aus Längengrad, Zeitzonenbreite, Sommerzeit und Zeitgleichung
 - **Erfordert keinerlei Nutzerdaten** — reine Berechnung
@@ -680,37 +671,43 @@ Diese Größen werden in populären Darstellungen häufig verwechselt und bleibe
 - Funktioniert ohne jede Datenerhebung und gehört deshalb in den MVP
 
 **B) Sozialer Jetlag** (nach Roenneberg/Wittmann)
+
 - Differenz der Schlafmitte zwischen Arbeitstagen und freien Tagen
 - Standardmaß MSF<sub>sc</sub>, erhoben über den Munich Chronotype Questionnaire
 - **Erfordert Nutzereingabe** — kein Wearable nötig, vier Fragen genügen
 - Bevölkerungsdaten deuten auf eine hohe Verbreitung hin, mit den höchsten Werten bei Abendtypen
 
-**Die Kombination beider Werte ist neu.** Wer einen späten Chronotyp hat *und* am Westrand einer Zeitzone lebt, erlebt beide Effekte additiv — und niemand zeigt ihm das bisher.
+**Die Kombination beider Werte ist neu.** Wer einen späten Chronotyp hat _und_ am Westrand einer Zeitzone lebt, erlebt beide Effekte additiv — und niemand zeigt ihm das bisher.
 
 ### 26.2 Ohne Nutzereingabe verfügbar
+
 - Sonnenzeit-Versatz direkt im Zifferblatt
 - **Morgenlicht-Fenster**: Zeitraum nach Sonnenaufgang mit hoher Beleuchtungsstärke, gekoppelt an das Wetter-Modul — Bewölkung reduziert die Außenhelligkeit erheblich
 - **Lichtabfall am Abend**: ab wann natürliches Licht wegfällt
 - **Jahresverlauf**: wie stark sich der Sonnenaufgang über das Jahr am eigenen Ort verschiebt (in Mitteleuropa über drei Stunden)
 
 ### 26.3 Mit optionaler Nutzereingabe
+
 - Chronotyp-Einordnung nach MCTQ-Logik
 - Sozialer-Jetlag-Wert mit Verlauf über Wochen
 - Persönlicher Idealbereich als Zone im Zifferblatt
 - **Kombinierter Gesamtversatz** aus beiden Größen — diese Kennzahl existiert sonst nirgends
 
 ### 26.4 Visualisierung
+
 - Alles auf **einem einzigen Zifferblatt**, keine separaten Diagrammseiten
 - Drei überlagerte Ringe (Abschnitt 22)
 - Der Versatz ist als Winkelabstand unmittelbar erfassbar, ohne Zahlenverständnis
 - Zugleich das teilbarste Bild der Anwendung (Abschnitt 33)
 
 ### 26.5 Datenhaltung
+
 - Alle Eingaben **ausschließlich lokal**, kein Konto, kein Server, keine Übertragung
 - Keine Anbindung an Gesundheitsdaten-Schnittstellen im MVP
 - Export jederzeit möglich, Löschung mit einem Tippen
 
 ### 26.6 Regulatorisch
+
 Es gelten die Leitplanken aus Abschnitt 5 vollständig und ohne Ausnahme. Dieses Modul liegt am nächsten an der Grenze zum Gesundheitsversprechen.
 
 ---
@@ -720,6 +717,7 @@ Es gelten die Leitplanken aus Abschnitt 5 vollständig und ohne Ausnahme. Dieses
 Ein an den Sonnenaufgang gekoppelter Wecker verliert seinen Wert, wenn er täglich neu gestellt werden muss. Er muss sich **dauerhaft selbst mitführen** — über Jahreszeiten, Ortswechsel und Zeitumstellung hinweg.
 
 ### 27.1 Funktionsprinzip
+
 - Der Nutzer stellt keine Uhrzeit ein, sondern eine **Regel**: "30 Minuten vor Sonnenaufgang", "bei Sonnenaufgang", "45 Minuten danach"
 - Weitere Ankerpunkte: Sonnenuntergang, Dämmerungsgrenzen, Sonnenhöchststand
 - Wochentagsauswahl wie bei jedem gewöhnlichen Wecker
@@ -727,13 +725,14 @@ Ein an den Sonnenaufgang gekoppelter Wecker verliert seinen Wert, wenn er tägli
 
 ### 27.2 Technische Umsetzung
 
-| Plattform | Ansatz | Fallstricke |
-|---|---|---|
-| iOS | `UNCalendarNotificationTrigger`; die Anwendung plant einen Vorrat konkreter Termine (Systemgrenze: 64 ausstehende lokale Benachrichtigungen) | Hintergrundaktualisierung ist nicht garantiert. Vorrat großzügig füllen (etwa 60 Tage) und bei jedem Start auffrischen. |
-| Android | `AlarmManager.setExactAndAllowWhileIdle()`, ab Android 12 zusätzlich `SCHEDULE_EXACT_ALARM` | Doze-Modus und herstellerspezifische Akku-Optimierung (Xiaomi, Huawei, Samsung) entfernen Alarme aggressiv. Erklärender Ablauf zur Freistellung nötig — gehört ins Onboarding (Abschnitt 14). |
-| Web/PWA | Keine zuverlässigen Hintergrundalarme möglich | Funktion auf Web **gar nicht anbieten** statt unzuverlässig. Ehrlicher Hinweis genügt. |
+| Plattform | Ansatz                                                                                                                                       | Fallstricke                                                                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS       | `UNCalendarNotificationTrigger`; die Anwendung plant einen Vorrat konkreter Termine (Systemgrenze: 64 ausstehende lokale Benachrichtigungen) | Hintergrundaktualisierung ist nicht garantiert. Vorrat großzügig füllen (etwa 60 Tage) und bei jedem Start auffrischen.                                                                       |
+| Android   | `AlarmManager.setExactAndAllowWhileIdle()`, ab Android 12 zusätzlich `SCHEDULE_EXACT_ALARM`                                                  | Doze-Modus und herstellerspezifische Akku-Optimierung (Xiaomi, Huawei, Samsung) entfernen Alarme aggressiv. Erklärender Ablauf zur Freistellung nötig — gehört ins Onboarding (Abschnitt 14). |
+| Web/PWA   | Keine zuverlässigen Hintergrundalarme möglich                                                                                                | Funktion auf Web **gar nicht anbieten** statt unzuverlässig. Ehrlicher Hinweis genügt.                                                                                                        |
 
 ### 27.3 Weitere Anforderungen
+
 - **Ortswechsel**: bei mehr als 50 km Abweichung oder Zeitzonenwechsel alle geplanten Alarme neu berechnen
 - **Zeitumstellung**: Berechnung erfolgt in Sonnenzeit, Umrechnung in gesetzliche Zeit zuletzt — dadurch automatisch korrekt
 - **Vorschau**: Der Nutzer muss sehen, wann der Wecker in den nächsten Tagen auslöst. Fehlende Transparenz erzeugt Misstrauen und ist der häufigste Deinstallationsgrund bei solchen Weckern.
@@ -786,6 +785,7 @@ Das Vorbild erwähnt beiläufig, dass Kinder Himmelsbewegungen intuitiv erfassen
 Alle folgenden Module nutzen **ausschließlich bereits vorhandene Berechnungen**. Der Aufwand liegt fast vollständig in der Darstellung. Das ist der Hebel: eine Berechnungsengine, viele Anwendungsfelder.
 
 ### 31.1 `solar-yield` — Balkonkraftwerk und Photovoltaik
+
 - Marktgröße: rund 1,29 Mio. registrierte Balkonkraftwerke in Deutschland (Frühjahr 2026), täglicher Zubau von etwa 1.030 Anlagen; die Dunkelziffer wird fachlich deutlich höher geschätzt
 - Sonnenverlauf relativ zur Modulausrichtung (Azimut und Neigung eingebbar), Ertragsfenster über den Tag, Verschattungsprognose, günstigster Zeitraum für Großverbraucher
 - Jahresvergleich zwischen Sommer und Winter
@@ -793,21 +793,25 @@ Alle folgenden Module nutzen **ausschließlich bereits vorhandene Berechnungen**
 - **Abgrenzung**: reine Geometrie- und Einstrahlungsberechnung, keine Ertragsangabe in kWh (abhängig von Modul, Wechselrichter, Verschmutzung, Wetter)
 
 ### 31.2 `garden` — Garten, Schrebergarten, Balkon
+
 - Sonnenstunden pro Standort über Tag und Jahr, Verschattung durch Gebäude oder Bäume (Höhe und Abstand eingebbar)
 - Sehr großes Segment in Deutschland, bislang schwach bedient
 - Anschlussfähig an den Kinder-Layer (Abschnitt 30)
 
 ### 31.3 `architecture` — Immobilien, Architektur, Wohnungssuche
+
 - "Wohnung mit Nachmittagssonne" ist heute eine unüberprüfbare Behauptung; mit Sonnenstandsberechnung wird sie prüfbar
 - Sonnenverlauf für eine konkrete Fassadenausrichtung über das Jahr, Verschattungssimulation, Tageslichtdauer pro Himmelsrichtung
 - Erschließt ein völlig astronomiefernes Publikum
 
 ### 31.4 `drone` — Drohnenpiloten
+
 - EU-Betriebsregeln knüpfen an Tageslicht beziehungsweise bürgerliche Dämmerung an
 - Flugfenster für heute, Countdown, Hinweis vor Ablauf
 - **Gilt Abschnitt 5.3**: zeigt Lichtverhältnisse, keine Rechtsauskunft
 
 ### 31.5 `wildlife` — Dämmerungsaktivität
+
 - Dämmerungsfenster, Mondlicht, jahreszeitliche Verschiebung
 - **Bewusste Abgrenzung**: Die populäre Solunar-Theorie (Mondphasen bestimmen Tieraktivität) ist wissenschaftlich schwach belegt und wird **nicht** umgesetzt. Erhöhte Dämmerungsaktivität vieler Arten ist dagegen gut dokumentiert — nur diese wird dargestellt.
 - Siehe Abschnitt 4: Ein einziges unbelegtes Merkmal beschädigt die Glaubwürdigkeit aller anderen
@@ -819,6 +823,7 @@ Ein UV-Fenster-Modul wurde erwogen und **verworfen** (Entscheidung in Abschnitt 
 Hier dokumentiert, damit die Frage nicht erneut aufgeworfen wird.
 
 ### 31.7 Priorisierung nach Reichweite pro Aufwand
+
 1. `solar-yield` — größte deutschsprachige Zielgruppe, stark wachsend
 2. `prayer-times` (Abschnitt 32) — größte internationale Zielgruppe
 3. `garden` — groß, unterversorgt, niedrigschwellig
@@ -858,17 +863,20 @@ verläuft hier bewusst vor jeder gesundheitlichen Wirkung.
 Ein Anwendungsfeld, das technisch bereits vollständig abgedeckt ist und international sehr groß ausfällt.
 
 ### 32.1 `prayer-times`
+
 - **Islamische Gebetszeiten** sind direkt über Sonnenhöhe und Schattenlänge definiert (Fajr, Dhuhr, Asr, Maghrib, Isha). Die Berechnung ist mathematisch identisch zu dem, was die Anwendung ohnehin leistet.
 - **Ramadan**: Suhur und Iftar entsprechen Sonnenaufgang und Sonnenuntergang
 - **Jüdischer Schabbat und Feiertage** beginnen und enden nach Sonnenuntergang; die halachischen Zeiten (Zmanim) sind ebenfalls sonnenstandsbasiert
 - Das Vorbild deckt mit Agnihotra-Zeiten bereits eine vergleichbare Nische ab
 
 **Voraussetzungen für eine seriöse Umsetzung:**
+
 - **Berechnungsmethode auswählbar** — es existieren mehrere anerkannte Konventionen mit unterschiedlichen Dämmerungswinkeln. Eine falsche Voreinstellung wäre ein handfester Fehler, kein Schönheitsproblem.
 - Fachliche Prüfung durch jemanden aus der jeweiligen Praxis vor Veröffentlichung
 - Es gilt Abschnitt 5.4: reine Zeitangabe, keine Deutung oder Anleitung
 
 ### 32.2 `wheel-of-year`
+
 - Sonnenwenden, Tagundnachtgleichen, die vier Zwischenfeste
 - Anzeige des exakten astronomischen Zeitpunkts, nicht des kalendarischen Näherungsdatums
 - Zielgruppe: naturverbundene und neopagane Praxis, ebenso säkulares Interesse am Jahresrhythmus
@@ -887,6 +895,7 @@ Hoher Verbreitungswert bei geringem Aufwand.
 - Auf Web: Download sowie Web Share API wo verfügbar
 
 ---
+
 ---
 
 # Teil VII — Erweiterung & Betrieb
@@ -925,13 +934,13 @@ Eine mobile Anwendung kann keine zuverlässige Datenquelle für ein Smarthome se
 
 ### 34.3 Ausgabeformate
 
-| Format | Zweck | Zielsysteme |
-|---|---|---|
-| **MQTT** | Zustandswerte und Ereignisse veröffentlichen | Home Assistant, ioBroker, openHAB, Node-RED |
-| **REST/JSON** | Abfrage aktueller und zukünftiger Werte | beliebig, auch eigene Skripte |
-| **Home-Assistant-Integration** | native Sensoren und Ereignisse | Home Assistant (HACS-fähig) |
-| **iCal-Feed** | Sonnenereignisse als Kalendereinträge | jede Kalenderanwendung |
-| **Webhook** | ereignisgetriebene Auslöser | beliebig |
+| Format                         | Zweck                                        | Zielsysteme                                 |
+| ------------------------------ | -------------------------------------------- | ------------------------------------------- |
+| **MQTT**                       | Zustandswerte und Ereignisse veröffentlichen | Home Assistant, ioBroker, openHAB, Node-RED |
+| **REST/JSON**                  | Abfrage aktueller und zukünftiger Werte      | beliebig, auch eigene Skripte               |
+| **Home-Assistant-Integration** | native Sensoren und Ereignisse               | Home Assistant (HACS-fähig)                 |
+| **iCal-Feed**                  | Sonnenereignisse als Kalendereinträge        | jede Kalenderanwendung                      |
+| **Webhook**                    | ereignisgetriebene Auslöser                  | beliebig                                    |
 
 Beispielhafte MQTT-Topics:
 
@@ -972,16 +981,16 @@ Begleitdienst und Wandmodus laufen sinnvoll auf derselben Hardware: Ein Einplati
 
 ## 35. Nicht-funktionale Anforderungen
 
-| Kategorie | Zielwert |
-|---|---|
-| Kaltstart | unter 2 s bis interaktiv |
-| Bildrate | 60 FPS, kein Ruckeln bei Zonenübergängen |
-| Offline-Fähigkeit | Kernuhr vollständig offline funktionsfähig |
-| Datenschutz | Standort nur lokal verarbeitet, keine Tracking-Bibliotheken |
-| Testabdeckung | Astro-Engine über 90 %, Referenzvalidierung gegen JPL Horizons |
-| Barrierefreiheit | WCAG 2.2 AA |
-| Bundle-Größe (Web) | Initial-Load unter 500 KB, Rest nachladend |
-| Speicherbedarf | unter 150 MB im Leerlauf |
+| Kategorie          | Zielwert                                                       |
+| ------------------ | -------------------------------------------------------------- |
+| Kaltstart          | unter 2 s bis interaktiv                                       |
+| Bildrate           | 60 FPS, kein Ruckeln bei Zonenübergängen                       |
+| Offline-Fähigkeit  | Kernuhr vollständig offline funktionsfähig                     |
+| Datenschutz        | Standort nur lokal verarbeitet, keine Tracking-Bibliotheken    |
+| Testabdeckung      | Astro-Engine über 90 %, Referenzvalidierung gegen JPL Horizons |
+| Barrierefreiheit   | WCAG 2.2 AA                                                    |
+| Bundle-Größe (Web) | Initial-Load unter 500 KB, Rest nachladend                     |
+| Speicherbedarf     | unter 150 MB im Leerlauf                                       |
 
 ---
 
@@ -999,6 +1008,7 @@ Begleitdienst und Wandmodus laufen sinnvoll auf derselben Hardware: Ein Einplati
 ## 37. Roadmap
 
 ### Phase 1 — MVP
+
 - Core inklusive `object-bus` und Drei-Achsen-Registry (Abschnitt 7) — muss von Anfang an stehen, nachträglicher Umbau wäre teuer
 - Astro-Engine UI-frei aufgesetzt (Abschnitt 6.3) — kostet jetzt nichts, spart später den Umbau für Abschnitt 34
 - Provider: Sonne, Mond
@@ -1011,6 +1021,7 @@ Begleitdienst und Wandmodus laufen sinnvoll auf derselben Hardware: Ein Einplati
 - Wandmodus-Grundfunktion
 
 ### Phase 2 — Beobachtung und Alltagsnutzen
+
 - Provider: Planeten (höchster Nutzwert pro Aufwand, rein rechnerisch), Sterne, Satelliten
 - Ansichten: Kamera-Liveview, Himmelskarte, Objektliste
 - Wetter (Voraussetzung für sinnvollen Beobachtungsnutzen)
@@ -1021,6 +1032,7 @@ Begleitdienst und Wandmodus laufen sinnvoll auf derselben Hardware: Ein Einplati
 - Meteorschauer
 
 ### Phase 3 — Reichweite
+
 - Provider: Flugzeuge, Sternbilder, Deep Sky, Kometen
 - `solar-yield` — größte deutschsprachige Zielgruppe, innerhalb dieser Phase zuerst
 - `prayer-times` — geringer Aufwand, größte internationale Wirkung; fachliche Prüfung vorab
@@ -1032,6 +1044,7 @@ Begleitdienst und Wandmodus laufen sinnvoll auf derselben Hardware: Ein Einplati
 - Weitere Sprachen
 
 ### Phase 4 — Ausbau
+
 - `wheel-of-year`, `drone`, `wildlife` — jeweils sehr geringer Aufwand
 - **`zeitgeber-bridge`** (Abschnitt 34) — eigenes Repository, Smarthome-Datenquelle
 
@@ -1088,15 +1101,16 @@ Diese Punkte waren bis v1.0 offen und sind entschieden. Sie binden die weitere U
 
 ## 39. Verbleibende offene Punkte
 
-| Frage | Zu klären bis |
-|---|---|
-| Konkrete Wahl der Klanglandschaften und deren Lizenzherkunft (Abschnitt 16) | Phase 2 |
-| Finales Farbsystem — der Vorschlag in 11.2 ist am Web-Client erprobt, noch nicht am nativen Gerät | Phase 1 |
-| Genauigkeitsschwelle für den Wechsel auf JPL-Ephemeriden (Abschnitt 6.3) | Phase 2, abhängig von gemessener Abweichung |
-| Projektname und Domain | vor dem ersten öffentlichen Release |
-| Rechtliche Durchsicht inkl. `comfort`-Strings (Abschnitt 5, 38.4) | vor Phase-2-Veröffentlichung |
+| Frage                                                                                             | Zu klären bis                               |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Konkrete Wahl der Klanglandschaften und deren Lizenzherkunft (Abschnitt 16)                       | Phase 2                                     |
+| Finales Farbsystem — der Vorschlag in 11.2 ist am Web-Client erprobt, noch nicht am nativen Gerät | Phase 1                                     |
+| Genauigkeitsschwelle für den Wechsel auf JPL-Ephemeriden (Abschnitt 6.3)                          | Phase 2, abhängig von gemessener Abweichung |
+| Projektname und Domain                                                                            | vor dem ersten öffentlichen Release         |
+| Rechtliche Durchsicht inkl. `comfort`-Strings (Abschnitt 5, 38.4)                                 | vor Phase-2-Veröffentlichung                |
 
 ---
+
 ---
 
 # Umsetzungsstand
@@ -1110,26 +1124,26 @@ umsetzt; ein nativer Aufsatz (React Native + Expo) teilt sich diese Ebene.
 
 ### 40.1 Umgesetzt
 
-| Bereich | Stand |
-|---|---|
-| Drei-Achsen-Architektur, `object-bus`, Registry (7) | vollständig |
-| UI-freie Astro-Engine (6.3): Sonne (NOAA), Mond (Schlyter), Koordinatentransformation | vollständig, gegen Referenzwerte getestet |
-| Sonnenzeit-Versatz (2, 26.1 A) | vollständig |
-| Theme-Engine, kontinuierliche Zonen (12) | vollständig |
-| Provider Sonne, Mond (17); Planeten (18); helle Fixsterne (19); Deep Sky (19, Messier-Highlights) | umgesetzt |
-| Provider Satelliten/ISS (20, SGP4 via satellite.js, Überflugvorhersage) | umgesetzt; braucht Live-TLEs, SGP4 unit-getestet |
-| Provider Flugzeuge (20, ADS-B/OpenSky, Topozentrik) | umgesetzt; braucht Live-ADS-B, Geometrie unit-getestet |
-| Ansichten: Zifferblatt (22), Himmelskarte (24/38.2), Objektliste (24), Zeitreise (24) | umgesetzt |
-| Chronobiologie inkl. sozialem Jetlag & kombiniertem Gesamtversatz (26) | vollständig, dritter Ring |
-| Wetter (28), Outdoor (29), Teilen/Export (33), Wandmodus-Grundfunktion (25) | umgesetzt |
-| `solar-yield` (31.1), `garden` (31.2), `architecture` (31.3), `drone` (31.4), `wildlife` (31.5), `comfort` (31.8) | umgesetzt |
-| `prayer-times` (32.1), `wheel-of-year` (32.2) | umgesetzt |
-| Meteorschauer (21), acht Hauptströme mit Radiant-Höhe | umgesetzt |
-| Kinder-Layer (30), fragengeführt, ohne Gamification/Datenerhebung | umgesetzt |
-| Onboarding (14), i18n DE/EN (15), Barrierefreiheit-Grundgerüst (13), Fehlerzustände (10) | umgesetzt |
-| Info-/Spenden-Bereich (36, 38.3) | umgesetzt |
-| Modul-Menü (11.5) | umgesetzt |
-| PWA: Manifest, Service Worker, installierbar, offline (9, 35) | umgesetzt, offline verifiziert |
+| Bereich                                                                                                           | Stand                                                  |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Drei-Achsen-Architektur, `object-bus`, Registry (7)                                                               | vollständig                                            |
+| UI-freie Astro-Engine (6.3): Sonne (NOAA), Mond (Schlyter), Koordinatentransformation                             | vollständig, gegen Referenzwerte getestet              |
+| Sonnenzeit-Versatz (2, 26.1 A)                                                                                    | vollständig                                            |
+| Theme-Engine, kontinuierliche Zonen (12)                                                                          | vollständig                                            |
+| Provider Sonne, Mond (17); Planeten (18); helle Fixsterne (19); Deep Sky (19, Messier-Highlights)                 | umgesetzt                                              |
+| Provider Satelliten/ISS (20, SGP4 via satellite.js, Überflugvorhersage)                                           | umgesetzt; braucht Live-TLEs, SGP4 unit-getestet       |
+| Provider Flugzeuge (20, ADS-B/OpenSky, Topozentrik)                                                               | umgesetzt; braucht Live-ADS-B, Geometrie unit-getestet |
+| Ansichten: Zifferblatt (22), Himmelskarte (24/38.2), Objektliste (24), Zeitreise (24)                             | umgesetzt                                              |
+| Chronobiologie inkl. sozialem Jetlag & kombiniertem Gesamtversatz (26)                                            | vollständig, dritter Ring                              |
+| Wetter (28), Outdoor (29), Teilen/Export (33), Wandmodus-Grundfunktion (25)                                       | umgesetzt                                              |
+| `solar-yield` (31.1), `garden` (31.2), `architecture` (31.3), `drone` (31.4), `wildlife` (31.5), `comfort` (31.8) | umgesetzt                                              |
+| `prayer-times` (32.1), `wheel-of-year` (32.2)                                                                     | umgesetzt                                              |
+| Meteorschauer (21), acht Hauptströme mit Radiant-Höhe                                                             | umgesetzt                                              |
+| Kinder-Layer (30), fragengeführt, ohne Gamification/Datenerhebung                                                 | umgesetzt                                              |
+| Onboarding (14), i18n DE/EN (15), Barrierefreiheit-Grundgerüst (13), Fehlerzustände (10)                          | umgesetzt                                              |
+| Info-/Spenden-Bereich (36, 38.3)                                                                                  | umgesetzt                                              |
+| Modul-Menü (11.5)                                                                                                 | umgesetzt                                              |
+| PWA: Manifest, Service Worker, installierbar, offline (9, 35)                                                     | umgesetzt, offline verifiziert                         |
 
 ### 40.2 Noch offen
 

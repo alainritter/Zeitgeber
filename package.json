@@ -11,12 +11,17 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "push:keys": "web-push generate-vapid-keys"
+    "push:keys": "web-push generate-vapid-keys",
+    "knip": "knip",
+    "format:check": "prettier --check .",
+    "check": "tsc --noEmit && knip && prettier --check . && vitest run"
   },
   "devDependencies": {
     "@types/web-push": "^3.6.4",
     "@vercel/node": "^40.0.0",
     "geo-tz": "^8.1.9",
+    "knip": "^6.56.2",
+    "prettier": "^3.10.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.7",
     "vitest": "^5.1.0"

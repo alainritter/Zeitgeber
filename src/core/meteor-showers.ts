@@ -20,14 +20,78 @@ export interface MeteorShower {
 }
 
 export const SHOWERS: MeteorShower[] = [
-  { key: 'meteor.quadrantids', radiantRA: 230, radiantDec: 49, peak: [0, 3], start: [11, 28], end: [0, 12], zhr: 120 },
-  { key: 'meteor.lyrids', radiantRA: 271, radiantDec: 34, peak: [3, 22], start: [3, 16], end: [3, 25], zhr: 18 },
-  { key: 'meteor.etaAquariids', radiantRA: 338, radiantDec: -1, peak: [4, 6], start: [3, 19], end: [4, 28], zhr: 50 },
-  { key: 'meteor.perseids', radiantRA: 48, radiantDec: 58, peak: [7, 12], start: [6, 17], end: [7, 24], zhr: 100 },
-  { key: 'meteor.orionids', radiantRA: 95, radiantDec: 16, peak: [9, 21], start: [9, 2], end: [10, 7], zhr: 20 },
-  { key: 'meteor.leonids', radiantRA: 152, radiantDec: 22, peak: [10, 17], start: [10, 6], end: [10, 30], zhr: 15 },
-  { key: 'meteor.geminids', radiantRA: 112, radiantDec: 33, peak: [11, 14], start: [11, 4], end: [11, 17], zhr: 120 },
-  { key: 'meteor.ursids', radiantRA: 217, radiantDec: 76, peak: [11, 22], start: [11, 17], end: [11, 26], zhr: 10 },
+  {
+    key: 'meteor.quadrantids',
+    radiantRA: 230,
+    radiantDec: 49,
+    peak: [0, 3],
+    start: [11, 28],
+    end: [0, 12],
+    zhr: 120,
+  },
+  {
+    key: 'meteor.lyrids',
+    radiantRA: 271,
+    radiantDec: 34,
+    peak: [3, 22],
+    start: [3, 16],
+    end: [3, 25],
+    zhr: 18,
+  },
+  {
+    key: 'meteor.etaAquariids',
+    radiantRA: 338,
+    radiantDec: -1,
+    peak: [4, 6],
+    start: [3, 19],
+    end: [4, 28],
+    zhr: 50,
+  },
+  {
+    key: 'meteor.perseids',
+    radiantRA: 48,
+    radiantDec: 58,
+    peak: [7, 12],
+    start: [6, 17],
+    end: [7, 24],
+    zhr: 100,
+  },
+  {
+    key: 'meteor.orionids',
+    radiantRA: 95,
+    radiantDec: 16,
+    peak: [9, 21],
+    start: [9, 2],
+    end: [10, 7],
+    zhr: 20,
+  },
+  {
+    key: 'meteor.leonids',
+    radiantRA: 152,
+    radiantDec: 22,
+    peak: [10, 17],
+    start: [10, 6],
+    end: [10, 30],
+    zhr: 15,
+  },
+  {
+    key: 'meteor.geminids',
+    radiantRA: 112,
+    radiantDec: 33,
+    peak: [11, 14],
+    start: [11, 4],
+    end: [11, 17],
+    zhr: 120,
+  },
+  {
+    key: 'meteor.ursids',
+    radiantRA: 217,
+    radiantDec: 76,
+    peak: [11, 22],
+    start: [11, 17],
+    end: [11, 26],
+    zhr: 10,
+  },
 ];
 
 const dayOfYear = (month: number, day: number): number => {
@@ -75,7 +139,7 @@ export function showerStatus(shower: MeteorShower, date: Date, loc: GeoLocation)
 
 /** Aktive Ströme zuerst, dann nach Nähe zum Peak sortiert. */
 export function showerOverview(date: Date, loc: GeoLocation): ShowerStatus[] {
-  return SHOWERS.map((s) => showerStatus(s, date, loc)).sort((a, b) => {
+  return SHOWERS.map(s => showerStatus(s, date, loc)).sort((a, b) => {
     if (a.active !== b.active) return a.active ? -1 : 1;
     return Math.abs(a.daysToPeak) - Math.abs(b.daysToPeak);
   });

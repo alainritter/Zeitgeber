@@ -12,7 +12,7 @@ export const starsProvider: ObjectProvider = {
   updateInterval: 600_000, // Sterne ändern sich langsam — sehr seltener Takt (§7.2, §19)
   requiresNetwork: false,
   getObjects({ time, location }) {
-    return BRIGHT_STARS.map((s) => ({
+    return BRIGHT_STARS.map(s => ({
       id: `star:${s.name}`,
       providerId: 'stars',
       nameKey: 'object.star',

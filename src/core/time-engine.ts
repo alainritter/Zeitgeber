@@ -39,14 +39,14 @@ export function utcOffsetMinutes(date: Date, timeZone?: string): number {
       minute: '2-digit',
       second: '2-digit',
     });
-    const parts = Object.fromEntries(dtf.formatToParts(date).map((p) => [p.type, p.value]));
+    const parts = Object.fromEntries(dtf.formatToParts(date).map(p => [p.type, p.value]));
     const asUTC = Date.UTC(
       Number(parts.year),
       Number(parts.month) - 1,
       Number(parts.day),
       Number(parts.hour),
       Number(parts.minute),
-      Number(parts.second),
+      Number(parts.second)
     );
     return Math.round((asUTC - date.getTime()) / 60_000);
   } catch {

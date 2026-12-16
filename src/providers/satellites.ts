@@ -22,7 +22,11 @@ export const satellitesProvider: ObjectProvider = {
         nameKey: tle.nameKey ?? 'object.satellite',
         kind: 'satellite' as const,
         horizontal: { elevation: s.elevation, azimuth: s.azimuth },
-        metadata: { name: tle.name, altitudeKm: Math.round(s.altitudeKm), tleAgeDays: Math.round(s.tleAgeDays) },
+        metadata: {
+          name: tle.name,
+          altitudeKm: Math.round(s.altitudeKm),
+          tleAgeDays: Math.round(s.tleAgeDays),
+        },
       });
     }
     return out;

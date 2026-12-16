@@ -11,8 +11,8 @@ import { METHODS, prayerTimes } from './prayer-times';
 
 const KA: GeoLocation = { latitude: 49.0069, longitude: 8.4037 };
 const DAY = new Date(2026, 3, 15, 12); // 15. April, mittlere Breiten unkritisch
-const mwl = METHODS.find((m) => m.id === 'MWL')!;
-const egypt = METHODS.find((m) => m.id === 'Egypt')!;
+const mwl = METHODS.find(m => m.id === 'MWL')!;
+const egypt = METHODS.find(m => m.id === 'Egypt')!;
 
 describe('prayerTimes — Reihenfolge', () => {
   it('Fajr < Aufgang < Dhuhr < Asr < Maghrib < Isha', () => {
@@ -44,7 +44,7 @@ describe('prayerTimes — Methoden & Rechtsschule', () => {
   });
 
   it('Umm-al-Qura setzt Isha als festes Intervall nach Maghrib', () => {
-    const makkah = METHODS.find((m) => m.id === 'Makkah')!;
+    const makkah = METHODS.find(m => m.id === 'Makkah')!;
     const p = prayerTimes(DAY, KA, makkah);
     expect(p.isha!.getTime() - p.maghrib!.getTime()).toBe(90 * 60_000);
   });

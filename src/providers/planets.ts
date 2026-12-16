@@ -11,7 +11,7 @@ export const planetsProvider: ObjectProvider = {
   updateInterval: 300_000, // Planeten wandern langsam — seltener Takt genügt (§7.2)
   requiresNetwork: false,
   getObjects({ time, location }) {
-    return PLANET_IDS.map((id) => {
+    return PLANET_IDS.map(id => {
       const p = planetPosition(id, time, location);
       return {
         id,

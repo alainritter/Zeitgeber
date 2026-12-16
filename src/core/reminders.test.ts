@@ -28,13 +28,13 @@ describe('comfortReminders', () => {
   it('liefert im Sommer Fassaden- und Lüft-Hinweise, im Winter keine', () => {
     expect(comfortReminders(WINTER, KA)).toHaveLength(0);
     const summer = comfortReminders(SUMMER, KA);
-    const keys = summer.map((e) => e.msgKey);
+    const keys = summer.map(e => e.msgKey);
     expect(keys).toContain('remind.comfort.south');
     expect(keys).toContain('remind.comfort.ventilate');
   });
 
   it('setzt den Südfassaden-Hinweis mit 20 min Vorlauf auf den Verschattungsbeginn', () => {
-    const south = comfortReminders(SUMMER, KA).find((e) => e.msgKey === 'remind.comfort.south');
+    const south = comfortReminders(SUMMER, KA).find(e => e.msgKey === 'remind.comfort.south');
     expect(south).toBeDefined();
     expect(south!.leadMin).toBe(20);
     const expected = shutterWindow(SUMMER, KA, 180).start;
@@ -46,13 +46,13 @@ describe('comfortReminders', () => {
 
 describe('outdoorReminders & collectReminders', () => {
   it('outdoor meldet die goldene Stunde am Abend', () => {
-    const keys = outdoorReminders(SUMMER, KA).map((e) => e.msgKey);
+    const keys = outdoorReminders(SUMMER, KA).map(e => e.msgKey);
     expect(keys).toContain('remind.outdoor.golden');
   });
 
   it('collectReminders bündelt nur die gewählten Kategorien', () => {
     const onlyComfort = collectReminders(SUMMER, KA, ['comfort']);
-    expect(onlyComfort.every((e) => e.msgKey.startsWith('remind.comfort'))).toBe(true);
+    expect(onlyComfort.every(e => e.msgKey.startsWith('remind.comfort'))).toBe(true);
     const both = collectReminders(SUMMER, KA, ['comfort', 'outdoor']);
     expect(both.length).toBeGreaterThan(onlyComfort.length);
   });

@@ -12,7 +12,7 @@ export const deepSkyProvider: ObjectProvider = {
   updateInterval: 600_000, // sehr langsam veränderlich (§7.2)
   requiresNetwork: false,
   getObjects({ time, location }) {
-    return DEEP_SKY.map((o) => ({
+    return DEEP_SKY.map(o => ({
       id: `dso:${o.name}`,
       providerId: 'deep-sky',
       nameKey: 'object.dso',

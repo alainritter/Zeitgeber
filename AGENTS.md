@@ -1,12 +1,12 @@
 # AGENTS.md
 
-Prüfen: `npm run typecheck && npm test` (Runner und Abnahme nutzen diesen Befehl)
+Prüfen: `npm run check` (tsc, knip, prettier, vitest) (Runner und Abnahme nutzen diesen Befehl)
 
 Zeitgeber ist eine astronomisch korrekte Sonnenuhr (TypeScript strict, Vite, PWA, offline, ohne Backend). Überblick: `README.md`, Spezifikation: `docs/SPEC.md`, Push-Einrichtung: `docs/PUSH_SETUP.md`, Mitarbeit: `CONTRIBUTING.md`.
 
 ## Befehle
 
-- `npm run dev` startet den Dev-Server, `npm run typecheck` und `npm test` (vitest) vor jedem Commit, `npm run build` baut nach `dist/`.
+- `npm run dev` startet den Dev-Server, `npm run check` (tsc, knip, prettier, vitest) vor jedem Commit, `npm run build` baut nach `dist/`.
 
 ## Aufbau
 

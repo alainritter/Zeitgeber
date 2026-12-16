@@ -14,7 +14,7 @@ import type { GeoLocation } from './astro-engine';
 import { goldenBlueWindows, usableLight } from './outdoor';
 
 /** Ein Zeitfenster als Bogen auf dem Ring. */
-export interface DialArc {
+interface DialArc {
   from: Date | null;
   to: Date | null;
   color: string;
@@ -23,7 +23,7 @@ export interface DialArc {
 }
 
 /** Ein einzelner Zeitpunkt als Marker auf dem Ring. */
-export interface DialMarker {
+interface DialMarker {
   at: Date | null;
   color: string;
   labelKey: string;
@@ -54,19 +54,45 @@ export function outdoorOverlay(now: Date, loc: GeoLocation): DialOverlay {
   return {
     id: 'outdoor',
     arcs: [
-      { from: w.morningGolden.start, to: w.morningGolden.end, color: GOLD, labelKey: 'outdoor.goldenHour' },
-      { from: w.eveningGolden.start, to: w.eveningGolden.end, color: GOLD, labelKey: 'outdoor.goldenHour' },
-      { from: w.morningBlue.start, to: w.morningBlue.end, color: BLUE, labelKey: 'outdoor.blueHour' },
-      { from: w.eveningBlue.start, to: w.eveningBlue.end, color: BLUE, labelKey: 'outdoor.blueHour' },
+      {
+        from: w.morningGolden.start,
+        to: w.morningGolden.end,
+        color: GOLD,
+        labelKey: 'outdoor.goldenHour',
+      },
+      {
+        from: w.eveningGolden.start,
+        to: w.eveningGolden.end,
+        color: GOLD,
+        labelKey: 'outdoor.goldenHour',
+      },
+      {
+        from: w.morningBlue.start,
+        to: w.morningBlue.end,
+        color: BLUE,
+        labelKey: 'outdoor.blueHour',
+      },
+      {
+        from: w.eveningBlue.start,
+        to: w.eveningBlue.end,
+        color: BLUE,
+        labelKey: 'outdoor.blueHour',
+      },
     ],
-    markers: light.until ? [{ at: light.until, color: LIGHT_END, labelKey: 'outdoor.lightEnds', hollow: true }] : [],
+    markers: light.until
+      ? [{ at: light.until, color: LIGHT_END, labelKey: 'outdoor.lightEnds', hollow: true }]
+      : [],
   };
 }
 
 export type OverlayId = 'outdoor';
 
 /** Baut das gewählte Overlay für den aktuellen Zeitpunkt. */
-export function buildOverlay(id: OverlayId | null, now: Date, loc: GeoLocation): DialOverlay | null {
+export function buildOverlay(
+  id: OverlayId | null,
+  now: Date,
+  loc: GeoLocation
+): DialOverlay | null {
   if (id === 'outdoor') return outdoorOverlay(now, loc);
   return null;
 }

@@ -22,7 +22,7 @@ export function renderObjectList(objects: CelestialObject[], t: Translator): HTM
   list.className = 'objlist';
 
   const visible = objects
-    .filter((o) => o.horizontal.elevation > -0.833)
+    .filter(o => o.horizontal.elevation > -0.833)
     .sort((a, b) => b.horizontal.elevation - a.horizontal.elevation);
 
   if (visible.length === 0) {
@@ -55,7 +55,8 @@ export function renderObjectList(objects: CelestialObject[], t: Translator): HTM
     meta.className = 'objlist__meta';
     const dir = t(azimuthDirKey(o.horizontal.azimuth));
     const elev = Math.round(o.horizontal.elevation);
-    const mag = o.magnitude != null ? ` · ${o.magnitude > 0 ? '+' : ''}${o.magnitude.toFixed(1)} mag` : '';
+    const mag =
+      o.magnitude != null ? ` · ${o.magnitude > 0 ? '+' : ''}${o.magnitude.toFixed(1)} mag` : '';
     meta.textContent = `${elev}° · ${dir}${mag}`;
 
     li.append(glyph, name, meta);

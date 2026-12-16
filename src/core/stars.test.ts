@@ -11,7 +11,7 @@ import { equatorialToHorizontal } from './astro-engine';
 import { BRIGHT_STARS } from './stars';
 
 const KA: GeoLocation = { latitude: 49.0069, longitude: 8.4037 };
-const polaris = BRIGHT_STARS.find((s) => s.name === 'Polaris')!;
+const polaris = BRIGHT_STARS.find(s => s.name === 'Polaris')!;
 
 describe('equatorialToHorizontal — Polaris-Invariante', () => {
   it('Polaris-Höhe ≈ geografische Breite, zu jeder Tageszeit', () => {
@@ -23,7 +23,12 @@ describe('equatorialToHorizontal — Polaris-Invariante', () => {
   });
 
   it('Polaris steht nahezu exakt im Norden', () => {
-    const pos = equatorialToHorizontal(polaris.ra, polaris.dec, new Date('2026-06-01T22:00:00Z'), KA);
+    const pos = equatorialToHorizontal(
+      polaris.ra,
+      polaris.dec,
+      new Date('2026-06-01T22:00:00Z'),
+      KA
+    );
     const dAz = Math.min(pos.azimuth, 360 - pos.azimuth); // Abstand zu 0°/360°
     expect(dAz).toBeLessThan(2);
   });
@@ -43,7 +48,9 @@ describe('Fixstern-Katalog', () => {
 
   it('hat mindestens einen sichtbaren hellen Stern in einer Winternacht', () => {
     const now = new Date('2026-01-15T22:00:00Z');
-    const visible = BRIGHT_STARS.filter((s) => equatorialToHorizontal(s.ra, s.dec, now, KA).elevation > 0);
+    const visible = BRIGHT_STARS.filter(
+      s => equatorialToHorizontal(s.ra, s.dec, now, KA).elevation > 0
+    );
     expect(visible.length).toBeGreaterThan(5);
   });
 });

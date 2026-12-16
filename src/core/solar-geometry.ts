@@ -19,7 +19,11 @@ const RAD = Math.PI / 180;
  * @param tiltDeg    Modulneigung gegen die Horizontale (0 = flach, 90 = senkrecht)
  * @returns 0…1; 0 wenn die Sonne unter dem Horizont steht oder hinter das Modul fällt
  */
-export function irradianceFactor(sun: HorizontalCoords, azimuthDeg: number, tiltDeg: number): number {
+export function irradianceFactor(
+  sun: HorizontalCoords,
+  azimuthDeg: number,
+  tiltDeg: number
+): number {
   if (sun.elevation <= 0) return 0;
   const elev = sun.elevation * RAD;
   const daz = (sun.azimuth - azimuthDeg) * RAD;
@@ -34,12 +38,12 @@ export interface YieldSample {
 }
 
 /** Tageskurve des Geometriefaktors, in lokaler Kalendertag-Auflösung. */
-export function dayYieldCurve(
+function dayYieldCurve(
   date: Date,
   loc: GeoLocation,
   azimuthDeg: number,
   tiltDeg: number,
-  stepMin = 10,
+  stepMin = 10
 ): YieldSample[] {
   const start = new Date(date);
   start.setHours(0, 0, 0, 0); // lokale Mitternacht (Gerätezeitzone)
@@ -67,7 +71,7 @@ export function yieldSummary(
   azimuthDeg: number,
   tiltDeg: number,
   threshold = 0.15,
-  stepMin = 10,
+  stepMin = 10
 ): YieldSummary {
   const curve = dayYieldCurve(date, loc, azimuthDeg, tiltDeg, stepMin);
   let peak: YieldSample | null = null;
@@ -95,7 +99,7 @@ export function seasonComparison(
   year: number,
   loc: GeoLocation,
   azimuthDeg: number,
-  tiltDeg: number,
+  tiltDeg: number
 ): { summer: number; winter: number } {
   const summer = yieldSummary(new Date(year, 5, 21, 12), loc, azimuthDeg, tiltDeg).relativeDaily;
   const winter = yieldSummary(new Date(year, 11, 21, 12), loc, azimuthDeg, tiltDeg).relativeDaily;

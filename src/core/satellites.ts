@@ -8,7 +8,14 @@
  * reduzierte Genauigkeit gemeldet (§10).
  */
 
-import { eciToGeodetic, eciToEcf, ecfToLookAngles, gstime, propagate, twoline2satrec } from 'satellite.js';
+import {
+  eciToGeodetic,
+  eciToEcf,
+  ecfToLookAngles,
+  gstime,
+  propagate,
+  twoline2satrec,
+} from 'satellite.js';
 import type { GeoLocation, HorizontalCoords } from './astro-engine';
 import { julianDay } from './astro-engine';
 
@@ -78,7 +85,7 @@ export function satellitePosition(tle: Tle, date: Date, loc: GeoLocation): Satel
   const elevation = look.elevation * DEG;
   return {
     elevation,
-    azimuth: ((look.azimuth * DEG) % 360 + 360) % 360,
+    azimuth: (((look.azimuth * DEG) % 360) + 360) % 360,
     altitudeKm: geo.height,
     rangeKm: look.rangeSat,
     above: elevation > 0,
@@ -97,7 +104,13 @@ export interface SatellitePass {
  * Nächster sichtbarer Überflug (Elevation > 0) innerhalb von `hours` Stunden.
  * Nur Pässe mit einer Maximalhöhe über `minElevation` gelten als brauchbar.
  */
-export function nextPass(tle: Tle, from: Date, loc: GeoLocation, hours = 24, minElevation = 10): SatellitePass | null {
+export function nextPass(
+  tle: Tle,
+  from: Date,
+  loc: GeoLocation,
+  hours = 24,
+  minElevation = 10
+): SatellitePass | null {
   const stepMs = 20_000;
   const end = from.getTime() + hours * 3_600_000;
   let rise: Date | null = null;
@@ -119,7 +132,8 @@ export function nextPass(tle: Tle, from: Date, loc: GeoLocation, hours = 24, min
       }
     } else if (rise) {
       // Pass beendet
-      if (maxEl >= minElevation) return { rise, max: max as Date, set: time, maxElevation: Math.round(maxEl) };
+      if (maxEl >= minElevation)
+        return { rise, max: max as Date, set: time, maxElevation: Math.round(maxEl) };
       rise = null;
       max = null;
       maxEl = -90;

@@ -2,12 +2,12 @@
 
 **Ansichten**
 
-| Ansicht | Beschreibung |
-|---|---|
-| Zifferblatt | 24-Stunden-Sonnenuhr mit kontinuierlichen Dämmerungszonen, Sonnenhöchststand-Marker, Kompassring und – bei aktivem Rhythmus – drei überlagerten Ringen (Sonne, gesetzliche Zeit, Körper-Rhythmus) |
-| Himmelskarte | 2D-Allsky-Karte, Zenit in der Mitte, alle Objekte an ihrer realen Position |
-| Objektliste | „Heute Nacht sichtbar", sortiert nach Höhe, mit Helligkeit und Richtung |
-| Zeitreise | jeder Zeitpunkt frei wählbar – Vergangenheit wie Zukunft, „Der Himmel bei deiner Geburt" |
+| Ansicht      | Beschreibung                                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zifferblatt  | 24-Stunden-Sonnenuhr mit kontinuierlichen Dämmerungszonen, Sonnenhöchststand-Marker, Kompassring und – bei aktivem Rhythmus – drei überlagerten Ringen (Sonne, gesetzliche Zeit, Körper-Rhythmus) |
+| Himmelskarte | 2D-Allsky-Karte, Zenit in der Mitte, alle Objekte an ihrer realen Position                                                                                                                        |
+| Objektliste  | „Heute Nacht sichtbar", sortiert nach Höhe, mit Helligkeit und Richtung                                                                                                                           |
+| Zeitreise    | jeder Zeitpunkt frei wählbar – Vergangenheit wie Zukunft, „Der Himmel bei deiner Geburt"                                                                                                          |
 
 **Am Himmel**
 
@@ -22,28 +22,28 @@ Gerät.
 
 **Fähigkeiten**
 
-| Modul | Beschreibung |
-|---|---|
-| Chronobiologie | sozialer Jetlag, Chronotyp und kombinierter Gesamtversatz – rein lokal, rein beschreibend |
-| Sonnenzeit-Versatz | gesetzlicher vs. echter Mittag, live |
-| Outdoor & Survival | Restlicht-Countdown, blaue/goldene Stunde, Mondlicht-Prognose, Himmelsrichtung ohne Kompass |
-| Solarertrag | Modul-Ausrichtung/Neigung, Ertragsfenster, Sommer/Winter – reine Geometrie, keine kWh |
-| Fassade & Tageslicht | direkte Besonnung einer Fassade über den Tag – macht „Wohnung mit Nachmittagssonne" prüfbar |
-| Garten & Verschattung | Sonnenstunden am Standort, Verschattung durch Gebäude/Baum (Höhe & Abstand) |
-| Hitze & Lüften | wann lüften, wann Rolläden schließen – Sonnengeometrie, optional mit Außentemperatur |
-| Wildtiere | Dämmerungsaktivität und Mondlicht (ohne Solunar-Theorie) |
-| Drohne | Lichtfenster für heute mit Countdown und Rechtshinweis |
-| Meteorschauer | die acht Hauptströme, aktiv/kommend, Radiant-Höhe und Mondstörung |
-| Für Kinder | fragengeführte, vereinfachte Ansicht mit Beobachtungsaufgabe – ohne Gamification, ohne Datenerhebung |
-| Gebetszeiten | etablierte Konventionen (auswählbar, mit Quelle), reine Zeitangabe |
-| Jahreskreis | Sonnenwenden, Tagundnachtgleichen und Zwischenfeste als exakter astronomischer Zeitpunkt |
-| Zivilschutz-Warnungen | amtliche Warnungen des Bundes für den eigenen Landkreis (nur Deutschland) |
-| Erinnerungen | dynamischer Wecker für fällige Hinweise, im Vordergrund/Wandmodus lokal, optional per Hintergrund-Push |
-| Wetter | Beobachtungseignung über Open-Meteo, mit Offline-Rückfall; zeigt in der Wetterzeile, wenn in den nächsten zwei Stunden Regen, Wind, Sturm oder Sonne bevorsteht |
-| Wetterhimmel | abschaltbare Hintergrundebene: Himmelsbild passend zu Wetter und Sonnenstand (nachts mit Sternen), sanft verschoben, mit Regen, Schnee, Nebel und Blitz; Standard aus, bei „Bewegung reduzieren“ statisch |
-| Wetter-Hinweise | optionale Push-Kategorie (Erinnerungen): „Die Sonne kommt raus“, „Es wird windig“, „Ein Sturm zieht auf“, „Gleich fängt es an zu regnen“; nachts nur Stürme |
-| Teilen & Export | aktuelle Ansicht als hochauflösendes PNG mit Fußzeile |
-| Wandmodus | lebende Wanduhr mit Abdunklung und Einbrennschutz |
+| Modul                 | Beschreibung                                                                                                                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chronobiologie        | sozialer Jetlag, Chronotyp und kombinierter Gesamtversatz – rein lokal, rein beschreibend                                                                                                                 |
+| Sonnenzeit-Versatz    | gesetzlicher vs. echter Mittag, live                                                                                                                                                                      |
+| Outdoor & Survival    | Restlicht-Countdown, blaue/goldene Stunde, Mondlicht-Prognose, Himmelsrichtung ohne Kompass                                                                                                               |
+| Solarertrag           | Modul-Ausrichtung/Neigung, Ertragsfenster, Sommer/Winter – reine Geometrie, keine kWh                                                                                                                     |
+| Fassade & Tageslicht  | direkte Besonnung einer Fassade über den Tag – macht „Wohnung mit Nachmittagssonne" prüfbar                                                                                                               |
+| Garten & Verschattung | Sonnenstunden am Standort, Verschattung durch Gebäude/Baum (Höhe & Abstand)                                                                                                                               |
+| Hitze & Lüften        | wann lüften, wann Rolläden schließen – Sonnengeometrie, optional mit Außentemperatur                                                                                                                      |
+| Wildtiere             | Dämmerungsaktivität und Mondlicht (ohne Solunar-Theorie)                                                                                                                                                  |
+| Drohne                | Lichtfenster für heute mit Countdown und Rechtshinweis                                                                                                                                                    |
+| Meteorschauer         | die acht Hauptströme, aktiv/kommend, Radiant-Höhe und Mondstörung                                                                                                                                         |
+| Für Kinder            | fragengeführte, vereinfachte Ansicht mit Beobachtungsaufgabe – ohne Gamification, ohne Datenerhebung                                                                                                      |
+| Gebetszeiten          | etablierte Konventionen (auswählbar, mit Quelle), reine Zeitangabe                                                                                                                                        |
+| Jahreskreis           | Sonnenwenden, Tagundnachtgleichen und Zwischenfeste als exakter astronomischer Zeitpunkt                                                                                                                  |
+| Zivilschutz-Warnungen | amtliche Warnungen des Bundes für den eigenen Landkreis (nur Deutschland)                                                                                                                                 |
+| Erinnerungen          | dynamischer Wecker für fällige Hinweise, im Vordergrund/Wandmodus lokal, optional per Hintergrund-Push                                                                                                    |
+| Wetter                | Beobachtungseignung über Open-Meteo, mit Offline-Rückfall; zeigt in der Wetterzeile, wenn in den nächsten zwei Stunden Regen, Wind, Sturm oder Sonne bevorsteht                                           |
+| Wetterhimmel          | abschaltbare Hintergrundebene: Himmelsbild passend zu Wetter und Sonnenstand (nachts mit Sternen), sanft verschoben, mit Regen, Schnee, Nebel und Blitz; Standard aus, bei „Bewegung reduzieren“ statisch |
+| Wetter-Hinweise       | optionale Push-Kategorie (Erinnerungen): „Die Sonne kommt raus“, „Es wird windig“, „Ein Sturm zieht auf“, „Gleich fängt es an zu regnen“; nachts nur Stürme                                               |
+| Teilen & Export       | aktuelle Ansicht als hochauflösendes PNG mit Fußzeile                                                                                                                                                     |
+| Wandmodus             | lebende Wanduhr mit Abdunklung und Einbrennschutz                                                                                                                                                         |
 
 Alle optionalen Module sind **standardmäßig deaktiviert** – wer nichts
 konfiguriert, sieht ein ruhiges Zifferblatt. Die Breite wird erst sichtbar, wenn

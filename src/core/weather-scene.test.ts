@@ -4,7 +4,16 @@
 
 import { describe, expect, it } from 'vitest';
 import { contrast } from './theme-engine';
-import { adaptText, phaseMix, requiredScrim, sceneForCode, scrimAlpha, skyImage, starAlpha, WEATHER_SCENES } from './weather-scene';
+import {
+  adaptText,
+  phaseMix,
+  requiredScrim,
+  sceneForCode,
+  scrimAlpha,
+  skyImage,
+  starAlpha,
+  WEATHER_SCENES,
+} from './weather-scene';
 
 describe('sceneForCode', () => {
   it.each([

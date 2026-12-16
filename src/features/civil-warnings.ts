@@ -8,7 +8,13 @@
  */
 
 import type { GeoLocation } from '../core/astro-engine';
-import { arsFromAgs, nearestKreis, normalizeWarnings, severityColor, type CivilWarning } from '../core/civil-warnings';
+import {
+  arsFromAgs,
+  nearestKreis,
+  normalizeWarnings,
+  severityColor,
+  type CivilWarning,
+} from '../core/civil-warnings';
 import { icon } from '../icons';
 import type { Lang, Translator } from '../i18n';
 
@@ -23,7 +29,12 @@ const WARN_API = `${import.meta.env.BASE_URL}api/warnings`;
 // ist das hier echter Fremd-Content und muss vor dem Einsetzen in innerHTML
 // escaped werden (XSS-Härtung).
 const escapeHtml = (s: string): string =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 const KNOWN_SEVERITIES = ['Minor', 'Moderate', 'Severe', 'Extreme'] as const;
 
@@ -45,9 +56,14 @@ export async function fetchCivilWarnings(loc: GeoLocation): Promise<CivilWarning
   }
 }
 
-export function renderWarnCard(warnings: CivilWarning[], kreisName: string | null, lang: Lang, t: Translator): string {
+export function renderWarnCard(
+  warnings: CivilWarning[],
+  kreisName: string | null,
+  lang: Lang,
+  t: Translator
+): string {
   const items = warnings
-    .map((w) => {
+    .map(w => {
       const title = w.i18nTitle[lang] ?? w.i18nTitle.de ?? w.id;
       // Laufzeit-Absicherung: `as CivilWarning[]` beim Parsen ist nur eine
       // Type-Assertion, kein Schutz gegen unerwartete API-Werte. Ein

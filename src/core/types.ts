@@ -7,7 +7,7 @@
 
 import type { GeoLocation, HorizontalCoords } from './astro-engine';
 
-export type ObjectKind = 'sun' | 'moon' | 'planet' | 'star' | 'satellite' | 'dso';
+type ObjectKind = 'sun' | 'moon' | 'planet' | 'star' | 'satellite' | 'dso';
 
 export interface CelestialObject {
   id: string;
@@ -35,10 +35,4 @@ export interface ObjectProvider {
   /** Core-Provider (Sonne/Mond) sind nicht deaktivierbar (§17). */
   core?: boolean;
   getObjects(ctx: ProviderContext): CelestialObject[];
-}
-
-export interface SkyView {
-  id: string;
-  nameKey: string;
-  requiresSensors?: string[];
 }

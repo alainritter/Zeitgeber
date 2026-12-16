@@ -42,11 +42,29 @@ export function comfortReminders(now: Date, loc: GeoLocation): ReminderEvent[] {
   const dk = dayKey(now);
   const events: ReminderEvent[] = [];
   const south = shutterWindow(now, loc, 180);
-  if (south.start) events.push({ id: `comfort-south-${dk}`, at: south.start, leadMin: 20, msgKey: 'remind.comfort.south' });
+  if (south.start)
+    events.push({
+      id: `comfort-south-${dk}`,
+      at: south.start,
+      leadMin: 20,
+      msgKey: 'remind.comfort.south',
+    });
   const west = shutterWindow(now, loc, 270);
-  if (west.start) events.push({ id: `comfort-west-${dk}`, at: west.start, leadMin: 20, msgKey: 'remind.comfort.west' });
+  if (west.start)
+    events.push({
+      id: `comfort-west-${dk}`,
+      at: west.start,
+      leadMin: 20,
+      msgKey: 'remind.comfort.west',
+    });
   const vent = ventilationByGeometry(now, loc);
-  if (vent.eveningFrom) events.push({ id: `comfort-vent-${dk}`, at: vent.eveningFrom, leadMin: 0, msgKey: 'remind.comfort.ventilate' });
+  if (vent.eveningFrom)
+    events.push({
+      id: `comfort-vent-${dk}`,
+      at: vent.eveningFrom,
+      leadMin: 0,
+      msgKey: 'remind.comfort.ventilate',
+    });
   return events;
 }
 
@@ -55,9 +73,21 @@ export function outdoorReminders(now: Date, loc: GeoLocation): ReminderEvent[] {
   const dk = dayKey(now);
   const events: ReminderEvent[] = [];
   const w = goldenBlueWindows(now, loc);
-  if (w.eveningGolden.start) events.push({ id: `outdoor-golden-${dk}`, at: w.eveningGolden.start, leadMin: 15, msgKey: 'remind.outdoor.golden' });
+  if (w.eveningGolden.start)
+    events.push({
+      id: `outdoor-golden-${dk}`,
+      at: w.eveningGolden.start,
+      leadMin: 15,
+      msgKey: 'remind.outdoor.golden',
+    });
   const light = usableLight(now, loc);
-  if (light.until) events.push({ id: `outdoor-lastlight-${dk}`, at: light.until, leadMin: 30, msgKey: 'remind.outdoor.lastlight' });
+  if (light.until)
+    events.push({
+      id: `outdoor-lastlight-${dk}`,
+      at: light.until,
+      leadMin: 30,
+      msgKey: 'remind.outdoor.lastlight',
+    });
   return events;
 }
 
@@ -72,6 +102,10 @@ const SOURCES: Record<ReminderCategory, (now: Date, loc: GeoLocation) => Reminde
 };
 
 /** Alle anstehenden Ereignisse der aktiven Kategorien für den Tag von `now`. */
-export function collectReminders(now: Date, loc: GeoLocation, cats: ReminderCategory[]): ReminderEvent[] {
-  return cats.flatMap((c) => SOURCES[c](now, loc));
+export function collectReminders(
+  now: Date,
+  loc: GeoLocation,
+  cats: ReminderCategory[]
+): ReminderEvent[] {
+  return cats.flatMap(c => SOURCES[c](now, loc));
 }

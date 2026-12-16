@@ -57,7 +57,14 @@ export function nowcastUrl(latitude: number, longitude: number): string {
 
 interface NowcastJson {
   utc_offset_seconds?: number;
-  current?: { time: number; weather_code: number; cloud_cover: number; wind_gusts_10m: number; precipitation: number; is_day: number };
+  current?: {
+    time: number;
+    weather_code: number;
+    cloud_cover: number;
+    wind_gusts_10m: number;
+    precipitation: number;
+    is_day: number;
+  };
   minutely_15?: {
     time: number[];
     weather_code: (number | null)[];
@@ -103,32 +110,54 @@ const isThunder = (code: number): boolean => code >= 95;
  * Alle zutreffenden Hinweise für die nächsten 2 Stunden ab `at`. Entdopplung,
  * Ruhezeit und Abklingzeit sind Sache des Aufrufers (siehe `applyQuietPolicy`).
  */
-export function detectWeatherAlerts(now: WeatherSnapshot, steps: NowcastStep[], at: Date): WeatherAlert[] {
+export function detectWeatherAlerts(
+  now: WeatherSnapshot,
+  steps: NowcastStep[],
+  at: Date
+): WeatherAlert[] {
   const t0 = at.getTime();
-  const ahead = steps.filter((s) => s.at.getTime() >= t0 - 15 * MIN && s.at.getTime() <= t0 + 120 * MIN);
+  const ahead = steps.filter(
+    s => s.at.getTime() >= t0 - 15 * MIN && s.at.getTime() <= t0 + 120 * MIN
+  );
   const alerts: WeatherAlert[] = [];
 
-  const stormStep = ahead.find((s) => isThunder(s.code) || s.gustKmh >= 75);
+  const stormStep = ahead.find(s => isThunder(s.code) || s.gustKmh >= 75);
   if (stormStep || isThunder(now.code) || now.gustKmh >= 75) {
-    alerts.push({ type: 'storm', at: stormStep?.at ?? at, gustKmh: Math.max(now.gustKmh, ...ahead.map((s) => s.gustKmh)), msgKey: 'weatherAlert.storm' });
+    alerts.push({
+      type: 'storm',
+      at: stormStep?.at ?? at,
+      gustKmh: Math.max(now.gustKmh, ...ahead.map(s => s.gustKmh)),
+      msgKey: 'weatherAlert.storm',
+    });
   }
 
-  const maxGust = Math.max(0, ...ahead.map((s) => s.gustKmh));
+  const maxGust = Math.max(0, ...ahead.map(s => s.gustKmh));
   if (maxGust >= 50 && now.gustKmh < 40) {
-    const first = ahead.find((s) => s.gustKmh >= 50);
-    alerts.push({ type: 'wind', at: first?.at ?? at, gustKmh: maxGust, msgKey: 'weatherAlert.wind' });
+    const first = ahead.find(s => s.gustKmh >= 50);
+    alerts.push({
+      type: 'wind',
+      at: first?.at ?? at,
+      gustKmh: maxGust,
+      msgKey: 'weatherAlert.wind',
+    });
   }
 
   const dryNow = now.precipMm < 0.1 && !['rain', 'snow', 'storm'].includes(sceneForCode(now.code));
-  const hour = ahead.filter((s) => s.at.getTime() <= t0 + 60 * MIN);
-  const rainStep = hour.find((s) => s.precipMm >= 0.2);
+  const hour = ahead.filter(s => s.at.getTime() <= t0 + 60 * MIN);
+  const rainStep = hour.find(s => s.precipMm >= 0.2);
   if (dryNow && rainStep) {
     alerts.push({ type: 'rain', at: rainStep.at, msgKey: 'weatherAlert.rain' });
   }
 
   const gloomyNow = now.cloudCover >= 75 || now.precipMm > 0;
   const lastOfHour = hour[hour.length - 1];
-  if (now.isDay && gloomyNow && lastOfHour && lastOfHour.cloudCover <= 35 && lastOfHour.precipMm === 0) {
+  if (
+    now.isDay &&
+    gloomyNow &&
+    lastOfHour &&
+    lastOfHour.cloudCover <= 35 &&
+    lastOfHour.precipMm === 0
+  ) {
     alerts.push({ type: 'sun', at: lastOfHour.at, msgKey: 'weatherAlert.sun' });
   }
 
@@ -139,7 +168,11 @@ export function detectWeatherAlerts(now: WeatherSnapshot, steps: NowcastStep[], 
 export function localHour(at: Date, timeZone?: string, utcOffsetSeconds = 0): number {
   if (timeZone) {
     try {
-      const h = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' }).format(at);
+      const h = new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        hour: '2-digit',
+        hourCycle: 'h23',
+      }).format(at);
       return Number(h);
     } catch {
       /* ungültige Zone → Versatz */
@@ -151,15 +184,15 @@ export function localHour(at: Date, timeZone?: string, utcOffsetSeconds = 0): nu
 /** Nachts (23–6 Uhr Ortszeit) nur Sturm; Sturm schlägt Wind. */
 export function applyQuietPolicy(alerts: WeatherAlert[], hour: number): WeatherAlert[] {
   const quiet = hour >= 23 || hour < 6;
-  const hasStorm = alerts.some((a) => a.type === 'storm');
-  return alerts.filter((a) => (quiet ? a.type === 'storm' : !(hasStorm && a.type === 'wind')));
+  const hasStorm = alerts.some(a => a.type === 'storm');
+  return alerts.filter(a => (quiet ? a.type === 'storm' : !(hasStorm && a.type === 'wind')));
 }
 
 /** Wichtigster Hinweis für die Anzeige (Reihenfolge: Sturm, Wind, Regen, Sonne). */
 export function topAlert(alerts: WeatherAlert[]): WeatherAlert | null {
   const order: WeatherAlertType[] = ['storm', 'wind', 'rain', 'sun'];
   for (const type of order) {
-    const a = alerts.find((x) => x.type === type);
+    const a = alerts.find(x => x.type === type);
     if (a) return a;
   }
   return null;

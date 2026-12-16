@@ -7,7 +7,15 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { equationOfTime, fullMoonDistance, julianDay, moonInfo, sunPosition, sunTimes, SYNODIC_MONTH_DAYS } from './astro-engine';
+import {
+  equationOfTime,
+  fullMoonDistance,
+  julianDay,
+  moonInfo,
+  sunPosition,
+  sunTimes,
+  SYNODIC_MONTH_DAYS,
+} from './astro-engine';
 import type { GeoLocation } from './astro-engine';
 
 const KA: GeoLocation = { latitude: 49.0069, longitude: 8.4037 };

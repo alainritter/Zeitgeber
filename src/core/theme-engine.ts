@@ -6,7 +6,7 @@
  * konsumierbar — Overlays leiten ihre Kontrastfarbe hieraus ab.
  */
 
-export type ZoneId = 'day' | 'goldenHour' | 'civil' | 'nautical' | 'astronomical' | 'night';
+type ZoneId = 'day' | 'goldenHour' | 'civil' | 'nautical' | 'astronomical' | 'night';
 
 export interface Zone {
   id: ZoneId;
@@ -18,7 +18,7 @@ export interface Zone {
 }
 
 /** Zonen nach Sonnenhöhe (Spec §12, 5-Zonen-Modell erweitert um Golden Hour). */
-export const ZONES: Zone[] = [
+const ZONES: Zone[] = [
   { id: 'day', min: 6, max: 90, nameKey: 'zone.day' },
   { id: 'goldenHour', min: -0.833, max: 6, nameKey: 'zone.goldenHour' },
   { id: 'civil', min: -6, max: -0.833, nameKey: 'zone.civil' },
@@ -28,7 +28,7 @@ export const ZONES: Zone[] = [
 ];
 
 export function zoneForElevation(elevation: number): Zone {
-  return ZONES.find((z) => elevation >= z.min && elevation < z.max) ?? ZONES[ZONES.length - 1];
+  return ZONES.find(z => elevation >= z.min && elevation < z.max) ?? ZONES[ZONES.length - 1];
 }
 
 export interface Palette {
@@ -98,7 +98,10 @@ const hex = (h: string): [number, number, number] => [
   parseInt(h.slice(3, 5), 16),
   parseInt(h.slice(5, 7), 16),
 ];
-const toHex = (c: number): string => Math.round(Math.min(255, Math.max(0, c))).toString(16).padStart(2, '0');
+const toHex = (c: number): string =>
+  Math.round(Math.min(255, Math.max(0, c)))
+    .toString(16)
+    .padStart(2, '0');
 export const mixHex = (a: string, b: string, t: number): string => {
   if (t <= 0) return a;
   if (t >= 1) return b;
@@ -145,10 +148,11 @@ const smallestPassing = (test: (t: number) => boolean): number => {
 /** Fünf Stützstellen eines Verlaufs — die sRGB-Mischung ist nicht garantiert
  * monoton in der Leuchtdichte, die Enden allein reichen für die Prüfung nicht. */
 const gradientStops = (top: string, bottom: string): string[] =>
-  [0, 0.25, 0.5, 0.75, 1].map((t) => mixHex(top, bottom, t));
+  [0, 0.25, 0.5, 0.75, 1].map(t => mixHex(top, bottom, t));
 
 /** Schlechtester Kontrast einer Farbe über mehrere mögliche Gründe. */
-const worstContrast = (fg: string, bgs: string[]): number => Math.min(...bgs.map((b) => contrast(fg, b)));
+const worstContrast = (fg: string, bgs: string[]): number =>
+  Math.min(...bgs.map(b => contrast(fg, b)));
 
 /**
  * Hält eine (gedämpfte) Farbe auf allen Gründen lesbar: reicht der Kontrast
@@ -156,7 +160,7 @@ const worstContrast = (fg: string, bgs: string[]): number => Math.min(...bgs.map
  */
 const ensureContrastAll = (color: string, bgs: string[], min: number, anchor: string): string => {
   if (worstContrast(color, bgs) >= min) return color;
-  const t = smallestPassing((t) => worstContrast(mixHex(color, anchor, t), bgs) >= min);
+  const t = smallestPassing(t => worstContrast(mixHex(color, anchor, t), bgs) >= min);
   return mixHex(color, anchor, t);
 };
 
@@ -171,7 +175,13 @@ const ensureContrastAll = (color: string, bgs: string[], min: number, anchor: st
 const awayFrom = (fg: string): string => (relLuminance(fg) > 0.5 ? '#000000' : '#FFFFFF');
 
 const pushGroundsForContrast = (fg: string, min: number, grounds: string[]): number =>
-  smallestPassing((t) => worstContrast(fg, grounds.map((g) => mixHex(g, awayFrom(fg), t))) >= min);
+  smallestPassing(
+    t =>
+      worstContrast(
+        fg,
+        grounds.map(g => mixHex(g, awayFrom(fg), t))
+      ) >= min
+  );
 
 const adjustBgForContrast = (bg: string, fg: string, min: number): string =>
   mixHex(bg, awayFrom(fg), pushGroundsForContrast(fg, min, [bg]));
@@ -214,7 +224,7 @@ const skyGradient = (
   elevation: number,
   palette: Palette,
   nightness: number,
-  textColor: string,
+  textColor: string
 ): { top: string; bottom: string } => {
   // Auch tagsüber kein flaches Weiß: horizontnah (niedrige Sonnenhöhe) ein
   // blasses Gold, im Zenit reines Grundweiß — dieselbe Ringfarbe wie in der
@@ -237,7 +247,10 @@ const skyGradient = (
   // Erst nach dem Mischen nachziehen (sonst weicht die Mischung es wieder
   // auf): beide Enden gemeinsam, bis alle Stützstellen den Text tragen.
   const t = pushGroundsForContrast(textColor, 4.5, gradientStops(top, bottom));
-  return { top: mixHex(top, awayFrom(textColor), t), bottom: mixHex(bottom, awayFrom(textColor), t) };
+  return {
+    top: mixHex(top, awayFrom(textColor), t),
+    bottom: mixHex(bottom, awayFrom(textColor), t),
+  };
 };
 
 /** Kubische Ease-Kurve (glatte Enden) für den Tag/Nacht-Übergang. */
@@ -261,15 +274,17 @@ const smoothstep = (t: number): number => t * t * (3 - 2 * t);
  * sonst unlesbar würde, nicht früher. Den verbleibenden Sprung selbst blendet
  * die CSS-`transition` auf `color`/`background-color` weich ein (styles.css).
  */
-export function paletteForElevation(
-  elevation: number,
-): { palette: Palette; nightness: number; sky: { top: string; bottom: string } } {
+export function paletteForElevation(elevation: number): {
+  palette: Palette;
+  nightness: number;
+  sky: { top: string; bottom: string };
+} {
   // Über +6° voll Tag, unter −6° voll Nacht, dazwischen linear gemischt.
   const nightness = elevation >= 6 ? 0 : elevation <= -6 ? 1 : (6 - elevation) / 12;
   const ease = smoothstep(nightness);
-  const keys = (Object.keys(DAY) as (keyof Palette)[]).filter((k) => k !== 'bg');
+  const keys = (Object.keys(DAY) as (keyof Palette)[]).filter(k => k !== 'bg');
   const palette = Object.fromEntries(
-    keys.map((k) => [k, mixHex(DAY[k], NIGHT[k], nightness)]),
+    keys.map(k => [k, mixHex(DAY[k], NIGHT[k], nightness)])
   ) as unknown as Palette;
 
   // Tagsüber bleibt der Hintergrund das helle Grundweiß; ab der Dämmerung
@@ -291,7 +306,7 @@ export function paletteForElevation(
     preferWhite ? NIGHT.text : DAY.text,
     [palette.bg],
     4.5,
-    preferWhite ? '#FFFFFF' : '#000000',
+    preferWhite ? '#FFFFFF' : '#000000'
   );
 
   // Der sichtbare Verlauf (--bg-top/--bg-bottom) und Karten tragen denselben
@@ -302,7 +317,12 @@ export function paletteForElevation(
 
   // Gedämpfter Text, Akzent (wird auch als Textfarbe benutzt) und Grafikfarbe
   // werden zum Text hin gezogen, bis sie auf jedem Grund tragen.
-  palette.textDim = ensureContrastAll(preferWhite ? NIGHT.textDim : DAY.textDim, grounds, 4.5, palette.text);
+  palette.textDim = ensureContrastAll(
+    preferWhite ? NIGHT.textDim : DAY.textDim,
+    grounds,
+    4.5,
+    palette.text
+  );
   palette.accent = ensureContrastAll(palette.accent, grounds, 4.5, palette.text);
   palette.good = ensureContrastAll(palette.good, grounds, 4.5, palette.text);
   palette.fair = ensureContrastAll(palette.fair, grounds, 4.5, palette.text);

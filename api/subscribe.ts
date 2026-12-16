@@ -26,7 +26,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   }
 
   const categories = Array.isArray(body.categories)
-    ? (body.categories.filter((c: unknown): c is ReminderCategory => CATS.includes(c as ReminderCategory)))
+    ? body.categories.filter((c: unknown): c is ReminderCategory =>
+        CATS.includes(c as ReminderCategory)
+      )
     : [];
 
   const record: StoredSubscription = {

@@ -11,7 +11,16 @@
  * im Cache), bleibt die normale Theme-Fläche stehen — nie eine leere Ansicht (§10).
  */
 
-import { adaptText, phaseMix, requiredScrim, scrimAlpha, skyImage, starAlpha, type LightPhase, type WeatherScene } from '../core/weather-scene';
+import {
+  adaptText,
+  phaseMix,
+  requiredScrim,
+  scrimAlpha,
+  skyImage,
+  starAlpha,
+  type LightPhase,
+  type WeatherScene,
+} from '../core/weather-scene';
 
 export interface SkyState {
   scene: WeatherScene;
@@ -78,7 +87,7 @@ function sampleImage(img: HTMLImageElement, cols: number, rows: number): string[
     const d = ctx.getImageData(0, 0, cols, rows).data;
     const out: string[] = [];
     for (let i = 0; i < d.length; i += 4) {
-      out.push(`#${[d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('')}`);
+      out.push(`#${[d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('')}`);
     }
     return out;
   } catch {
@@ -142,7 +151,7 @@ export class WeatherSky {
           this.adaptZones();
         });
       },
-      { capture: true, passive: true },
+      { capture: true, passive: true }
     );
     document.addEventListener('visibilitychange', () => this.syncLoop());
     this.reduceMotion.addEventListener('change', () => this.syncLoop());
@@ -168,7 +177,8 @@ export class WeatherSky {
     if (!this.enabled) return;
     const sceneChanged = this.state?.scene !== next.scene;
     // Dichte von Regen/Schnee folgt dem Niederschlag in groben Stufen, nicht nur dem Szenenwechsel.
-    const densityChanged = Math.round((this.state?.precipMm ?? 0) * 2) !== Math.round(next.precipMm * 2);
+    const densityChanged =
+      Math.round((this.state?.precipMm ?? 0) * 2) !== Math.round(next.precipMm * 2);
     this.state = next;
     if (sceneChanged || !this.stage) this.swapStage(next.scene);
     this.applyMix(next);
@@ -228,7 +238,10 @@ export class WeatherSky {
     this.scrim = scrim;
     this.adaptZones();
     this.root.style.setProperty('--wsky-stars', starAlpha(mix, this.stage.scene).toFixed(3));
-    for (const [phase, img] of Object.entries(this.stage.imgs) as [LightPhase, HTMLImageElement][]) {
+    for (const [phase, img] of Object.entries(this.stage.imgs) as [
+      LightPhase,
+      HTMLImageElement,
+    ][]) {
       let o = 0;
       if (from === to) o = phase === from ? 1 : 0;
       else if (phase === from) o = 1 - t;
@@ -257,7 +270,8 @@ export class WeatherSky {
     if (this.enabled && st && stage && mix && rr.width > 0 && rr.height > 0) {
       for (const phase of [mix.from, mix.to]) {
         const g = stage.fine[phase];
-        if (g && g.length === FINE_COLS * FINE_ROWS && (phase === mix.from ? 1 - mix.t : mix.t) > 0) grids.push(g);
+        if (g && g.length === FINE_COLS * FINE_ROWS && (phase === mix.from ? 1 - mix.t : mix.t) > 0)
+          grids.push(g);
       }
     }
     if (grids.length === 0 || !st) {
@@ -274,8 +288,16 @@ export class WeatherSky {
     const k = Math.max(rr.width / iw, rr.height / ih);
     const offX = (rr.width - iw * k) / 2;
     const offY = (rr.height - ih * k) / 2;
-    const toCol = (x: number): number => Math.min(FINE_COLS - 1, Math.max(0, Math.floor(((x - rr.left - offX) / (iw * k)) * FINE_COLS)));
-    const toRow = (y: number): number => Math.min(FINE_ROWS - 1, Math.max(0, Math.floor(((y - rr.top - offY) / (ih * k)) * FINE_ROWS)));
+    const toCol = (x: number): number =>
+      Math.min(
+        FINE_COLS - 1,
+        Math.max(0, Math.floor(((x - rr.left - offX) / (iw * k)) * FINE_COLS))
+      );
+    const toRow = (y: number): number =>
+      Math.min(
+        FINE_ROWS - 1,
+        Math.max(0, Math.floor(((y - rr.top - offY) / (ih * k)) * FINE_ROWS))
+      );
     for (const el of zones) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0 || r.bottom < rr.top || r.top > rr.bottom) continue;
@@ -284,7 +306,8 @@ export class WeatherSky {
       const r0 = Math.max(0, toRow(r.top) - 1);
       const r1 = Math.min(FINE_ROWS - 1, toRow(r.bottom) + 1);
       const px: string[] = [];
-      for (const g of grids) for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) px.push(g[y * FINE_COLS + x]);
+      for (const g of grids)
+        for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) px.push(g[y * FINE_COLS + x]);
       // Ohne Übergang: Die Karten werden jede Sekunde neu gebaut, die globale Farb-Transition
       // (styles.css, `body *`) ließe sie sonst von der Palettenfarbe zur lokalen überblenden.
       el.dataset.tone = '';
@@ -338,13 +361,25 @@ export class WeatherSky {
     if (s.scene === 'snow') {
       const n = Math.round((area / 5000) * Math.min(Math.max(s.precipMm * 4, 1.5), 4));
       for (let i = 0; i < n; i++) {
-        this.particles.push({ x: rand(0, this.size.w), y: rand(0, this.size.h), v: rand(40, 90), len: rand(1, 3), phase: rand(0, 6.28) });
+        this.particles.push({
+          x: rand(0, this.size.w),
+          y: rand(0, this.size.h),
+          v: rand(40, 90),
+          len: rand(1, 3),
+          phase: rand(0, 6.28),
+        });
       }
       return;
     }
     const n = Math.round((area / 9000) * (1 + intensity * 1.2));
     for (let i = 0; i < n; i++) {
-      this.particles.push({ x: rand(0, this.size.w), y: rand(0, this.size.h), v: rand(700, 1100), len: rand(10, 22), phase: 0 });
+      this.particles.push({
+        x: rand(0, this.size.w),
+        y: rand(0, this.size.h),
+        v: rand(700, 1100),
+        len: rand(10, 22),
+        phase: 0,
+      });
     }
   }
 
@@ -363,7 +398,7 @@ export class WeatherSky {
     if (this.active()) {
       if (this.raf == null) {
         this.lastFrame = 0;
-        this.raf = requestAnimationFrame((t) => this.frame(t));
+        this.raf = requestAnimationFrame(t => this.frame(t));
       }
     } else {
       this.stopLoop();
@@ -377,7 +412,7 @@ export class WeatherSky {
   }
 
   private frame(now: number): void {
-    this.raf = requestAnimationFrame((t) => this.frame(t));
+    this.raf = requestAnimationFrame(t => this.frame(t));
     if (now - this.lastFrame < FRAME_MS) return;
     const dt = this.lastFrame ? Math.min((now - this.lastFrame) / 1000, 0.1) : FRAME_MS / 1000;
     this.lastFrame = now;
@@ -395,7 +430,7 @@ export class WeatherSky {
       for (const p of this.particles) {
         p.y += p.v * dt;
         p.x += Math.sin(now / 1500 + p.phase) * 20 * dt + slant * 60 * dt;
-        if (p.y > h) (p.y = -4), (p.x = rand(0, w));
+        if (p.y > h) ((p.y = -4), (p.x = rand(0, w)));
         if (p.x > w) p.x = 0;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.len, 0, 6.2832);
@@ -408,7 +443,7 @@ export class WeatherSky {
       for (const p of this.particles) {
         p.y += p.v * dt;
         p.x += p.v * slant * dt;
-        if (p.y > h || p.x > w) (p.y = -p.len), (p.x = rand(-h * slant, w));
+        if (p.y > h || p.x > w) ((p.y = -p.len), (p.x = rand(-h * slant, w)));
         ctx.moveTo(p.x, p.y);
         ctx.lineTo(p.x - p.len * slant, p.y - p.len);
       }

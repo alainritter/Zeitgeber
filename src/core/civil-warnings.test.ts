@@ -32,22 +32,55 @@ describe('arsFromAgs', () => {
 
 describe('severityColor', () => {
   test('liefert für jede Stufe eine eigene Farbe', () => {
-    const colors = new Set((['Minor', 'Moderate', 'Severe', 'Extreme'] as const).map(severityColor));
+    const colors = new Set(
+      (['Minor', 'Moderate', 'Severe', 'Extreme'] as const).map(severityColor)
+    );
     expect(colors.size).toBe(4);
   });
 });
 
 describe('normalizeWarnings', () => {
   test('behält nur valide Einträge, kaputte Datensätze fallen raus', () => {
-    const valid = { id: 'a1', version: 1, startDate: '', severity: 'Minor', urgency: '', type: 'Alert', i18nTitle: { de: 'Test' } };
-    const broken = { id: 'a2', version: 1, startDate: '', severity: 'Minor', urgency: '', type: 'Alert' }; // fehlendes i18nTitle
+    const valid = {
+      id: 'a1',
+      version: 1,
+      startDate: '',
+      severity: 'Minor',
+      urgency: '',
+      type: 'Alert',
+      i18nTitle: { de: 'Test' },
+    };
+    const broken = {
+      id: 'a2',
+      version: 1,
+      startDate: '',
+      severity: 'Minor',
+      urgency: '',
+      type: 'Alert',
+    }; // fehlendes i18nTitle
     const result = normalizeWarnings([valid, broken]);
     expect(result).toEqual([valid]);
   });
 
   test('filtert type "Cancel" heraus', () => {
-    const active = { id: 'b1', version: 1, startDate: '', severity: 'Minor', urgency: '', type: 'Alert', i18nTitle: { de: 'Aktiv' } };
-    const cancelled = { id: 'b2', version: 1, startDate: '', severity: 'Minor', urgency: '', type: 'Cancel', i18nTitle: { de: 'Entwarnung' } };
+    const active = {
+      id: 'b1',
+      version: 1,
+      startDate: '',
+      severity: 'Minor',
+      urgency: '',
+      type: 'Alert',
+      i18nTitle: { de: 'Aktiv' },
+    };
+    const cancelled = {
+      id: 'b2',
+      version: 1,
+      startDate: '',
+      severity: 'Minor',
+      urgency: '',
+      type: 'Cancel',
+      i18nTitle: { de: 'Entwarnung' },
+    };
     expect(normalizeWarnings([active, cancelled])).toEqual([active]);
   });
 

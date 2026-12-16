@@ -48,7 +48,10 @@ export interface LightWindow {
  * Blaue und goldene Stunde (fotografische Definitionen):
  * golden −4°…+6°, blau −6°…−4°. Jeweils morgens und abends.
  */
-export function goldenBlueWindows(date: Date, loc: GeoLocation): {
+export function goldenBlueWindows(
+  date: Date,
+  loc: GeoLocation
+): {
   morningBlue: LightWindow;
   morningGolden: LightWindow;
   eveningGolden: LightWindow;
@@ -63,7 +66,7 @@ export function goldenBlueWindows(date: Date, loc: GeoLocation): {
   };
 }
 
-export type MoonlightLevel = 'dark' | 'dim' | 'bright';
+type MoonlightLevel = 'dark' | 'dim' | 'bright';
 
 export interface MoonlightForecast {
   illumination: number;
@@ -82,7 +85,10 @@ export function moonlightForecast(now: Date, loc: GeoLocation): MoonlightForecas
 }
 
 /** Himmelsrichtung über den Sonnenazimut — funktioniert ohne Kompass (§29). */
-export function sunDirection(now: Date, loc: GeoLocation): { azimuth: number; elevation: number; above: boolean } {
+export function sunDirection(
+  now: Date,
+  loc: GeoLocation
+): { azimuth: number; elevation: number; above: boolean } {
   const sun = sunPosition(now, loc);
   return { azimuth: sun.azimuth, elevation: sun.elevation, above: sun.elevation > -0.833 };
 }

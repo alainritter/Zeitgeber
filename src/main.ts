@@ -39,9 +39,21 @@ import { renderSkyMap } from './views/sky-map';
 import { buildOverlay, type DialOverlay, type OverlayId } from './core/dial-overlay';
 import { showOnboarding, hasOnboarded, type OnboardProfile } from './features/onboarding';
 import { WallMode } from './features/wallmode';
-import { fetchNowcast, fetchWeather, observationRating, weatherCondition, type WeatherNow } from './features/weather';
+import {
+  fetchNowcast,
+  fetchWeather,
+  observationRating,
+  weatherCondition,
+  type WeatherNow,
+} from './features/weather';
 import { WeatherSky } from './features/weather-sky';
-import { applyQuietPolicy, detectWeatherAlerts, topAlert, type Nowcast, type WeatherAlert } from './core/weather-alerts';
+import {
+  applyQuietPolicy,
+  detectWeatherAlerts,
+  topAlert,
+  type Nowcast,
+  type WeatherAlert,
+} from './core/weather-alerts';
 import { sceneForCode, WEATHER_SCENES, type WeatherScene } from './core/weather-scene';
 import { fetchCivilWarnings, renderWarnCard } from './features/civil-warnings';
 import { nearestKreis, type CivilWarning } from './core/civil-warnings';
@@ -58,7 +70,12 @@ import { renderWildlifeCard } from './features/wildlife';
 import { renderDroneCard } from './features/drone';
 import { renderMeteorCard } from './features/meteor-showers';
 import { openKids } from './features/kids';
-import { initReminders, openReminders, refreshReminderMeta, remindersEnabled } from './features/reminders';
+import {
+  initReminders,
+  openReminders,
+  refreshReminderMeta,
+  remindersEnabled,
+} from './features/reminders';
 import { icon, type IconName } from './icons';
 import {
   azimuthDirKey,
@@ -110,7 +127,7 @@ let sky: WeatherSky;
 function devSky(): { scene?: WeatherScene; elevation?: number } {
   if (!import.meta.env.DEV) return {};
   const q = new URLSearchParams(window.location.search);
-  const scene = WEATHER_SCENES.find((s) => s === q.get('sky'));
+  const scene = WEATHER_SCENES.find(s => s === q.get('sky'));
   const elev = q.get('skyElev');
   return { scene, elevation: elev === null ? undefined : Number(elev) };
 }
@@ -200,7 +217,7 @@ const LAYERS_KEY = 'zeitgeber.layers';
 const loadEnabledLayers = (): LayerId[] => {
   try {
     const raw = JSON.parse(localStorage.getItem(LAYERS_KEY) ?? '[]') as string[];
-    return raw.filter((k): k is LayerId => LAYERS.some((l) => l.id === k));
+    return raw.filter((k): k is LayerId => LAYERS.some(l => l.id === k));
   } catch {
     return [];
   }
@@ -208,7 +225,10 @@ const loadEnabledLayers = (): LayerId[] => {
 
 function saveEnabledLayers(): void {
   try {
-    localStorage.setItem(LAYERS_KEY, JSON.stringify(LAYERS.filter((l) => bus.isEnabled(l.id)).map((l) => l.id)));
+    localStorage.setItem(
+      LAYERS_KEY,
+      JSON.stringify(LAYERS.filter(l => bus.isEnabled(l.id)).map(l => l.id))
+    );
   } catch {
     /* Auswahl ist Komfort, kein Zustand, ohne den die Uhr scheitert. */
   }
@@ -234,15 +254,59 @@ interface ToolModuleDef {
 
 // Werkzeuge — Formulare/Rechner, öffnen als Bottom-Sheet, auf Zuruf (§7.4).
 const TOOL_MODULES: ToolModuleDef[] = [
-  { key: 'chrono', labelKey: 'chrono.button', icon: 'moon', color: '#8D6FE7', open: (now) => openChronobiology(solarOffset(now, location, location.timeZone).minutes, location, now, t, () => rerender()) },
-  { key: 'solar', labelKey: 'solar.button', icon: 'zap', color: '#E0A93C', open: (now) => openSolarYield(location, now, t) },
-  { key: 'arch', labelKey: 'arch.button', icon: 'building-2', color: '#7C93B0', open: (now) => openArchitecture(location, now, t) },
-  { key: 'garden', labelKey: 'garden.button', icon: 'sprout', color: '#5FA968', open: (now) => openGarden(location, now, t) },
-  { key: 'prayer', labelKey: 'prayer.button', icon: 'moon-star', color: '#8FA6D8', open: (now) => openPrayerTimes(location, now, t) },
-  { key: 'kids', labelKey: 'kids.button', icon: 'baby', color: '#E56B9B', open: (now) => openKids(location, now, t) },
+  {
+    key: 'chrono',
+    labelKey: 'chrono.button',
+    icon: 'moon',
+    color: '#8D6FE7',
+    open: now =>
+      openChronobiology(
+        solarOffset(now, location, location.timeZone).minutes,
+        location,
+        now,
+        t,
+        () => rerender()
+      ),
+  },
+  {
+    key: 'solar',
+    labelKey: 'solar.button',
+    icon: 'zap',
+    color: '#E0A93C',
+    open: now => openSolarYield(location, now, t),
+  },
+  {
+    key: 'arch',
+    labelKey: 'arch.button',
+    icon: 'building-2',
+    color: '#7C93B0',
+    open: now => openArchitecture(location, now, t),
+  },
+  {
+    key: 'garden',
+    labelKey: 'garden.button',
+    icon: 'sprout',
+    color: '#5FA968',
+    open: now => openGarden(location, now, t),
+  },
+  {
+    key: 'prayer',
+    labelKey: 'prayer.button',
+    icon: 'moon-star',
+    color: '#8FA6D8',
+    open: now => openPrayerTimes(location, now, t),
+  },
+  {
+    key: 'kids',
+    labelKey: 'kids.button',
+    icon: 'baby',
+    color: '#E56B9B',
+    open: now => openKids(location, now, t),
+  },
 ];
 
-type InfoModuleKey = 'comfort' | 'outdoor' | 'wildlife' | 'meteor' | 'drone' | 'wheel' | 'sat' | 'warn';
+type InfoModuleKey =
+  'comfort' | 'outdoor' | 'wildlife' | 'meteor' | 'drone' | 'wheel' | 'sat' | 'warn';
 
 interface InfoModuleDef {
   key: InfoModuleKey;
@@ -269,7 +333,7 @@ const INFO_MODULES: InfoModuleDef[] = [
     icon: 'thermometer-sun',
     color: '#E8794A',
     side: 'left',
-    render: (now) => renderComfortCard(location, now, t),
+    render: now => renderComfortCard(location, now, t),
     onEnable: () => void refreshComfortTemps(location).then(() => rerender()),
   },
   {
@@ -279,9 +343,21 @@ const INFO_MODULES: InfoModuleDef[] = [
     icon: 'compass',
     color: '#4F9E8C',
     side: 'left',
-    render: (now) => renderOutdoorCard(location, now, t, { pinned: dialOverlay === 'outdoor', onPin: (on: boolean) => setDialOverlay(on ? 'outdoor' : null) }),
+    render: now =>
+      renderOutdoorCard(location, now, t, {
+        pinned: dialOverlay === 'outdoor',
+        onPin: (on: boolean) => setDialOverlay(on ? 'outdoor' : null),
+      }),
   },
-  { key: 'wildlife', labelKey: 'wildlife.button', titleKey: 'wildlife.title', icon: 'bird', color: '#C98A5E', side: 'left', render: (now) => renderWildlifeCard(location, now, t) },
+  {
+    key: 'wildlife',
+    labelKey: 'wildlife.button',
+    titleKey: 'wildlife.title',
+    icon: 'bird',
+    color: '#C98A5E',
+    side: 'left',
+    render: now => renderWildlifeCard(location, now, t),
+  },
   {
     key: 'warn',
     labelKey: 'warn.button',
@@ -292,8 +368,24 @@ const INFO_MODULES: InfoModuleDef[] = [
     render: () => renderWarnCard(civilWarnings, nearestKreis(location)?.name ?? null, lang, t),
     hintKey: 'warn.outsideDe',
   },
-  { key: 'drone', labelKey: 'drone.button', titleKey: 'drone.title', icon: 'radar', color: '#5AA0D6', side: 'right', render: (now) => renderDroneCard(location, now, t) },
-  { key: 'wheel', labelKey: 'wheel.button', titleKey: 'wheel.title', icon: 'orbit', color: '#C77FA8', side: 'right', render: (now) => renderWheelCard(now, t) },
+  {
+    key: 'drone',
+    labelKey: 'drone.button',
+    titleKey: 'drone.title',
+    icon: 'radar',
+    color: '#5AA0D6',
+    side: 'right',
+    render: now => renderDroneCard(location, now, t),
+  },
+  {
+    key: 'wheel',
+    labelKey: 'wheel.button',
+    titleKey: 'wheel.title',
+    icon: 'orbit',
+    color: '#C77FA8',
+    side: 'right',
+    render: now => renderWheelCard(now, t),
+  },
   {
     key: 'sat',
     labelKey: 'sat.button',
@@ -301,17 +393,25 @@ const INFO_MODULES: InfoModuleDef[] = [
     icon: 'satellite',
     color: '#9AA0AD',
     side: 'right',
-    render: (now) => renderSatCard(location, now, t),
+    render: now => renderSatCard(location, now, t),
     onEnable: () => void refreshTles().then(() => rerender()),
   },
-  { key: 'meteor', labelKey: 'meteor.button', titleKey: 'meteor.title', icon: 'sparkles', color: '#C9A94B', side: 'right', render: (now) => renderMeteorCard(location, now, t) },
+  {
+    key: 'meteor',
+    labelKey: 'meteor.button',
+    titleKey: 'meteor.title',
+    icon: 'sparkles',
+    color: '#C9A94B',
+    side: 'right',
+    render: now => renderMeteorCard(location, now, t),
+  },
 ];
 
 const INFO_MODULES_KEY = 'zeitgeber.infoModules';
 const loadEnabledInfoModules = (): Set<InfoModuleKey> => {
   try {
     const raw = JSON.parse(localStorage.getItem(INFO_MODULES_KEY) ?? '[]') as string[];
-    return new Set(raw.filter((k): k is InfoModuleKey => INFO_MODULES.some((m) => m.key === k)));
+    return new Set(raw.filter((k): k is InfoModuleKey => INFO_MODULES.some(m => m.key === k)));
   } catch {
     return new Set();
   }
@@ -332,7 +432,7 @@ function setInfoModuleEnabled(key: InfoModuleKey, on: boolean): void {
   if (on) enabledInfoModules.add(key);
   else enabledInfoModules.delete(key);
   saveEnabledInfoModules();
-  if (on) INFO_MODULES.find((m) => m.key === key)?.onEnable?.();
+  if (on) INFO_MODULES.find(m => m.key === key)?.onEnable?.();
 }
 
 function toggleInfoModule(key: InfoModuleKey, row: HTMLElement): void {
@@ -349,20 +449,22 @@ function applyOnboardProfile(profile: OnboardProfile | null): void {
   if (!profile) return;
   switch (profile) {
     case 'outdoor':
-      (['outdoor', 'wildlife', 'comfort'] as const).forEach((k) => setInfoModuleEnabled(k, true));
+      (['outdoor', 'wildlife', 'comfort'] as const).forEach(k => setInfoModuleEnabled(k, true));
       break;
     case 'space':
       // 'sat' lädt die TLEs bereits über sein onEnable (§20) — kein zweiter Fetch nötig.
-      (['sat', 'meteor', 'wheel'] as const).forEach((k) => setInfoModuleEnabled(k, true));
-      (['stars', 'planets', 'deep-sky', 'satellites'] as const).forEach((id) => setLayerEnabled(id, true));
+      (['sat', 'meteor', 'wheel'] as const).forEach(k => setInfoModuleEnabled(k, true));
+      (['stars', 'planets', 'deep-sky', 'satellites'] as const).forEach(id =>
+        setLayerEnabled(id, true)
+      );
       break;
     case 'solar':
-      (['comfort', 'wheel'] as const).forEach((k) => setInfoModuleEnabled(k, true));
-      TOOL_MODULES.find((m) => m.key === 'solar')?.open(currentTime());
+      (['comfort', 'wheel'] as const).forEach(k => setInfoModuleEnabled(k, true));
+      TOOL_MODULES.find(m => m.key === 'solar')?.open(currentTime());
       break;
     case 'sleep':
-      (['comfort', 'wildlife'] as const).forEach((k) => setInfoModuleEnabled(k, true));
-      TOOL_MODULES.find((m) => m.key === 'chrono')?.open(currentTime());
+      (['comfort', 'wildlife'] as const).forEach(k => setInfoModuleEnabled(k, true));
+      TOOL_MODULES.find(m => m.key === 'chrono')?.open(currentTime());
       break;
   }
   buildDrawer(); // Menü zeigt sonst noch den vor-onboarding Stand (§11)
@@ -518,7 +620,7 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string): T => app.querySele
 
 function applyStaticI18n(): void {
   document.documentElement.lang = lang; // WCAG 3.1.1
-  app.querySelectorAll<HTMLElement>('[data-i18n]').forEach((node) => {
+  app.querySelectorAll<HTMLElement>('[data-i18n]').forEach(node => {
     node.textContent = t(node.dataset.i18n as string);
   });
   $('#burger').setAttribute('aria-label', t('menu.open'));
@@ -537,14 +639,16 @@ const iconSpan = (name: IconName, color: string): string =>
 
 function buildDrawer(): void {
   // Ebenen — Kippschalter je Himmels-Provider.
-  $('#drawer-layers').innerHTML = LAYERS.map(
-    (l) => `
+  $('#drawer-layers').innerHTML =
+    LAYERS.map(
+      l => `
     <button class="mrow" data-layer="${l.id}" role="switch" aria-checked="${bus.isEnabled(l.id)}">
       ${iconSpan(l.icon, l.color)}
       <span class="mrow__label">${t(l.labelKey)}</span>
       <span class="mrow__switch" aria-hidden="true"></span>
-    </button>`,
-  ).join('') + `
+    </button>`
+    ).join('') +
+    `
     <button class="mrow" data-set="sky" role="switch" aria-checked="${skyOn}">
       ${iconSpan('cloud-sun', '#6FA3C7')}
       <span class="mrow__label">${t('weather.sky')}</span>
@@ -553,7 +657,7 @@ function buildDrawer(): void {
 
   // Info-Module — Kippschalter, Karte erscheint/verschwindet im Content-Bereich.
   $('#drawer-modules').innerHTML = INFO_MODULES.map(
-    (m) => `
+    m => `
     <button class="mrow" data-info="${m.key}" role="switch" aria-checked="${enabledInfoModules.has(m.key)}">
       ${iconSpan(m.icon, m.color)}
       <span class="mrow__label">
@@ -561,17 +665,17 @@ function buildDrawer(): void {
         ${m.hintKey ? `<span class="mrow__sub">${t(m.hintKey)}</span>` : ''}
       </span>
       <span class="mrow__switch" aria-hidden="true"></span>
-    </button>`,
+    </button>`
   ).join('');
 
   // Werkzeuge — öffnen jeweils ein Bottom-Sheet.
   $('#drawer-tools').innerHTML = TOOL_MODULES.map(
-    (m) => `
+    m => `
     <button class="mrow" data-mod="${m.key}">
       ${iconSpan(m.icon, m.color)}
       <span class="mrow__label">${t(m.labelKey)}</span>
       <span class="mrow__chev">${icon('chevron-right')}</span>
-    </button>`,
+    </button>`
   ).join('');
 
   // Einstellungen — Sprache, Wandmodus, Info.
@@ -628,11 +732,15 @@ function closeDrawer(): void {
 function render(now: Date): void {
   const ctx = { time: now, location };
   const objects = bus.collect(ctx);
-  const sun = objects.find((o) => o.kind === 'sun');
-  const moon = objects.find((o) => o.kind === 'moon');
+  const sun = objects.find(o => o.kind === 'sun');
+  const moon = objects.find(o => o.kind === 'moon');
 
   const tz = utcOffsetMinutes(now, location.timeZone);
-  const { palette, nightness, sky: gradient } = paletteForElevation(devSky().elevation ?? sun?.horizontal.elevation ?? -90);
+  const {
+    palette,
+    nightness,
+    sky: gradient,
+  } = paletteForElevation(devSky().elevation ?? sun?.horizontal.elevation ?? -90);
   applyPalette(palette, gradient, nightness);
   wall?.setNightness(nightness);
   updateSky(sun?.horizontal.elevation ?? -90, palette);
@@ -641,9 +749,19 @@ function render(now: Date): void {
   const wrap = $('#view-wrap');
   if (currentView === 'dial') {
     const chr = currentChrono();
-    const chrono = chr ? { idealOnsetMin: chr.idealOnsetMin, idealWakeMin: chr.idealWakeMin, msfScMin: chr.msfScMin } : null;
+    const chrono = chr
+      ? { idealOnsetMin: chr.idealOnsetMin, idealWakeMin: chr.idealWakeMin, msfScMin: chr.msfScMin }
+      : null;
     const overlay = buildOverlay(dialOverlay, now, location);
-    const { svg } = renderDial({ time: now, location, tzOffsetMinutes: tz, objects, t, chrono, overlay });
+    const { svg } = renderDial({
+      time: now,
+      location,
+      tzOffsetMinutes: tz,
+      objects,
+      t,
+      chrono,
+      overlay,
+    });
     wrap.replaceChildren(svg);
     renderOverlayKey(overlay);
     $('#readout').hidden = false;
@@ -661,7 +779,8 @@ function render(now: Date): void {
   // Zeit-Readout — konsequent in der Zeitzone des ausgewählten Ortes, sonst
   // widerspricht sich die gesetzliche Zeit mit dem verglichenen Sonnenstand.
   const legal = fmtTime(now, true, location.timeZone);
-  $('#legal-time').innerHTML = `${legal.slice(0, -2)}<span class="readout__sec">${legal.slice(-2)}</span>`;
+  $('#legal-time').innerHTML =
+    `${legal.slice(0, -2)}<span class="readout__sec">${legal.slice(-2)}</span>`;
 
   const off = solarOffset(now, location, location.timeZone);
   const solarClock = new Date(now.getTime() - off.minutes * 60_000);
@@ -672,7 +791,9 @@ function render(now: Date): void {
   if (Math.abs(off.minutes) < 2) line.textContent = t('offset.exact');
   else if (off.minutes > 0) line.textContent = t('offset.ahead', { m: fmtDuration(off.minutes) });
   else line.textContent = t('offset.behind', { m: fmtDuration(off.minutes) });
-  $('#offset-explain').textContent = t('offset.explain', { noon: fmtTime(off.solarNoon, false, location.timeZone) });
+  $('#offset-explain').textContent = t('offset.explain', {
+    noon: fmtTime(off.solarNoon, false, location.timeZone),
+  });
 
   // Sky-Strip
   if (sun) {
@@ -688,7 +809,9 @@ function render(now: Date): void {
 
   // Auf-/Untergang
   const times = sunTimes(now, location);
-  $('#sunrise').textContent = times.sunrise ? fmtTime(times.sunrise, false, location.timeZone) : '—';
+  $('#sunrise').textContent = times.sunrise
+    ? fmtTime(times.sunrise, false, location.timeZone)
+    : '—';
   $('#sunset').textContent = times.sunset ? fmtTime(times.sunset, false, location.timeZone) : '—';
 
   renderLocbar();
@@ -713,7 +836,7 @@ function renderInfoCards(now: Date): void {
     </section>`;
 
   for (const side of ['left', 'right'] as const) {
-    const active = INFO_MODULES.filter((m) => m.side === side && enabledInfoModules.has(m.key));
+    const active = INFO_MODULES.filter(m => m.side === side && enabledInfoModules.has(m.key));
     const container = $(`#info-cards-${side}`);
     container.hidden = active.length === 0;
     container.innerHTML = active.map(cardHtml).join('');
@@ -734,7 +857,10 @@ function updateTimebar(now: Date): void {
   app.classList.toggle('is-travelling', !live);
 }
 
-function renderWeather(moon?: { horizontal: { elevation: number }; metadata?: Record<string, unknown> }): void {
+function renderWeather(moon?: {
+  horizontal: { elevation: number };
+  metadata?: Record<string, unknown>;
+}): void {
   const nowPanel = $('#weather-now');
   const panel = $('#weather');
 
@@ -767,7 +893,10 @@ function renderWeather(moon?: { horizontal: { elevation: number }; metadata?: Re
   const stamp = t('weather.stamp', { time: fmtTime(new Date(weather.fetchedAt)) });
   const alert = currentWeatherAlert();
   $('#weather-sub').textContent = alert
-    ? t(alert.msgKey, { n: Math.round(alert.gustKmh ?? 0), time: fmtTime(alert.at, false, location.timeZone) })
+    ? t(alert.msgKey, {
+        n: Math.round(alert.gustKmh ?? 0),
+        time: fmtTime(alert.at, false, location.timeZone),
+      })
     : `${t('weather.clouds')} ${Math.round(weather.cloudCover)} % · ${stamp}`;
 }
 
@@ -806,10 +935,10 @@ function renderOverlayKey(overlay: DialOverlay | null): void {
 
 async function refreshWeather(): Promise<void> {
   weatherLoading = true;
-  renderWeather(bus.collect({ time: currentTime(), location }).find((o) => o.kind === 'moon'));
+  renderWeather(bus.collect({ time: currentTime(), location }).find(o => o.kind === 'moon'));
   [weather, nowcast] = await Promise.all([fetchWeather(location), fetchNowcast(location)]);
   weatherLoading = false;
-  renderWeather(bus.collect({ time: currentTime(), location }).find((o) => o.kind === 'moon'));
+  renderWeather(bus.collect({ time: currentTime(), location }).find(o => o.kind === 'moon'));
 }
 
 function renderWarnBadge(): void {
@@ -839,7 +968,11 @@ async function exportCurrentView(): Promise<void> {
       text: css.getPropertyValue('--text').trim() || '#E8E8E8',
       textDim: css.getPropertyValue('--text-dim').trim() || '#8A8F9C',
     });
-    await shareOrDownload(blob, `zeitgeber-${toLocalInputValue(now).replace(/[:T-]/g, '')}.png`, t('app.title'));
+    await shareOrDownload(
+      blob,
+      `zeitgeber-${toLocalInputValue(now).replace(/[:T-]/g, '')}.png`,
+      t('app.title')
+    );
   } catch (err) {
     console.warn('Export fehlgeschlagen:', err);
   }
@@ -848,7 +981,7 @@ async function exportCurrentView(): Promise<void> {
 function applyPalette(
   p: ReturnType<typeof paletteForElevation>['palette'],
   sky: ReturnType<typeof paletteForElevation>['sky'],
-  nightness: number,
+  nightness: number
 ): void {
   const r = document.documentElement.style;
   r.setProperty('--bg', p.bg);
@@ -917,7 +1050,11 @@ function setLocation(loc: GeoLocation & { timeZone?: string }, source: LocationS
 
 function setView(view: ViewId): void {
   currentView = view;
-  for (const [id, v] of [['#view-dial', 'dial'], ['#view-map', 'map'], ['#view-list', 'list']] as const) {
+  for (const [id, v] of [
+    ['#view-dial', 'dial'],
+    ['#view-map', 'map'],
+    ['#view-list', 'list'],
+  ] as const) {
     const on = view === v;
     $(id).classList.toggle('is-active', on);
     $(id).setAttribute('aria-selected', String(on));
@@ -946,7 +1083,10 @@ function toggleSky(row: HTMLElement): void {
 }
 
 /** Szene und Lichtphase aus aktuellem Wetter und Sonnenhöhe an die Ebene geben. */
-function updateSky(elevation: number, palette: { bg: string; text: string; textDim: string }): void {
+function updateSky(
+  elevation: number,
+  palette: { bg: string; text: string; textDim: string }
+): void {
   if (!sky?.enabled) return;
   const dev = devSky();
   const code = nowcast?.now.code ?? weather?.weatherCode;
@@ -967,7 +1107,9 @@ function updateSky(elevation: number, palette: { bg: string; text: string; textD
 /** Wichtigster Hinweis der nächsten 2 Stunden für die Wetterzeile; ohne Ruhezeit, es ist ja Anzeige. */
 function currentWeatherAlert(): WeatherAlert | null {
   if (!nowcast) return null;
-  return topAlert(applyQuietPolicy(detectWeatherAlerts(nowcast.now, nowcast.steps, new Date()), 12));
+  return topAlert(
+    applyQuietPolicy(detectWeatherAlerts(nowcast.now, nowcast.steps, new Date()), 12)
+  );
 }
 
 async function toggleWall(): Promise<void> {
@@ -1001,14 +1143,14 @@ function wireEvents(): void {
     dialTip.hidden = true;
   };
   const viewWrap = $('#view-wrap');
-  viewWrap.addEventListener('mouseover', (e) => {
+  viewWrap.addEventListener('mouseover', e => {
     const hinted = (e.target as Element).closest('.dial__hint');
     if (hinted) showTip(hinted);
   });
-  viewWrap.addEventListener('mouseout', (e) => {
+  viewWrap.addEventListener('mouseout', e => {
     if ((e.target as Element).closest('.dial__hint')) hideTip();
   });
-  viewWrap.addEventListener('click', (e) => {
+  viewWrap.addEventListener('click', e => {
     const hinted = (e.target as Element).closest('.dial__hint');
     if (!hinted) return;
     e.stopPropagation();
@@ -1027,15 +1169,17 @@ function wireEvents(): void {
       setInfoModuleEnabled('warn', true);
       rerender();
     }
-    $('#info-cards-left').querySelector('[data-info-card="warn"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#info-cards-left')
+      .querySelector('[data-info-card="warn"]')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !$('#drawer').hidden) closeDrawer();
   });
 
   // Ein Delegat für alle Drawer-Zeilen; der Drawer-Inhalt wird bei Sprach-/
   // Wandmodus-Wechsel neu aufgebaut, daher keine Handler pro Zeile.
-  $('#drawer-body').addEventListener('click', (e) => {
+  $('#drawer-body').addEventListener('click', e => {
     const row = (e.target as HTMLElement).closest('.mrow') as HTMLElement | null;
     if (!row) return;
     if (row.dataset.layer) {
@@ -1043,7 +1187,7 @@ function wireEvents(): void {
     } else if (row.dataset.info) {
       toggleInfoModule(row.dataset.info as InfoModuleKey, row);
     } else if (row.dataset.mod) {
-      const mod = TOOL_MODULES.find((m) => m.key === row.dataset.mod);
+      const mod = TOOL_MODULES.find(m => m.key === row.dataset.mod);
       closeDrawer();
       mod?.open(currentTime());
     } else if (row.dataset.set === 'sky') {
@@ -1064,8 +1208,10 @@ function wireEvents(): void {
 
   // Outdoor-Karte wird bei jedem Tick neu gerendert — der Pin-Toggle meldet
   // sich daher per Delegation statt per eigenem Listener (§7.4).
-  $('#info-cards-left').addEventListener('click', (e) => {
-    const el = (e.target as HTMLElement).closest('[data-action="outdoor-pin"]') as HTMLElement | null;
+  $('#info-cards-left').addEventListener('click', e => {
+    const el = (e.target as HTMLElement).closest(
+      '[data-action="outdoor-pin"]'
+    ) as HTMLElement | null;
     if (!el) return;
     setDialOverlay(el.getAttribute('aria-checked') === 'true' ? null : 'outdoor');
   });
@@ -1083,7 +1229,7 @@ function wireEvents(): void {
     frozenTime = null; // zurück in die Gegenwart
     rerender();
   });
-  ($('#t-input') as HTMLInputElement).addEventListener('change', (e) => {
+  ($('#t-input') as HTMLInputElement).addEventListener('change', e => {
     const val = (e.target as HTMLInputElement).value;
     const d = new Date(val);
     if (!Number.isNaN(d.getTime())) {
@@ -1099,7 +1245,7 @@ function wireEvents(): void {
   const input = $('#loc-input') as HTMLInputElement;
   const msg = $('#loc-msg');
 
-  search.addEventListener('submit', (e) => {
+  search.addEventListener('submit', e => {
     e.preventDefault();
     const city = findCity(input.value);
     if (city) {
@@ -1115,7 +1261,7 @@ function wireEvents(): void {
   });
 
   // Wandmodus: Tippen blendet die volle Oberfläche kurz ein (§25).
-  app.addEventListener('click', (e) => {
+  app.addEventListener('click', e => {
     const el = e.target as HTMLElement;
     if (wall.isActive && !el.closest('#burger') && !el.closest('.drawer')) {
       app.classList.add('wall-peek');
@@ -1161,7 +1307,7 @@ async function boot(): Promise<void> {
   initReminders({ getLocation: () => location, getTranslator: () => t, getLang: () => lang });
 
   if (!hasOnboarded()) {
-    applyOnboardProfile(await showOnboarding(t, (geo) => setLocation(geo, 'gps')));
+    applyOnboardProfile(await showOnboarding(t, geo => setLocation(geo, 'gps')));
   }
 
   // Sekundentakt für den Zeiger; Ephemeriden nur bei Bedarf teuer (§8).
@@ -1172,7 +1318,8 @@ async function boot(): Promise<void> {
   // Info-Karten mit Netzbezug ebenso — nur solange eingeschaltet (§20).
   window.setInterval(() => {
     if (enabledInfoModules.has('sat')) void refreshTles().then(() => rerender());
-    if (enabledInfoModules.has('comfort')) void refreshComfortTemps(location).then(() => rerender());
+    if (enabledInfoModules.has('comfort'))
+      void refreshComfortTemps(location).then(() => rerender());
   }, 15 * 60_000);
 }
 

@@ -10,7 +10,15 @@ import { contrast, mixHex } from './theme-engine';
 export type WeatherScene = 'clear' | 'partly' | 'overcast' | 'fog' | 'rain' | 'snow' | 'storm';
 export type LightPhase = 'day' | 'twilight' | 'night';
 
-export const WEATHER_SCENES: WeatherScene[] = ['clear', 'partly', 'overcast', 'fog', 'rain', 'snow', 'storm'];
+export const WEATHER_SCENES: WeatherScene[] = [
+  'clear',
+  'partly',
+  'overcast',
+  'fog',
+  'rain',
+  'snow',
+  'storm',
+];
 
 /** WMO-Wettercode (Open-Meteo `weather_code`) auf eine der sieben Szenen abgebildet. */
 export function sceneForCode(code: number): WeatherScene {
@@ -42,9 +50,17 @@ export function phaseMix(elevationDeg: number): PhaseMix {
   if (elevationDeg >= DAY_FROM) return { from: 'day', to: 'day', t: 0 };
   if (elevationDeg <= NIGHT_FROM) return { from: 'night', to: 'night', t: 0 };
   if (elevationDeg >= TWILIGHT_MID) {
-    return { from: 'day', to: 'twilight', t: (DAY_FROM - elevationDeg) / (DAY_FROM - TWILIGHT_MID) };
+    return {
+      from: 'day',
+      to: 'twilight',
+      t: (DAY_FROM - elevationDeg) / (DAY_FROM - TWILIGHT_MID),
+    };
   }
-  return { from: 'twilight', to: 'night', t: (TWILIGHT_MID - elevationDeg) / (TWILIGHT_MID - NIGHT_FROM) };
+  return {
+    from: 'twilight',
+    to: 'night',
+    t: (TWILIGHT_MID - elevationDeg) / (TWILIGHT_MID - NIGHT_FROM),
+  };
 }
 
 // Deckkraft des Scrims über dem Bild je Lichtphase: in der Dämmerung stark (der Himmel ist dort
@@ -67,7 +83,8 @@ export function scrimAlpha(mix: PhaseMix, scene: WeatherScene): number {
   return of(mix.from) + (of(mix.to) - of(mix.from)) * mix.t;
 }
 
-export const skyImage = (scene: WeatherScene, phase: LightPhase): string => `weather/${scene}-${phase}.webp`;
+export const skyImage = (scene: WeatherScene, phase: LightPhase): string =>
+  `weather/${scene}-${phase}.webp`;
 
 // Sterne nur bei offenem Himmel: klar voll, teils bewölkt halb (zwischen Wolken). Gewicht der
 // Nachtphase in der Überblendung, damit sie mit der Dämmerung auftauchen und morgens verschwinden.
@@ -84,8 +101,14 @@ export function starAlpha(mix: PhaseMix, scene: WeatherScene): number {
  * bzw. dunkle hinter dunkler brauchen so mehr Scrim als die designten Werte
  * (die bleiben die Untergrenze). Schafft es selbst volle Deckkraft nicht: 1.
  */
-export function requiredScrim(pixels: string[], scrimColor: string, text: string, min = 4.5): number {
-  const ok = (a: number): boolean => pixels.every((p) => contrast(text, mixHex(p, scrimColor, a)) >= min);
+export function requiredScrim(
+  pixels: string[],
+  scrimColor: string,
+  text: string,
+  min = 4.5
+): number {
+  const ok = (a: number): boolean =>
+    pixels.every(p => contrast(text, mixHex(p, scrimColor, a)) >= min);
   if (ok(0)) return 0;
   if (!ok(1)) return 1;
   let lo = 0;
@@ -104,12 +127,18 @@ export function requiredScrim(pixels: string[], scrimColor: string, text: string
  * die Gründe mehr Kontrast hergeben), bis überall `min` erreicht ist. Gedämpfter Text
  * (`--text-dim`) fällt sonst auf hellen Wolken und mittlerem Blau unter AA.
  */
-export function adaptText(pixels: string[], scrimColor: string, scrim: number, text: string, min = 4.5): string {
+export function adaptText(
+  pixels: string[],
+  scrimColor: string,
+  scrim: number,
+  text: string,
+  min = 4.5
+): string {
   if (pixels.length === 0) return text;
-  const grounds = pixels.map((p) => mixHex(p, scrimColor, scrim));
-  const ok = (c: string): boolean => grounds.every((g) => contrast(c, g) >= min);
+  const grounds = pixels.map(p => mixHex(p, scrimColor, scrim));
+  const ok = (c: string): boolean => grounds.every(g => contrast(c, g) >= min);
   if (ok(text)) return text;
-  const worst = (c: string): number => Math.min(...grounds.map((g) => contrast(c, g)));
+  const worst = (c: string): number => Math.min(...grounds.map(g => contrast(c, g)));
   const anchor = worst('#000000') >= worst('#FFFFFF') ? '#000000' : '#FFFFFF';
   if (!ok(anchor)) return anchor;
   let lo = 0;

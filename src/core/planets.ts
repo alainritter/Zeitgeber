@@ -34,13 +34,83 @@ interface Elements {
 
 // Elemente als [Konstante, Rate pro Tag d] (d = JD − 2451543.5).
 const EL: Record<PlanetId, Elements> = {
-  mercury: { N: [48.3313, 3.24587e-5], i: [7.0047, 5.0e-8], w: [29.1241, 1.01444e-5], a: [0.387098, 0], e: [0.205635, 5.59e-10], M: [168.6562, 4.0923344368], H: -0.36, phaseK: 0.027, needsOptics: false },
-  venus: { N: [76.6799, 2.4659e-5], i: [3.3946, 2.75e-8], w: [54.891, 1.38374e-5], a: [0.72333, 0], e: [0.006773, -1.302e-9], M: [48.0052, 1.6021302244], H: -4.34, phaseK: 0.013, needsOptics: false },
-  mars: { N: [49.5574, 2.11081e-5], i: [1.8497, -1.78e-8], w: [286.5016, 2.92961e-5], a: [1.523688, 0], e: [0.093405, 2.516e-9], M: [18.6021, 0.5240207766], H: -1.51, phaseK: 0.016, needsOptics: false },
-  jupiter: { N: [100.4542, 2.76854e-5], i: [1.303, -1.557e-7], w: [273.8777, 1.64505e-5], a: [5.20256, 0], e: [0.048498, 4.469e-9], M: [19.895, 0.0830853001], H: -9.25, phaseK: 0.014, needsOptics: false },
-  saturn: { N: [113.6634, 2.3898e-5], i: [2.4886, -1.081e-7], w: [339.3939, 2.97661e-5], a: [9.55475, 0], e: [0.055546, -9.499e-9], M: [316.967, 0.0334442282], H: -9.0, phaseK: 0.044, needsOptics: false },
-  uranus: { N: [74.0005, 1.3978e-5], i: [0.7733, 1.9e-8], w: [96.6612, 3.0565e-5], a: [19.18171, -1.55e-8], e: [0.047318, 7.45e-9], M: [142.5905, 0.011725806], H: -7.15, phaseK: 0.001, needsOptics: true },
-  neptune: { N: [131.7806, 3.0173e-5], i: [1.77, -2.55e-7], w: [272.8461, -6.027e-6], a: [30.05826, 3.313e-8], e: [0.008606, 2.15e-9], M: [260.2471, 0.005995147], H: -6.9, phaseK: 0, needsOptics: true },
+  mercury: {
+    N: [48.3313, 3.24587e-5],
+    i: [7.0047, 5.0e-8],
+    w: [29.1241, 1.01444e-5],
+    a: [0.387098, 0],
+    e: [0.205635, 5.59e-10],
+    M: [168.6562, 4.0923344368],
+    H: -0.36,
+    phaseK: 0.027,
+    needsOptics: false,
+  },
+  venus: {
+    N: [76.6799, 2.4659e-5],
+    i: [3.3946, 2.75e-8],
+    w: [54.891, 1.38374e-5],
+    a: [0.72333, 0],
+    e: [0.006773, -1.302e-9],
+    M: [48.0052, 1.6021302244],
+    H: -4.34,
+    phaseK: 0.013,
+    needsOptics: false,
+  },
+  mars: {
+    N: [49.5574, 2.11081e-5],
+    i: [1.8497, -1.78e-8],
+    w: [286.5016, 2.92961e-5],
+    a: [1.523688, 0],
+    e: [0.093405, 2.516e-9],
+    M: [18.6021, 0.5240207766],
+    H: -1.51,
+    phaseK: 0.016,
+    needsOptics: false,
+  },
+  jupiter: {
+    N: [100.4542, 2.76854e-5],
+    i: [1.303, -1.557e-7],
+    w: [273.8777, 1.64505e-5],
+    a: [5.20256, 0],
+    e: [0.048498, 4.469e-9],
+    M: [19.895, 0.0830853001],
+    H: -9.25,
+    phaseK: 0.014,
+    needsOptics: false,
+  },
+  saturn: {
+    N: [113.6634, 2.3898e-5],
+    i: [2.4886, -1.081e-7],
+    w: [339.3939, 2.97661e-5],
+    a: [9.55475, 0],
+    e: [0.055546, -9.499e-9],
+    M: [316.967, 0.0334442282],
+    H: -9.0,
+    phaseK: 0.044,
+    needsOptics: false,
+  },
+  uranus: {
+    N: [74.0005, 1.3978e-5],
+    i: [0.7733, 1.9e-8],
+    w: [96.6612, 3.0565e-5],
+    a: [19.18171, -1.55e-8],
+    e: [0.047318, 7.45e-9],
+    M: [142.5905, 0.011725806],
+    H: -7.15,
+    phaseK: 0.001,
+    needsOptics: true,
+  },
+  neptune: {
+    N: [131.7806, 3.0173e-5],
+    i: [1.77, -2.55e-7],
+    w: [272.8461, -6.027e-6],
+    a: [30.05826, 3.313e-8],
+    e: [0.008606, 2.15e-9],
+    M: [260.2471, 0.005995147],
+    H: -6.9,
+    phaseK: 0,
+    needsOptics: true,
+  },
 };
 
 const at = (p: [number, number], d: number): number => p[0] + p[1] * d;
@@ -124,8 +194,15 @@ export function planetPosition(id: PlanetId, date: Date, loc: GeoLocation): Plan
   const ha = mod360(lst - ra) * RAD;
   const latR = loc.latitude * RAD;
   const decR = dec * RAD;
-  const elev = Math.asin(clamp(Math.sin(latR) * Math.sin(decR) + Math.cos(latR) * Math.cos(decR) * Math.cos(ha))) * DEG;
-  const az = mod360(Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(latR) - Math.tan(decR) * Math.cos(latR)) * DEG + 180);
+  const elev =
+    Math.asin(
+      clamp(Math.sin(latR) * Math.sin(decR) + Math.cos(latR) * Math.cos(decR) * Math.cos(ha))
+    ) * DEG;
+  const az = mod360(
+    Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(latR) - Math.tan(decR) * Math.cos(latR)) *
+      DEG +
+      180
+  );
 
   // Distanz Erde–Planet und Phasenwinkel für die Helligkeit.
   const R = Math.sqrt(xg * xg + yg * yg + zg * zg);
@@ -147,4 +224,12 @@ export function planetPosition(id: PlanetId, date: Date, loc: GeoLocation): Plan
   };
 }
 
-export const PLANET_IDS: PlanetId[] = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+export const PLANET_IDS: PlanetId[] = [
+  'mercury',
+  'venus',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+];

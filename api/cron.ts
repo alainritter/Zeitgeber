@@ -11,10 +11,26 @@
  */
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { ensureVapid, hashEndpoint, redis, sentKey, subKey, SUBS_SET, webpush, type StoredSubscription } from './_shared.js';
+import {
+  ensureVapid,
+  hashEndpoint,
+  redis,
+  sentKey,
+  subKey,
+  SUBS_SET,
+  webpush,
+  type StoredSubscription,
+} from './_shared.js';
 import { collectReminders } from '../src/core/reminders.js';
 import { normalizeWarnings, type CivilWarning } from '../src/core/civil-warnings.js';
-import { applyQuietPolicy, detectWeatherAlerts, localHour, nowcastUrl, parseNowcast, type Nowcast } from '../src/core/weather-alerts.js';
+import {
+  applyQuietPolicy,
+  detectWeatherAlerts,
+  localHour,
+  nowcastUrl,
+  parseNowcast,
+  type Nowcast,
+} from '../src/core/weather-alerts.js';
 import { createTranslator } from '../src/i18n/index.js';
 
 // Fällig, wenn die Benachrichtigungszeit in den letzten 20 Minuten liegt —
@@ -38,7 +54,9 @@ async function fetchWarningsForArs(ars: string): Promise<CivilWarning[]> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(`https://warnung.bund.de/api31/dashboard/${ars}.json`, { signal: ctrl.signal });
+    const res = await fetch(`https://warnung.bund.de/api31/dashboard/${ars}.json`, {
+      signal: ctrl.signal,
+    });
     if (!res.ok) return [];
     const data = await res.json();
     return normalizeWarnings(data);
@@ -53,7 +71,10 @@ async function fetchWarningsForArs(ars: string): Promise<CivilWarning[]> {
 // modulweit, sonst würde er auf einem warmen Vercel-Container über mehrere
 // Cron-Durchläufe hinweg bestehen bleiben und veraltete/leere Ergebnisse
 // einfrieren.
-function warningsForArs(ars: string, cache: Map<string, Promise<CivilWarning[]>>): Promise<CivilWarning[]> {
+function warningsForArs(
+  ars: string,
+  cache: Map<string, Promise<CivilWarning[]>>
+): Promise<CivilWarning[]> {
   let p = cache.get(ars);
   if (!p) {
     p = fetchWarningsForArs(ars);
@@ -80,18 +101,27 @@ async function fetchNowcastFor(key: string): Promise<Nowcast | null> {
 }
 
 /** Orte auf 2 Nachkommastellen (~1 km) runden: Abos in derselben Gegend teilen sich einen Abruf. */
-const nowcastKey = (sub: StoredSubscription): string => `${sub.lat.toFixed(2)},${sub.lon.toFixed(2)}`;
+const nowcastKey = (sub: StoredSubscription): string =>
+  `${sub.lat.toFixed(2)},${sub.lon.toFixed(2)}`;
 
 function fmtLocalTime(at: Date, sub: StoredSubscription, offsetSeconds: number): string {
   try {
-    return new Intl.DateTimeFormat(sub.lang, { hour: '2-digit', minute: '2-digit', timeZone: sub.tz }).format(at);
+    return new Intl.DateTimeFormat(sub.lang, {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: sub.tz,
+    }).format(at);
   } catch {
     return new Date(at.getTime() + offsetSeconds * 1000).toISOString().slice(11, 16);
   }
 }
 
 /** Zustellen; ein totes Abo (404/410) wird aufgeräumt. */
-async function deliver(sub: StoredSubscription, hash: string, payload: string): Promise<'sent' | 'pruned' | 'failed'> {
+async function deliver(
+  sub: StoredSubscription,
+  hash: string,
+  payload: string
+): Promise<'sent' | 'pruned' | 'failed'> {
   try {
     await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload);
     return 'sent';
@@ -143,7 +173,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   // ars-Werten zu einer Laufzeit, die ein Vercel-Function-Timeout reissen
   // könnte. Die spätere warningsForArs()-Aufrufe unten treffen dann nur noch
   // auf ein bereits erfülltes (oder unterwegs erfülltes) Promise im Cache.
-  await Promise.all([...uniqueArs].map((ars) => warningsForArs(ars, warningsCache)));
+  await Promise.all([...uniqueArs].map(ars => warningsForArs(ars, warningsCache)));
 
   // Wetter: je gerundetem Ort genau ein Abruf, ebenfalls parallel vorab.
   const nowcastCache = new Map<string, Promise<Nowcast | null>>();
@@ -156,7 +186,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     return p;
   };
   const weatherKeys = new Set<string>();
-  for (const { sub } of loaded) if (sub?.categories.includes('weather')) weatherKeys.add(nowcastKey(sub));
+  for (const { sub } of loaded)
+    if (sub?.categories.includes('weather')) weatherKeys.add(nowcastKey(sub));
   await Promise.all([...weatherKeys].map(nowcastFor));
 
   for (const { hash, sub } of loaded) {
@@ -180,7 +211,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         const first = await redis.set(sentKey(hash, e.id), 1, { nx: true, ex: SENT_TTL_S });
         if (!first) continue;
 
-        const payload = JSON.stringify({ title: t('remind.appTitle'), body: t(e.msgKey), tag: e.id, url: '/' });
+        const payload = JSON.stringify({
+          title: t('remind.appTitle'),
+          body: t(e.msgKey),
+          tag: e.id,
+          url: '/',
+        });
         const r = await deliver(sub, hash, payload);
         if (r === 'sent') sent++;
         if (r === 'pruned') pruned++;
@@ -193,7 +229,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
           const first = await redis.set(sentKey(hash, eventId), 1, { nx: true, ex: SENT_TTL_S });
           if (!first) continue;
           const title = w.i18nTitle[sub.lang] ?? w.i18nTitle.de ?? w.id;
-          const payload = JSON.stringify({ title: t('remind.appTitle'), body: title, tag: eventId, url: '/' });
+          const payload = JSON.stringify({
+            title: t('remind.appTitle'),
+            body: title,
+            tag: eventId,
+            url: '/',
+          });
           const r = await deliver(sub, hash, payload);
           if (r === 'sent') sent++;
           if (r === 'pruned') pruned++;
@@ -205,10 +246,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
         if (nc) {
           const hour = localHour(now, sub.tz, nc.utcOffsetSeconds);
           for (const a of applyQuietPolicy(detectWeatherAlerts(nc.now, nc.steps, now), hour)) {
-            const first = await redis.set(sentKey(hash, `weather:${a.type}`), 1, { nx: true, ex: WEATHER_COOLDOWN_S });
+            const first = await redis.set(sentKey(hash, `weather:${a.type}`), 1, {
+              nx: true,
+              ex: WEATHER_COOLDOWN_S,
+            });
             if (!first) continue;
-            const body = t(a.msgKey, { n: Math.round(a.gustKmh ?? 0), time: fmtLocalTime(a.at, sub, nc.utcOffsetSeconds) });
-            const payload = JSON.stringify({ title: t('remind.appTitle'), body, tag: `weather:${a.type}`, url: '/' });
+            const body = t(a.msgKey, {
+              n: Math.round(a.gustKmh ?? 0),
+              time: fmtLocalTime(a.at, sub, nc.utcOffsetSeconds),
+            });
+            const payload = JSON.stringify({
+              title: t('remind.appTitle'),
+              body,
+              tag: `weather:${a.type}`,
+              url: '/',
+            });
             const r = await deliver(sub, hash, payload);
             if (r === 'sent') sent++;
             // Zustellung gescheitert: Sperre wieder lösen, der nächste Lauf versucht es erneut.

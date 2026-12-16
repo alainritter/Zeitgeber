@@ -56,5 +56,5 @@ export function wheelOfYear(year: number): WheelEvent[] {
 /** Das nächste anstehende Ereignis ab `now` (auch ins Folgejahr). */
 export function nextWheelEvent(now: Date): WheelEvent {
   const all = [...wheelOfYear(now.getUTCFullYear()), ...wheelOfYear(now.getUTCFullYear() + 1)];
-  return all.find((e) => e.date.getTime() > now.getTime()) ?? all[0];
+  return all.find(e => e.date.getTime() > now.getTime()) ?? all[0];
 }

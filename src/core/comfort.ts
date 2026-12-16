@@ -21,7 +21,13 @@ export interface Window {
  * Zeitfenster, in dem direkte Sonne stark auf eine senkrechte Fassade fällt –
  * dann Rolläden/Verschattung schließen, um Wärmeeintrag zu vermeiden.
  */
-export function shutterWindow(date: Date, loc: GeoLocation, facadeAzimuth: number, threshold = 0.35, stepMin = 10): Window {
+export function shutterWindow(
+  date: Date,
+  loc: GeoLocation,
+  facadeAzimuth: number,
+  threshold = 0.35,
+  stepMin = 10
+): Window {
   const start = new Date(date);
   start.setHours(0, 0, 0, 0);
   let first: Date | null = null;
@@ -48,11 +54,17 @@ export function shutterWindow(date: Date, loc: GeoLocation, facadeAzimuth: numbe
  * Sonne weg ist. Fenster abends ab Sonnenuntergang, morgens bis kurz nach
  * Sonnenaufgang.
  */
-export function ventilationByGeometry(date: Date, loc: GeoLocation, morningBufferMin = 120): { eveningFrom: Date | null; morningUntil: Date | null } {
+export function ventilationByGeometry(
+  date: Date,
+  loc: GeoLocation,
+  morningBufferMin = 120
+): { eveningFrom: Date | null; morningUntil: Date | null } {
   const times = sunTimes(date, loc);
   return {
     eveningFrom: times.sunset,
-    morningUntil: times.sunrise ? new Date(times.sunrise.getTime() + morningBufferMin * 60_000) : null,
+    morningUntil: times.sunrise
+      ? new Date(times.sunrise.getTime() + morningBufferMin * 60_000)
+      : null,
   };
 }
 
@@ -73,7 +85,10 @@ export interface TempVentilation {
  * Verfeinerung mit stündlichen Temperaturen (falls online): bestes Lüftfenster
  * um das Tagesminimum, plus Zeitpunkt der größten Hitze.
  */
-export function ventilationByTemperature(temps: HourTemp[], toleranceC = 2): TempVentilation | null {
+export function ventilationByTemperature(
+  temps: HourTemp[],
+  toleranceC = 2
+): TempVentilation | null {
   if (temps.length === 0) return null;
   let min = temps[0];
   let max = temps[0];

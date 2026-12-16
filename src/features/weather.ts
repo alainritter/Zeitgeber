@@ -42,7 +42,8 @@ function readCache(loc: GeoLocation): WeatherNow | null {
     if (!raw) return null;
     const { loc: cl, w } = JSON.parse(raw) as { loc: GeoLocation; w: WeatherNow };
     // Nur verwenden, wenn grob am selben Ort.
-    if (Math.abs(cl.latitude - loc.latitude) < 0.5 && Math.abs(cl.longitude - loc.longitude) < 0.5) return w;
+    if (Math.abs(cl.latitude - loc.latitude) < 0.5 && Math.abs(cl.longitude - loc.longitude) < 0.5)
+      return w;
     return null;
   } catch {
     return null;
@@ -141,7 +142,10 @@ export async function fetchTemperatures(loc: GeoLocation): Promise<TemperatureFo
  * Nutzerkennung. Ohne Netz null — die Anzeige blendet die Zeile dann aus,
  * statt einen Fehlertext zu zeigen (§10).
  */
-export async function fetchPressureTrend(loc: GeoLocation, now = new Date()): Promise<PressureChange | null> {
+export async function fetchPressureTrend(
+  loc: GeoLocation,
+  now = new Date()
+): Promise<PressureChange | null> {
   const url =
     `${OPEN_METEO}?latitude=${loc.latitude.toFixed(4)}&longitude=${loc.longitude.toFixed(4)}` +
     `&hourly=surface_pressure&forecast_days=1&timezone=auto`;
@@ -151,7 +155,9 @@ export async function fetchPressureTrend(loc: GeoLocation, now = new Date()): Pr
     const res = await fetch(url, { signal: ctrl.signal });
     clearTimeout(timer);
     if (!res.ok) throw new Error(`http ${res.status}`);
-    const data = (await res.json()) as { hourly?: { time: string[]; surface_pressure: (number | null)[] } };
+    const data = (await res.json()) as {
+      hourly?: { time: string[]; surface_pressure: (number | null)[] };
+    };
     if (!data.hourly) throw new Error('no hourly');
     // timezone=auto liefert lokale Zeitstempel ohne Offset — new Date() legt sie
     // auf die Gerätezeit, wie schon bei fetchTemperatures.
@@ -177,7 +183,8 @@ export interface WeatherCondition {
  */
 export function weatherCondition(code: number, isDay: boolean): WeatherCondition {
   if (code === 0) return { icon: isDay ? 'sun' : 'moon', labelKey: 'weather.cond.clear' };
-  if (code <= 2) return { icon: isDay ? 'cloud-sun' : 'cloud-moon', labelKey: 'weather.cond.partlyCloudy' };
+  if (code <= 2)
+    return { icon: isDay ? 'cloud-sun' : 'cloud-moon', labelKey: 'weather.cond.partlyCloudy' };
   if (code === 3) return { icon: 'cloud', labelKey: 'weather.cond.overcast' };
   if (code === 45 || code === 48) return { icon: 'cloud-fog', labelKey: 'weather.cond.fog' };
   if (code >= 51 && code <= 57) return { icon: 'cloud-drizzle', labelKey: 'weather.cond.drizzle' };
@@ -195,7 +202,11 @@ export function weatherCondition(code: number, isDay: boolean): WeatherCondition
  * Beobachtungseignung als abgeleiteter Indikator aus Bewölkung, Niederschlag
  * und (falls über dem Horizont) Mondhelligkeit (§28).
  */
-export function observationRating(w: WeatherNow, moonIllumination = 0, moonUp = false): ObservationRating {
+export function observationRating(
+  w: WeatherNow,
+  moonIllumination = 0,
+  moonUp = false
+): ObservationRating {
   const moonPenalty = moonUp ? moonIllumination * 30 : 0;
   const score = w.cloudCover + w.precipitationProbability * 0.5 + moonPenalty;
   if (score < 40) return 'good';

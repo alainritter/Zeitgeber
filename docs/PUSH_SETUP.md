@@ -37,14 +37,14 @@ Kostenlos über den **Vercel Marketplace** (Storage → Upstash) oder direkt bei
 
 Projekt → Settings → Environment Variables:
 
-| Variable | Wert |
-|---|---|
-| `VAPID_PUBLIC_KEY` | Public Key aus Schritt 1 |
-| `VAPID_PRIVATE_KEY` | Private Key aus Schritt 1 |
-| `VAPID_SUBJECT` | `mailto:deine@mail.de` |
-| `UPSTASH_REDIS_REST_URL` | aus Schritt 2 |
-| `UPSTASH_REDIS_REST_TOKEN` | aus Schritt 2 |
-| `CRON_SECRET` | ein langes, zufälliges Geheimnis |
+| Variable                   | Wert                             |
+| -------------------------- | -------------------------------- |
+| `VAPID_PUBLIC_KEY`         | Public Key aus Schritt 1         |
+| `VAPID_PRIVATE_KEY`        | Private Key aus Schritt 1        |
+| `VAPID_SUBJECT`            | `mailto:deine@mail.de`           |
+| `UPSTASH_REDIS_REST_URL`   | aus Schritt 2                    |
+| `UPSTASH_REDIS_REST_TOKEN` | aus Schritt 2                    |
+| `CRON_SECRET`              | ein langes, zufälliges Geheimnis |
 
 Danach **neu deployen**, damit die Variablen greifen.
 
