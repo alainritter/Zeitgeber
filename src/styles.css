@@ -68,6 +68,13 @@ body * {
   transition: color 0.8s ease, background-color 0.8s ease;
 }
 
+/* Wetterhimmel setzt die Schriftfarbe je Bereich selbst (weather-sky.ts): kein Überblenden, sonst
+   flackern die jede Sekunde neu gebauten Karten. */
+[data-tone],
+[data-tone] * {
+  transition: none;
+}
+
 /* Für Screenreader: Text neben Icon-only-Labels erhalten, visuell aber weg. */
 .sr-only {
   position: absolute;

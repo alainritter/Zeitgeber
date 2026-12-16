@@ -264,6 +264,7 @@ export class WeatherSky {
       for (const el of zones) {
         el.style.removeProperty('--text');
         el.style.removeProperty('--text-dim');
+        delete el.dataset.tone;
       }
       return;
     }
@@ -284,6 +285,9 @@ export class WeatherSky {
       const r1 = Math.min(FINE_ROWS - 1, toRow(r.bottom) + 1);
       const px: string[] = [];
       for (const g of grids) for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) px.push(g[y * FINE_COLS + x]);
+      // Ohne Übergang: Die Karten werden jede Sekunde neu gebaut, die globale Farb-Transition
+      // (styles.css, `body *`) ließe sie sonst von der Palettenfarbe zur lokalen überblenden.
+      el.dataset.tone = '';
       const text = adaptText(px, st.bg, this.scrim, st.text, 7);
       const dim = adaptText(px, st.bg, this.scrim, st.textDim, 4.5);
       if (text === st.text) el.style.removeProperty('--text');
