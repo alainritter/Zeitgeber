@@ -39,8 +39,8 @@ describe('paletteForElevation — Lesbarkeit über den ganzen Tageslauf', () => 
   });
 
   it('Tag- und Nacht-Extreme behalten ihre Basisfarben', () => {
-    expect(paletteForElevation(45).palette.text).toBe('#1A1A1A');
-    expect(paletteForElevation(-45).palette.text).toBe('#ECECEC');
+    expect(paletteForElevation(45).palette.text).toBe('#0B0C0E');
+    expect(paletteForElevation(-45).palette.text).toBe('#F2F3F5');
   });
 
   it('nightness läuft monoton von Tag (0) nach Nacht (1)', () => {

@@ -193,7 +193,7 @@ export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: stri
         y: ly,
         fill: palette.text,
         'font-size': 13,
-        'font-family': 'JetBrains Mono, monospace',
+        'font-family': 'Martian Mono, monospace',
         'text-anchor': 'middle',
         'dominant-baseline': 'central',
       });

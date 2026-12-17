@@ -19,8 +19,9 @@
 
   /* Eine ruhige Schriftfamilie, leichte Schnitte. Zahlen laufen tabellarisch
      (tnum), damit sie ohne klobige Monospace ausgerichtet bleiben. */
-  --font-head: 'Inter', system-ui, sans-serif;
-  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-head: 'Sora', system-ui, sans-serif;
+  --font-ui: 'Sora', system-ui, sans-serif;
+  --font-display: 'Big Shoulders Display', 'Sora', sans-serif;
 
   /* Dezente Scrollbar statt OS-Standard (Chrome zeigt sonst einen klobigen
      grauen Balken; Firefox blendet ihn schon von sich aus dezent ein/aus).
@@ -1994,7 +1995,7 @@ body {
 
 :root {
   /* Zahlen und Mikro-Labels laufen ab jetzt echt monospaced. */
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Haarlinien statt Kapselrahmen. */
   --hair: color-mix(in srgb, var(--text-dim) 26%, transparent);
@@ -2017,7 +2018,7 @@ body {
   --fs-md: 18px;
   --fs-lg: 22px;
   --fs-xl: 28px;
-  --fs-display: clamp(46px, 5.6vw, 88px);
+  --fs-display: clamp(64px, 7.5vw, 120px);
 
   /* Einheitliche Steuerelement-Höhe: .btn, .chip, .seg__btn, .iconbtn. */
   --ctrl-h: 38px;
@@ -2179,9 +2180,9 @@ body {
 
 .readout__time {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: var(--fs-display);
-  font-weight: 200;
+  font-weight: 300;
   line-height: 0.95;
   letter-spacing: -0.02em;
 }
@@ -2200,9 +2201,9 @@ body {
 }
 
 .readout__solar-time {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xl);
-  font-weight: 300;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 400;
   line-height: 1;
 }
 

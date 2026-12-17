@@ -54,13 +54,13 @@ export interface Palette {
 
 // Tag- und Nacht-Basispaletten aus Spec §11.2.
 const DAY: Palette = {
-  bg: '#F7F5F0',
-  surface: '#FFFFFF',
-  // Etwas dunkleres Vermillion: Akzent-Text auf hellem Grund erreicht WCAG AA.
-  accent: '#B23A2A',
+  // Redesign (Karte 769): kühles Instrument-Grau, Kobalt-Akzent.
+  bg: '#E7E8E6',
+  surface: '#EFF0EE',
+  accent: '#2A44E8',
   secondary: '#2B3A42',
-  text: '#1A1A1A',
-  textDim: '#5E5E5E',
+  text: '#0B0C0E',
+  textDim: '#43474F',
   good: '#2E7D4F',
   fair: '#8A5A00',
   onAccent: '#FFFFFF',
@@ -74,15 +74,15 @@ const DAY: Palette = {
 
 const NIGHT: Palette = {
   // Echter Nachtsicht-Gedanke (§11.2): reduzierte Blauanteile, gedimmt.
-  bg: '#0B0D12',
-  surface: '#12151C',
-  accent: '#6FE0C9',
+  bg: '#07080A',
+  surface: '#0C0E12',
+  accent: '#7088FF',
   secondary: '#8D6FE7',
-  text: '#ECECEC',
-  textDim: '#A6ACBA',
+  text: '#F2F3F5',
+  textDim: '#A6ABB5',
   good: '#4CAF7D',
   fair: '#D8A24A',
-  onAccent: '#08221D',
+  onAccent: '#07080A',
   // Natürlicher Sonnenuntergangs-Verlauf (Gold → Amber → Rosé → Violett →
   // Indigo → Nachtblau), gedimmt für den dunklen Grund. Kein Grün.
   ringDay: '#C9A94B',
