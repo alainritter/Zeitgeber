@@ -2356,26 +2356,28 @@ body {
   color: var(--text-dim);
 }
 
-/* 9 — Breitbild-Layout: drei Spalten, Zifferblatt bleibt Mitte ───────────── */
-/* Feste, zentrierte Content-Breite (kein Ausufern auf die volle
-   Fensterbreite). Module ordnen sich nach Themenspalte (§ InfoModuleDef.side
-   in main.ts) links oder rechts der Mitte an, statt sich per CSS-Multicolumn
-   selbst zu verteilen — die Zifferblatt-Spalte bleibt so immer die Mitte,
-   unabhängig davon, wie viele Karten je Seite aktiv sind. Reicht die Höhe
-   nicht, scrollt die jeweilige Spalte intern statt der ganzen Seite. */
+/* 9 — Breitbild-Layout: Instrument-Raster ─────────────────────────────────── */
+/* Links Ablesung, Himmel und Ort, rechts das Zifferblatt über die ganze
+   Höhe; darunter die Modul-Karten (Themenspalte links/rechts, § InfoModuleDef.side
+   in main.ts). Die Seite scrollt als Ganzes. `.stage` löst sich per
+   `display: contents` auf, damit seine Kinder Rasterzellen des Rahmens sind. */
 
 @media (min-width: 900px) {
   :root[data-desktop-layout='columns'] .frame {
     display: grid;
-    max-width: 1560px;
-    height: 100vh;
-    padding: 26px 44px 32px;
-    grid-template-columns: minmax(280px, 360px) minmax(420px, 680px) minmax(280px, 360px);
-    gap: 26px 40px;
+    max-width: 1360px;
+    padding: 26px 44px 64px;
+    grid-template-columns: minmax(360px, 1fr) minmax(420px, 1.1fr);
+    gap: 28px 48px;
+    align-content: start;
     grid-template-areas:
-      'topbar topbar topbar'
-      'left stage right';
-    grid-template-rows: auto minmax(0, 1fr);
+      'topbar topbar'
+      'readout dial'
+      'sky dial'
+      'locbar dial'
+      '. key'
+      'left right';
+    grid-template-rows: auto auto auto 1fr auto auto;
   }
 
   :root[data-desktop-layout='columns'] .topbar {
@@ -2388,27 +2390,44 @@ body {
   }
 
   :root[data-desktop-layout='columns'] .stage {
-    grid-area: stage;
+    display: contents;
+  }
+
+  :root[data-desktop-layout='columns'] .view-wrap {
+    grid-area: dial;
+    width: 100%;
+    max-width: 760px;
+    justify-self: center;
     align-self: start;
-    min-height: 0;
-    max-height: 100%;
-    overflow-y: auto;
-    gap: 22px;
+  }
+
+  :root[data-desktop-layout='columns'] .overlay-key {
+    grid-area: key;
+  }
+
+  :root[data-desktop-layout='columns'] .readout {
+    grid-area: readout;
+  }
+
+  :root[data-desktop-layout='columns'] .sky {
+    grid-area: sky;
   }
 
   :root[data-desktop-layout='columns'] .stage .locbar {
-    margin-top: -22px;
+    grid-area: locbar;
+    margin-top: 0;
+    align-self: start;
+  }
+
+  :root[data-desktop-layout='columns'] .locbar__v {
+    font-size: var(--fs-base);
   }
 
   :root[data-desktop-layout='columns'] .side {
     display: flex;
     flex-direction: column;
     gap: 32px;
-    align-self: stretch;
-    min-height: 0;
-    max-height: 100%;
-    overflow-y: auto;
-    padding-right: 10px;
+    margin-top: 24px;
   }
 
   :root[data-desktop-layout='columns'] .side--left {
