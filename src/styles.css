@@ -2323,21 +2323,28 @@ body {
   display: none;
 }
 
-.info-card {
-  text-align: left;
-  padding-top: 20px;
-  border-top: 1px solid var(--hair);
+.frame {
+  counter-reset: info-card;
 }
 
-.info-card + .info-card {
-  margin-top: 30px;
+.info-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-card {
+  text-align: left;
+  padding: 20px;
+  border: 1px solid var(--hair);
+  background: var(--surface);
 }
 
 .info-card__head {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .info-card__ic {
@@ -2351,9 +2358,14 @@ body {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-dim);
+}
+
+.info-card__title::before {
+  counter-increment: info-card;
+  content: counter(info-card, decimal-leading-zero) ' — ';
 }
 
 /* 9 — Breitbild-Layout: Instrument-Raster ─────────────────────────────────── */
