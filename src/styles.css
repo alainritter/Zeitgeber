@@ -2402,13 +2402,14 @@ body {
       'topbar topbar'
       'readout dial'
       'sky dial'
+      'elev dial'
       'lights dial'
       'bodies dial'
       'timeline dial'
       'locbar dial'
       '. key'
       'left right';
-    grid-template-rows: auto auto auto auto auto auto 1fr auto auto;
+    grid-template-rows: auto auto auto auto auto auto auto 1fr auto auto;
   }
 
   :root[data-desktop-layout='columns'] .topbar {
@@ -2442,6 +2443,10 @@ body {
 
   :root[data-desktop-layout='columns'] .sky {
     grid-area: sky;
+  }
+
+  :root[data-desktop-layout='columns'] .elev {
+    grid-area: elev;
   }
 
   :root[data-desktop-layout='columns'] .lights {
@@ -2684,6 +2689,7 @@ body {
 }
 
 /* Lichtereignisse und Himmelskörper unter der Ablesung */
+.stage .elev,
 .stage .lights,
 .stage .bodies,
 .stage .timeline {
@@ -2775,6 +2781,56 @@ body {
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+/* Kopfzeile der Ablesung und Sonnenhöhe-Skala */
+.readout__where {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.elev__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.elev__v {
+  font-family: var(--font-mono);
+  font-size: var(--fs-base);
+}
+
+.elev__bar {
+  position: relative;
+  height: 14px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--text-dim) 28%, transparent) 50%,
+    color-mix(in srgb, var(--accent) 18%, transparent) 50%
+  );
+  border: 1px solid var(--hair-strong);
+}
+
+.elev__mark {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 22px;
+  margin-left: -2px;
+  background: var(--accent);
+}
+
+.elev__ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--text-dim);

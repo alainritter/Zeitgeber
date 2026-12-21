@@ -521,6 +521,7 @@ app.innerHTML = `
       <div class="overlay-key" id="overlay-key" hidden></div>
 
       <section class="readout" id="readout" aria-live="polite">
+        <p class="readout__where" id="readout-where"></p>
         <div class="readout__legal">
           <span class="readout__label">${icon('clock')}<span class="sr-only" data-i18n="dial.legalTime"></span></span>
           <span class="readout__time" id="legal-time">–</span>
@@ -551,6 +552,15 @@ app.innerHTML = `
           <span class="sky__k">${icon('sunset')}<span class="sr-only" data-i18n="dial.sunset"></span></span>
           <span class="sky__sub" id="sunset">–</span>
         </div>
+      </section>
+
+      <section class="elev" id="elev" aria-labelledby="elev-h">
+        <div class="elev__head">
+          <h2 class="lights__h" id="elev-h" data-i18n="elev.title"></h2>
+          <span class="elev__v" id="elev-v">–</span>
+        </div>
+        <div class="elev__bar" aria-hidden="true"><span class="elev__mark" id="elev-mark"></span></div>
+        <div class="elev__ticks" aria-hidden="true"><span>−90°</span><span data-i18n="elev.horizon"></span><span>+90°</span></div>
       </section>
 
       <section class="lights" id="lights" aria-labelledby="lights-h">
@@ -832,6 +842,15 @@ function render(now: Date): void {
   $('#sunset').textContent = times.sunset ? fmtTime(times.sunset, false, location.timeZone) : '—';
 
   renderLights(now, times, objects);
+  renderWhere(now);
+  if (sun) {
+    const e = sun.horizontal.elevation;
+    $('#elev-v').textContent = `${e
+      .toFixed(1)
+      .replace('.', lang === 'de' ? ',' : '.')
+      .replace('-', '−')}° · ${t(azimuthDirKey(sun.horizontal.azimuth))}`;
+    $('#elev-mark').style.left = `${((e + 90) / 180) * 100}%`;
+  }
   renderTimeline(now, palette);
 
   renderLocbar();
@@ -874,6 +893,23 @@ function renderTimeline(
     stops.push(`${c} ${(i / 144) * 100}% ${((i + 1) / 144) * 100}%`);
   }
   bar.style.setProperty('--timeline-bg', `linear-gradient(90deg, ${stops.join(', ')})`);
+}
+
+/** Kopfzeile der Ablesung: Zeitzone, UTC-Versatz und Koordinaten des Ortes. */
+function renderWhere(now: Date): void {
+  const zone =
+    new Intl.DateTimeFormat(lang, { timeZone: location.timeZone, timeZoneName: 'short' })
+      .formatToParts(now)
+      .find(p => p.type === 'timeZoneName')?.value ?? '';
+  const off = utcOffsetMinutes(now, location.timeZone) / 60;
+  const num = (v: number): string =>
+    Math.abs(v)
+      .toFixed(2)
+      .replace('.', lang === 'de' ? ',' : '.');
+  const ns = location.latitude >= 0 ? 'N' : 'S';
+  const eo = location.longitude >= 0 ? (lang === 'de' ? 'O' : 'E') : 'W';
+  $('#readout-where').textContent =
+    `${t('dial.legalTime')} · ${zone} · UTC${off >= 0 ? '+' : '−'}${Math.abs(off)} · ${num(location.latitude)}° ${ns} · ${num(location.longitude)}° ${eo}`;
 }
 
 /** Lichtereignisse des Tages (nächstes hervorgehoben) und Mond/Planeten über dem
