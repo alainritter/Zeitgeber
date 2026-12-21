@@ -2278,6 +2278,21 @@ body {
   font-weight: 300;
 }
 
+/* Mondscheibe in der Mond-Zelle */
+.moon-disc {
+  width: 28px;
+  height: 28px;
+}
+
+.moon-disc__dark {
+  fill: var(--text);
+}
+
+.moon-disc__lit {
+  fill: var(--bg);
+  stroke: none;
+}
+
 /* 7 — Standort / Sicht / Wetter als gerissene Datenzeile ─────────────────── */
 /* Dasselbe Spalten-Muster wie die Kennwerte-Zeile (.sky) unter dem
    Zifferblatt (§6): Icon, große mono Kennzahl, gedämpfter Subtext, dünne

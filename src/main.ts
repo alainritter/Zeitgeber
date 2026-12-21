@@ -25,7 +25,7 @@ import {
   type StoredLocation,
 } from './core/location';
 import type { GeoLocation, SunTimes } from './core/astro-engine';
-import { sunPosition, sunTimes } from './core/astro-engine';
+import { SYNODIC_MONTH_DAYS, sunPosition, sunTimes } from './core/astro-engine';
 import type { CelestialObject } from './core/types';
 import { sunProvider } from './providers/sun';
 import { moonProvider } from './providers/moon';
@@ -35,6 +35,7 @@ import { deepSkyProvider } from './providers/deep-sky';
 import { satellitesProvider } from './providers/satellites';
 import { renderSatCard, refreshTles } from './features/satellites';
 import { renderDial } from './views/dial';
+import { moonDiscSvg } from './views/moon-disc';
 import { renderObjectList } from './views/object-list';
 import { renderSkyMap } from './views/sky-map';
 import { buildOverlay, type DialOverlay, type OverlayId } from './core/dial-overlay';
@@ -542,7 +543,7 @@ app.innerHTML = `
           <span class="sky__sub" id="sun-dir">–</span>
         </div>
         <div class="sky__cell">
-          <span class="sky__k">${icon('moon')}<span class="sr-only" data-i18n="object.moon"></span></span>
+          <span class="sky__k"><span id="moon-disc"></span><span class="sr-only" data-i18n="object.moon"></span></span>
           <span class="sky__v" id="moon-phase">–</span>
           <span class="sky__sub" id="moon-illum">–</span>
         </div>
@@ -832,6 +833,8 @@ function render(now: Date): void {
     const illum = (moon.metadata?.illumination as number) ?? 0;
     $('#moon-phase').textContent = t((moon.metadata?.phaseKey as string) ?? 'object.moon');
     $('#moon-illum').textContent = `${Math.round(illum * 100)} %`;
+    const ageDays = (moon.metadata?.ageDays as number) ?? 0;
+    $('#moon-disc').innerHTML = moonDiscSvg(ageDays / SYNODIC_MONTH_DAYS, location.latitude < 0);
   }
 
   // Auf-/Untergang
