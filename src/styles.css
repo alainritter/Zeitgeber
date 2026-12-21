@@ -2404,10 +2404,11 @@ body {
       'sky dial'
       'lights dial'
       'bodies dial'
+      'timeline dial'
       'locbar dial'
       '. key'
       'left right';
-    grid-template-rows: auto auto auto auto auto 1fr auto auto;
+    grid-template-rows: auto auto auto auto auto auto 1fr auto auto;
   }
 
   :root[data-desktop-layout='columns'] .topbar {
@@ -2449,6 +2450,10 @@ body {
 
   :root[data-desktop-layout='columns'] .bodies {
     grid-area: bodies;
+  }
+
+  :root[data-desktop-layout='columns'] .timeline {
+    grid-area: timeline;
   }
 
   :root[data-desktop-layout='columns'] .stage .locbar {
@@ -2680,7 +2685,8 @@ body {
 
 /* Lichtereignisse und Himmelskörper unter der Ablesung */
 .stage .lights,
-.stage .bodies {
+.stage .bodies,
+.stage .timeline {
   align-self: stretch;
 }
 
@@ -2717,4 +2723,59 @@ body {
 .lights__row.is-next {
   font-weight: 600;
   color: var(--accent);
+}
+
+/* Zeitachse: Zonenfarben als Spur, Schieber als Marke */
+.timeline__bar {
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.timeline__bar::-webkit-slider-runnable-track {
+  height: 14px;
+  background: var(--timeline-bg);
+  border: 1px solid var(--hair-strong);
+}
+
+.timeline__bar::-moz-range-track {
+  height: 14px;
+  background: var(--timeline-bg);
+  border: 1px solid var(--hair-strong);
+}
+
+.timeline__bar::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 22px;
+  margin-top: -5px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0;
+}
+
+.timeline__bar::-moz-range-thumb {
+  width: 4px;
+  height: 22px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0;
+}
+
+.timeline__bar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.timeline__ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
 }

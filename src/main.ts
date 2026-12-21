@@ -25,7 +25,7 @@ import {
   type StoredLocation,
 } from './core/location';
 import type { GeoLocation, SunTimes } from './core/astro-engine';
-import { sunTimes } from './core/astro-engine';
+import { sunPosition, sunTimes } from './core/astro-engine';
 import type { CelestialObject } from './core/types';
 import { sunProvider } from './providers/sun';
 import { moonProvider } from './providers/moon';
@@ -563,6 +563,12 @@ app.innerHTML = `
         <ul class="lights__list" id="bodies-list"></ul>
       </section>
 
+      <section class="timeline" id="timeline" aria-labelledby="timeline-h">
+        <h2 class="lights__h" id="timeline-h" data-i18n="timeline.title"></h2>
+        <input class="timeline__bar" id="timeline-bar" type="range" min="0" max="1439" step="1" aria-label="Uhrzeit des Tages" />
+        <div class="timeline__ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      </section>
+
       <header class="locbar">
         <div class="locbar__row">
           <div class="locbar__cell" id="weather-now" hidden>
@@ -826,6 +832,7 @@ function render(now: Date): void {
   $('#sunset').textContent = times.sunset ? fmtTime(times.sunset, false, location.timeZone) : '—';
 
   renderLights(now, times, objects);
+  renderTimeline(now, palette);
 
   renderLocbar();
 
@@ -833,6 +840,40 @@ function render(now: Date): void {
   renderInfoCards(now);
   updateTimebar(now);
   sky?.adaptZones();
+}
+
+/** Zeitachse über den lokalen Kalendertag: Zonenfarben nach Sonnenhöhe (10-min-Raster,
+ * gecacht pro Tag/Ort/Palette), der Schieber springt in die Zeitreise. */
+let timelineKey = '';
+function renderTimeline(
+  now: Date,
+  palette: ReturnType<typeof paletteForElevation>['palette']
+): void {
+  const [h, m] = fmtTime(now, false, location.timeZone).split(':').map(Number);
+  const minutes = h * 60 + m;
+  const dayStart = now.getTime() - (minutes * 60 + now.getSeconds()) * 1000 - now.getMilliseconds();
+  const bar = $('#timeline-bar') as HTMLInputElement;
+  bar.value = String(minutes);
+  bar.dataset.dayStart = String(dayStart);
+
+  const key = `${Math.round(dayStart / 60_000)}|${location.latitude}|${location.longitude}|${palette.ringDay}|${palette.ringNight}`;
+  if (key === timelineKey) return;
+  timelineKey = key;
+  const color: Record<string, string> = {
+    day: palette.ringDay,
+    goldenHour: palette.ringGolden,
+    civil: palette.ringCivil,
+    nautical: palette.ringNautical,
+    astronomical: palette.ringAstro,
+    night: palette.ringNight,
+  };
+  const stops: string[] = [];
+  for (let i = 0; i < 144; i++) {
+    const at = new Date(dayStart + (i * 10 + 5) * 60_000);
+    const c = color[zoneForElevation(sunPosition(at, location).elevation).id];
+    stops.push(`${c} ${(i / 144) * 100}% ${((i + 1) / 144) * 100}%`);
+  }
+  bar.style.setProperty('--timeline-bg', `linear-gradient(90deg, ${stops.join(', ')})`);
 }
 
 /** Lichtereignisse des Tages (nächstes hervorgehoben) und Mond/Planeten über dem
@@ -1276,6 +1317,11 @@ function wireEvents(): void {
   $('#t-day-fwd').addEventListener('click', () => stepBy(86_400_000));
   $('#t-now').addEventListener('click', () => {
     frozenTime = null; // zurück in die Gegenwart
+    rerender();
+  });
+  $('#timeline-bar').addEventListener('input', e => {
+    const bar = e.target as HTMLInputElement;
+    frozenTime = new Date(Number(bar.dataset.dayStart) + Number(bar.value) * 60_000);
     rerender();
   });
   ($('#t-input') as HTMLInputElement).addEventListener('change', e => {
