@@ -41,6 +41,8 @@ npm run dev        # Entwicklungsserver
 npm run typecheck  # strikte Typprüfung
 npm test           # Validierung der Astro-Engine
 npm run build      # Produktions-Build
+npm run format:check  # Prettier-Prüfung
+npm run check      # tsc, knip, prettier, vitest (vor jedem Commit)
 ```
 
 ## Pull Requests
@@ -49,7 +51,7 @@ npm run build      # Produktions-Build
 - Neue oder geänderte Berechnungen brauchen einen Test gegen einen
   Referenzwert (NASA-JPL-Horizons oder NOAA Solar Calculator), Toleranz
   < 0,1° für Sichtbarkeitsfunktionen (Spec §4).
-- `npm run typecheck` und `npm test` müssen grün sein.
+- `npm run check` muss grün sein (enthält `npm run format:check`).
 - Neue UI-Strings gehören in **alle** Sprachdateien (`src/i18n`), keine fest
   verdrahteten Zeichenketten.
 
