@@ -2327,6 +2327,22 @@ body {
   counter-reset: info-card;
 }
 
+.info-cards__group {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.info-cards__group::before {
+  content: attr(data-letter) ' — ';
+}
+
 .info-cards {
   display: flex;
   flex-direction: column;

@@ -839,7 +839,9 @@ function renderInfoCards(now: Date): void {
     const active = INFO_MODULES.filter(m => m.side === side && enabledInfoModules.has(m.key));
     const container = $(`#info-cards-${side}`);
     container.hidden = active.length === 0;
-    container.innerHTML = active.map(cardHtml).join('');
+    const [letter, key] = side === 'left' ? ['A', 'group.outdoor'] : ['B', 'group.sky'];
+    const heading = `<h2 class="info-cards__group" data-letter="${letter}">${t(key)}</h2>`;
+    container.innerHTML = heading + active.map(cardHtml).join('');
   }
 }
 
