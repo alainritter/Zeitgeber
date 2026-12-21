@@ -24,8 +24,9 @@ import {
   type LocationSource,
   type StoredLocation,
 } from './core/location';
-import type { GeoLocation } from './core/astro-engine';
+import type { GeoLocation, SunTimes } from './core/astro-engine';
 import { sunTimes } from './core/astro-engine';
+import type { CelestialObject } from './core/types';
 import { sunProvider } from './providers/sun';
 import { moonProvider } from './providers/moon';
 import { planetsProvider } from './providers/planets';
@@ -552,6 +553,16 @@ app.innerHTML = `
         </div>
       </section>
 
+      <section class="lights" id="lights" aria-labelledby="lights-h">
+        <h2 class="lights__h" id="lights-h" data-i18n="lights.title"></h2>
+        <ul class="lights__list" id="lights-list"></ul>
+      </section>
+
+      <section class="bodies" id="bodies" aria-labelledby="bodies-h">
+        <h2 class="lights__h" id="bodies-h" data-i18n="bodies.title"></h2>
+        <ul class="lights__list" id="bodies-list"></ul>
+      </section>
+
       <header class="locbar">
         <div class="locbar__row">
           <div class="locbar__cell" id="weather-now" hidden>
@@ -814,12 +825,48 @@ function render(now: Date): void {
     : '—';
   $('#sunset').textContent = times.sunset ? fmtTime(times.sunset, false, location.timeZone) : '—';
 
+  renderLights(now, times, objects);
+
   renderLocbar();
 
   renderWeather(moon);
   renderInfoCards(now);
   updateTimebar(now);
   sky?.adaptZones();
+}
+
+/** Lichtereignisse des Tages (nächstes hervorgehoben) und Mond/Planeten über dem
+ * Horizont, nach Höhe sortiert — reine Ableitung aus bereits berechneten Daten. */
+function renderLights(now: Date, times: SunTimes, objects: CelestialObject[]): void {
+  const fmt = (d: Date): string => fmtTime(d, false, location.timeZone);
+  const events: [string, Date | null][] = [
+    [t('lights.civilDawn'), times.civilDawn],
+    [t('dial.sunrise'), times.sunrise],
+    [t('lights.noon'), times.solarNoon],
+    [t('dial.sunset'), times.sunset],
+    [t('lights.civilDusk'), times.civilDusk],
+  ];
+  const upcoming = events.find(([, d]) => d && d.getTime() > now.getTime())?.[1];
+  const row = (label: string, value: string, strong = false): string =>
+    `<li class="lights__row${strong ? ' is-next' : ''}"><span>${label}</span><span class="lights__v">${value}</span></li>`;
+  $('#lights-list').innerHTML = events
+    .filter((e): e is [string, Date] => e[1] !== null)
+    .map(([label, d]) => row(label, fmt(d), d === upcoming))
+    .join('');
+
+  const bodies = objects
+    .filter(o => (o.kind === 'moon' || o.kind === 'planet') && o.horizontal.elevation > -0.833)
+    .sort((a, b) => b.horizontal.elevation - a.horizontal.elevation);
+  $('#bodies').hidden = bodies.length === 0;
+  $('#bodies-list').innerHTML = bodies
+    .map(o => {
+      const dir = t(azimuthDirKey(o.horizontal.azimuth));
+      return row(
+        (o.metadata?.name as string) ?? t(o.nameKey),
+        `${Math.round(o.horizontal.elevation)}° · ${dir}`
+      );
+    })
+    .join('');
 }
 
 /** Dauer-Karten der eingeschalteten Info-Module (§7.4) — reine Ableitung aus
