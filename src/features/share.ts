@@ -17,9 +17,11 @@ export interface ShareMeta {
   bg: string;
   text: string;
   textDim: string;
+  /** Bild über der Mitte (Kugel); Lage und Größe als Anteil der Kantenlänge. */
+  center?: { offset: number; size: number; draw: () => HTMLCanvasElement };
 }
 
-const OUT = 800; // Kantenlänge des Exports (2× der 400er-viewBox)
+const OUT = 800; // Kantenlänge des Exports
 const PAD = 48;
 
 /** Rendert ein SVG-Element in einen PNG-Blob mit Fusszeile. */
@@ -41,6 +43,11 @@ export async function renderViewToBlob(svg: SVGElement, meta: ShareMeta): Promis
   ctx.fillStyle = meta.bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(img, PAD, PAD, OUT, OUT);
+  if (meta.center) {
+    const { offset, size, draw } = meta.center;
+    const at = PAD + offset * OUT;
+    ctx.drawImage(draw(), at, at, size * OUT, size * OUT);
+  }
 
   // Fusszeile: Titel + Datum/Ort + Projekthinweis.
   const cx = canvas.width / 2;

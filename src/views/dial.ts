@@ -1,502 +1,309 @@
 /**
- * Ansicht `dial` — das Zifferblatt, Kern der Anwendung (Spec §22).
+ * Ansicht `dial` — das 24-Stunden-Instrument, Kern der Anwendung (Spec §22).
  *
- * Zwei überlagerte Ringe (§26.4 als MVP-Vorstufe):
- *  · aussen  ein 24-Stunden-Zeitring, eingefärbt nach den Dämmerungszonen
- *            des Tages (§12). Sonnenmittag oben; der Sonnenhöchststand-Marker
- *            weicht sichtbar von 12:00 ab — der Sonnenzeit-Versatz (§2).
- *  · innen   ein Kompassring (Nord oben) mit Sonne und Mond an ihrer
- *            Azimut-Position (§22: dezente Marker der Provider).
+ * Von außen nach innen:
+ *  · Lünette mit Umschrift (Zeitzone, Koordinaten, Ort, Datum)
+ *  · gesetzliche Skala, 12 Uhr oben, 5-Minuten-Teilung
+ *  · Lichtring nach Sonnenhöhe (Tag, goldene/blaue Stunde, Dämmerung)
+ *  · Sonnenzeit-Skala im Akzent, um den Versatz verdreht (§2)
+ *  · Bogen von jetzt bis zum nächsten Lichtwechsel
+ *  · Mitte: Platz für die Standort-Kugel (globe.ts), siehe DIAL_CENTER
  *
- * Reine Funktion von Zustand zu Bild, nicht an den Lebenszyklus gekoppelt —
- * Voraussetzung für Widgets und Wandmodus (§25).
+ * Reine Funktion von Zustand zu Bild, nicht an den Lebenszyklus gekoppelt — Voraussetzung für
+ * Widgets und Wandmodus (§25). Farben als Hex statt CSS-Variablen, damit der Export (share.ts)
+ * dasselbe Bild ergibt.
  */
 
-import type { GeoLocation } from '../core/astro-engine';
-import { sunTimes } from '../core/astro-engine';
+import type { SunTimes } from '../core/astro-engine';
 import type { DialOverlay } from '../core/dial-overlay';
-import { paletteForElevation, zoneForElevation } from '../core/theme-engine';
-import type { CelestialObject } from '../core/types';
-import { azimuthDirKey, type Translator } from '../i18n';
+import type { LightBand } from '../core/light-bands';
+import { mixHex, type Palette } from '../core/theme-engine';
+import type { Translator } from '../i18n';
+import { escapeHtml } from './html';
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const SIZE = 420;
-const C = SIZE / 2;
-const R_TIME_OUT = 190;
-const R_TIME_IN = 150;
-const R_OVERLAY = 136;
-const R_COMPASS = 120;
-
-/**
- * Planetenfarben, an den realen Farbeindruck angelehnt und gedämpft (§11).
- * Schlüssel = Objekt-ID des planetsProvider.
- */
-const PLANET_COLOR: Record<string, string> = {
-  mercury: '#9A9086',
-  venus: '#E8D9A8',
-  mars: '#C1603F',
-  jupiter: '#D9A468',
-  saturn: '#C9B27A',
-  uranus: '#7FC4C8',
-  neptune: '#5E7FC6',
+const C = 420;
+const VIEW = { min: -10, size: 860 };
+const R_CENTER = 205;
+/** Quadrat für die Kugel, als Anteil der Bildkante (HTML-Ebene und Export). */
+export const DIAL_CENTER = {
+  offset: (C - R_CENTER - VIEW.min) / VIEW.size,
+  size: (2 * R_CENTER) / VIEW.size,
 };
 
-/**
- * Radius nach Helligkeit — dieselbe Staffelung wie bei den Sternen in
- * sky-map.ts, nur mit größerem Basiswert: Planeten sollen vor dem Sternfeld
- * erkennbar bleiben. Gedeckelt, damit Venus den Kompassring nicht sprengt.
- */
-const planetRadius = (magnitude = 2): number => Math.min(6.5, Math.max(2, 4.6 - magnitude * 0.7));
+const R_TICKS = 382;
+const R_NUMBERS = 316;
+const R_LIGHT = 288;
+const R_SOLAR = 262;
+const R_OVERLAY = 246;
+const R_SLEEP = 222;
+const R_NEXT = 210;
 
 export interface DialState {
   time: Date;
-  location: GeoLocation;
   tzOffsetMinutes: number;
-  objects: CelestialObject[];
+  /** Kurzname der Zeitzone, z. B. „MEZ · UTC+1“. */
+  zone: string;
+  place: string;
+  dateLabel: string;
+  coordinates: string;
+  /** false auf Zeitreise: dann steht am Zeiger nur die Uhrzeit. */
+  live: boolean;
+  /** Sonnenzeiten des Kalendertags am Ort. */
+  times: SunTimes;
+  bands: LightBand[];
+  /** Gesetzliche minus Sonnenzeit, Minuten. */
+  offsetMinutes: number;
+  nextLight: Date | null;
+  palette: Palette;
+  a11yLabel: string;
   t: Translator;
-  /** Persönlicher Rhythmus (§26.4) — innerer Ring, wenn Chronobiologie aktiv. */
+  /** Persönlicher Rhythmus (§26.4), wenn Chronobiologie aktiv. */
   chrono?: { idealOnsetMin: number; idealWakeMin: number; msfScMin: number } | null;
   /** Angeheftetes Modul-Overlay (Bögen/Marker), wenn eines gewählt ist. */
   overlay?: DialOverlay | null;
 }
 
-const el = (tag: string, attrs: Record<string, string | number>): SVGElement => {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  return node;
-};
-
 /** Punkt auf Kreis; Winkel in Grad, 0 = oben, im Uhrzeigersinn. */
-function polar(r: number, angleDeg: number): [number, number] {
+function polar(r: number, angleDeg: number): [string, string] {
   const a = (angleDeg - 90) * (Math.PI / 180);
-  return [C + r * Math.cos(a), C + r * Math.sin(a)];
+  return [(C + r * Math.cos(a)).toFixed(1), (C + r * Math.sin(a)).toFixed(1)];
 }
 
-/** Pfad eines Ringsegments (annularer Sektor) zwischen zwei Winkeln. */
-function annularSector(rOut: number, rIn: number, a0: number, a1: number): string {
-  const large = a1 - a0 > 180 ? 1 : 0;
-  const [x0o, y0o] = polar(rOut, a0);
-  const [x1o, y1o] = polar(rOut, a1);
-  const [x1i, y1i] = polar(rIn, a1);
-  const [x0i, y0i] = polar(rIn, a0);
-  return (
-    `M ${x0o} ${y0o} A ${rOut} ${rOut} 0 ${large} 1 ${x1o} ${y1o} ` +
-    `L ${x1i} ${y1i} A ${rIn} ${rIn} 0 ${large} 0 ${x0i} ${y0i} Z`
-  );
-}
-
-const localHour = (date: Date | null, tzOff: number): number | null => {
-  if (!date) return null;
-  return ((((date.getTime() + tzOff * 60_000) / 3_600_000) % 24) + 24) % 24;
-};
-
-/** Gestrichener Bogen (nur Außenkante) zwischen zwei Winkeln. */
-function arcStroke(r: number, a0: number, a1: number): string {
-  const large = a1 - a0 > 180 ? 1 : 0;
+/** Bogen im Uhrzeigersinn von a0 nach a1. */
+function arc(r: number, a0: number, a1: number): string {
+  const span = Math.min(a1 - a0, 359.9);
   const [x0, y0] = polar(r, a0);
-  const [x1, y1] = polar(r, a1);
-  return `M ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1}`;
+  const [x1, y1] = polar(r, a0 + span);
+  return `M${x0} ${y0}A${r} ${r} 0 ${span > 180 ? 1 : 0} 1 ${x1} ${y1}`;
 }
 
-/** Legale Tagesstunde → Winkel: 12:00 oben, im Uhrzeigersinn über 24 h. */
+/** Tagesstunde → Winkel: 12:00 oben, im Uhrzeigersinn über 24 h. */
 const hourToAngle = (h: number): number => ((h - 12) / 24) * 360;
 
-export function renderDial(state: DialState): { svg: SVGElement; a11yLabel: string } {
-  const { time, location, tzOffsetMinutes: tz, objects, t } = state;
-  const times = sunTimes(time, location);
-  const { palette } = paletteForElevation(
-    objects.find(o => o.kind === 'sun')?.horizontal.elevation ?? -90
-  );
+export function renderDial(state: DialState): SVGElement {
+  const { palette: p, tzOffsetMinutes: tz, times, t } = state;
+  const faint = mixHex(p.textDim, p.bg, 0.3);
+  const hair = mixHex(p.textDim, p.bg, 0.72);
 
-  const svg = el('svg', {
-    viewBox: `0 0 ${SIZE} ${SIZE}`,
-    width: '100%',
-    height: '100%',
-    role: 'img',
-    class: 'dial',
-  });
-
-  // --- Zonenbänder auf dem Zeitring ---------------------------------------
-  const zoneColor: Record<string, string> = {
-    night: palette.ringNight,
-    astronomical: palette.ringAstro,
-    nautical: palette.ringNautical,
-    civil: palette.ringCivil,
-    day: palette.ringDay,
+  const hourOf = (d: Date): number => ((((d.getTime() + tz * 60_000) / 3_600_000) % 24) + 24) % 24;
+  const angleOf = (d: Date): number => hourToAngle(hourOf(d));
+  const clock = (d: Date): string => {
+    const m = Math.floor(hourOf(d) * 60 + 1e-6);
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   };
 
-  // Grenzen des Tages als legale Stunden (null = Polartag/-nacht).
-  const b = {
-    astroDawn: localHour(times.astroDawn, tz),
-    nautDawn: localHour(times.nauticalDawn, tz),
-    civilDawn: localHour(times.civilDawn, tz),
-    sunrise: localHour(times.sunrise, tz),
-    sunset: localHour(times.sunset, tz),
-    civilDusk: localHour(times.civilDusk, tz),
-    nautDusk: localHour(times.nauticalDusk, tz),
-    astroDusk: localHour(times.astroDusk, tz),
-  };
-
-  type Seg = { from: number; to: number; zone: string };
-  const segs: Seg[] = [];
-  const push = (from: number | null, to: number | null, zone: string) => {
-    if (from == null || to == null) return;
-    if (to <= from) return;
-    segs.push({ from, to, zone });
-  };
-
-  if (times.sunrise && times.sunset) {
-    push(0, b.astroDawn, 'night');
-    push(b.astroDawn, b.nautDawn, 'astronomical');
-    push(b.nautDawn, b.civilDawn, 'nautical');
-    push(b.civilDawn, b.sunrise, 'civil');
-    push(b.sunrise, b.sunset, 'day');
-    push(b.sunset, b.civilDusk, 'civil');
-    push(b.civilDusk, b.nautDusk, 'nautical');
-    push(b.nautDusk, b.astroDusk, 'astronomical');
-    push(b.astroDusk, 24, 'night');
-  } else {
-    // Polartag/-nacht: ganzer Ring in einer Zone (§10-nahe Sonderfälle).
-    const zone = times.noonElevation > 0 ? 'day' : 'night';
-    segs.push({ from: 0, to: 24, zone });
-  }
-
-  const zoneLayer = el('g', {});
-  for (const s of segs) {
-    const zoneName = t(`zone.${s.zone}`);
-    const path = el('path', {
-      d: annularSector(R_TIME_OUT, R_TIME_IN, hourToAngle(s.from), hourToAngle(s.to)),
-      fill: zoneColor[s.zone] ?? palette.ringNight,
-      class: 'dial__hint',
-      'data-name': zoneName,
-    });
-    const title = el('title', {});
-    title.textContent = zoneName;
-    path.appendChild(title);
-    zoneLayer.appendChild(path);
-  }
-  svg.appendChild(zoneLayer);
-
-  // Stundenmarken (alle 3 h) + Beschriftung 0/6/12/18.
-  const ticks = el('g', {});
-  for (let h = 0; h < 24; h += 3) {
-    const a = hourToAngle(h);
-    const [x0, y0] = polar(R_TIME_OUT, a);
-    const [x1, y1] = polar(R_TIME_OUT - 10, a);
-    ticks.appendChild(
-      el('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: palette.textDim, 'stroke-width': 1 })
+  const out: string[] = [];
+  const ring = (r: number, color: string, extra = ''): void =>
+    void out.push(`<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="${color}" ${extra}/>`);
+  const tick = (r0: number, r1: number, a: number, color: string, w: number, extra = ''): void => {
+    const [x0, y0] = polar(r0, a);
+    const [x1, y1] = polar(r1, a);
+    out.push(
+      `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${color}" stroke-width="${w}" ${extra}/>`
     );
-    if (h % 6 === 0) {
-      const [lx, ly] = polar(R_TIME_OUT + 20, a);
-      const label = el('text', {
-        x: lx,
-        y: ly,
-        fill: palette.text,
-        'font-size': 13,
-        'font-family': 'Martian Mono, monospace',
-        'text-anchor': 'middle',
-        'dominant-baseline': 'central',
-      });
-      label.textContent = String(h).padStart(2, '0');
-      ticks.appendChild(label);
-    }
-  }
-  svg.appendChild(ticks);
-
-  // --- Modul-Overlay: Bögen (Zeitfenster) + Marker (Zeitpunkte) -----------
-  if (state.overlay) {
-    const ov = el('g', { class: 'dial__overlay' });
-    for (const arc of state.overlay.arcs) {
-      const fromH = localHour(arc.from, tz);
-      let toH = localHour(arc.to, tz);
-      if (fromH == null || toH == null) continue;
-      if (toH <= fromH) toH += 24; // Fenster über Mitternacht
-      const name = t(arc.labelKey);
-      const path = el('path', {
-        d: arcStroke(R_OVERLAY, hourToAngle(fromH), hourToAngle(toH)),
-        fill: 'none',
-        stroke: arc.color,
-        'stroke-width': 5,
-        'stroke-linecap': 'round',
-        opacity: 0.9,
-        class: 'dial__hint',
-        'data-name': name,
-      });
-      const title = el('title', {});
-      title.textContent = name;
-      path.appendChild(title);
-      ov.appendChild(path);
-    }
-    for (const mk of state.overlay.markers) {
-      const h = localHour(mk.at, tz);
-      if (h == null) continue;
-      const [mx, my] = polar(R_OVERLAY, hourToAngle(h));
-      const name = t(mk.labelKey);
-      const circle = mk.hollow
-        ? el('circle', {
-            cx: mx,
-            cy: my,
-            r: 4.5,
-            fill: palette.bg,
-            stroke: mk.color,
-            'stroke-width': 2,
-            class: 'dial__hint',
-            'data-name': name,
-          })
-        : el('circle', {
-            cx: mx,
-            cy: my,
-            r: 4.5,
-            fill: mk.color,
-            class: 'dial__hint',
-            'data-name': name,
-          });
-      const title = el('title', {});
-      title.textContent = name;
-      circle.appendChild(title);
-      ov.appendChild(circle);
-    }
-    svg.appendChild(ov);
-  }
-
-  // --- Sonnenhöchststand-Marker (der Versatz, sichtbar) -------------------
-  const solarNoonHour = localHour(times.solarNoon, tz);
-  if (solarNoonHour != null) {
-    const a = hourToAngle(solarNoonHour);
-    const [sx, sy] = polar((R_TIME_OUT + R_TIME_IN) / 2, a);
-    const solarNoonName = t('dial.solarNoon', {
-      time: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(
-        times.solarNoon
-      ),
-    });
-    const noonMarker = el('g', { class: 'dial__hint', 'data-name': solarNoonName });
-    noonMarker.appendChild(el('circle', { cx: sx, cy: sy, r: 9, fill: palette.accent }));
-    noonMarker.appendChild(
-      el('circle', { cx: sx, cy: sy, r: 9, fill: 'none', stroke: palette.bg, 'stroke-width': 1 })
-    );
-    const noonTitle = el('title', {});
-    noonTitle.textContent = solarNoonName;
-    noonMarker.appendChild(noonTitle);
-    svg.appendChild(noonMarker);
-
-    // dünne Linie von 12:00-Position zum Marker verdeutlicht die Abweichung
-    const [nx, ny] = polar((R_TIME_OUT + R_TIME_IN) / 2, hourToAngle(12));
-    const legalNoonName = t('dial.legalNoon');
-    const legalMarker = el('g', { class: 'dial__hint', 'data-name': legalNoonName });
-    legalMarker.appendChild(el('circle', { cx: nx, cy: ny, r: 3, fill: palette.textDim }));
-    const legalTitle = el('title', {});
-    legalTitle.textContent = legalNoonName;
-    legalMarker.appendChild(legalTitle);
-    svg.appendChild(legalMarker);
-  }
-
-  // --- Kompassring innen: Sonne & Mond an ihrer Azimut-Position -----------
-  svg.appendChild(
-    el('circle', {
-      cx: C,
-      cy: C,
-      r: R_COMPASS,
-      fill: 'none',
-      stroke: palette.textDim,
-      'stroke-width': 1,
-      'stroke-dasharray': '2 4',
-    })
-  );
-  for (const [dir, ang] of [
-    ['N', 0],
-    ['O', 90],
-    ['S', 180],
-    ['W', 270],
-  ] as const) {
-    const [dx, dy] = polar(R_COMPASS - 14, ang);
-    const label = el('text', {
-      x: dx,
-      y: dy,
-      fill: palette.textDim,
-      'font-size': 10,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-    });
-    label.textContent = dir;
-    svg.appendChild(label);
-  }
-
-  // --- Analoge Stunden-/Minuten-/Sekundenzeiger ---------------------------
-  // Klassische 12-h-Uhr-Geometrie (0 = oben, im Uhrzeigersinn) als
-  // vertrauter Lesehilfe-Layer — bewusst blass, damit Sonnenstand und
-  // Zonenring optisch führend bleiben. Vor Sonne/Mond gezeichnet, damit
-  // deren Marker im Überlappungsfall darüberliegen.
-  const nowHour = ((((time.getTime() + tz * 60_000) / 3_600_000) % 24) + 24) % 24;
-  const minuteOfHour = (nowHour - Math.floor(nowHour)) * 60;
-  const secondOfMinute = (minuteOfHour - Math.floor(minuteOfHour)) * 60;
-  const hourAngle = (nowHour % 12) * 30;
-  const minuteAngle = minuteOfHour * 6;
-  const secondAngle = secondOfMinute * 6;
-  const hand = (
-    x2: number,
-    y2: number,
-    width: number,
+  };
+  const text = (
+    r: number,
+    a: number,
+    content: string,
+    size: number,
     color: string,
-    nameKey: string
-  ): SVGElement => {
-    const name = t(nameKey);
-    const g = el('g', { class: 'dial__hint', opacity: 0.32, 'data-name': name });
-    g.appendChild(
-      el('line', {
-        x1: C,
-        y1: C,
-        x2,
-        y2,
-        stroke: color,
-        'stroke-width': width,
-        'stroke-linecap': 'round',
-      })
+    extra = ''
+  ): void => {
+    const [x, y] = polar(r, a);
+    out.push(
+      `<text x="${x}" y="${y}" dominant-baseline="central" text-anchor="middle" font-size="${size}" fill="${color}" ${extra}>${content}</text>`
     );
-    const title = el('title', {});
-    title.textContent = name;
-    g.appendChild(title);
-    return g;
   };
-  const [hhx, hhy] = polar(65, hourAngle);
-  svg.appendChild(hand(hhx, hhy, 3, palette.text, 'dial.hourHand'));
-  const [mhx, mhy] = polar(100, minuteAngle);
-  svg.appendChild(hand(mhx, mhy, 2, palette.text, 'dial.minuteHand'));
-  const [shx, shy] = polar(128, secondAngle);
-  svg.appendChild(hand(shx, shy, 1, palette.accent, 'dial.secondHand'));
+  /** Rand in Grundfarbe, damit Schrift über Linien lesbar bleibt. */
+  const halo = `paint-order="stroke" stroke="${p.bg}" stroke-width="5" stroke-linejoin="round"`;
+  const hint = (name: string, content: string): string =>
+    `<g class="dial__hint" data-name="${escapeHtml(name)}"><title>${escapeHtml(name)}</title>${content}</g>`;
 
-  // Planeten (nur wenn der Layer aktiv ist, §7.4): Größe nach Helligkeit,
-  // eigene Farbe. Der Name steht nicht mehr dauerhaft am Ring (überlagerte
-  // sich mit Himmelsrichtungen und anderen Markern), sondern nur als Tooltip:
-  // natives <title> für Maus-Hover, data-name für den Touch-Tooltip in main.ts.
-  for (const p of objects.filter(o => o.kind === 'planet')) {
-    if (p.horizontal.elevation <= -0.833) continue;
-    const [px, py] = polar(R_COMPASS, p.horizontal.azimuth);
-    const dot = el('circle', {
-      cx: px,
-      cy: py,
-      r: planetRadius(p.magnitude),
-      fill: PLANET_COLOR[p.id] ?? palette.secondary,
-      class: 'dial__hint',
-      'data-name': t(p.nameKey),
-    });
-    const title = el('title', {});
-    title.textContent = t(p.nameKey);
-    dot.appendChild(title);
-    svg.appendChild(dot);
-  }
+  // --- Lünette ------------------------------------------------------------
+  ring(414, hair, 'stroke-dasharray="1 3"');
+  for (const a of [45, 135, 225, 315]) tick(404, 426, a, p.text, 1.5);
+  for (const a of [84, 264])
+    out.push(`<path d="${arc(410, a, a + 12)}" fill="none" stroke="${p.text}" stroke-width="4"/>`);
+  const curved = (id: string, content: string): string =>
+    `<text font-size="11" letter-spacing="3.4" fill="${faint}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${escapeHtml(content)}</textPath></text>`;
+  out.push(
+    `<defs><path id="dial-top" d="M28 350.9A398 398 0 0 1 812 350.9"/><path id="dial-bottom" d="M17.2 491A409 409 0 0 0 822.8 491"/></defs>`,
+    curved(
+      'dial-top',
+      `${t('dial.legalTime')} · ${state.zone} · ${state.coordinates}`.toUpperCase()
+    ),
+    curved('dial-bottom', `${state.place} · ${state.dateLabel}`.toUpperCase())
+  );
 
-  const sun = objects.find(o => o.kind === 'sun');
-  const moon = objects.find(o => o.kind === 'moon');
-  for (const obj of [moon, sun]) {
-    if (!obj) continue;
-    const above = obj.horizontal.elevation > -0.833;
-    const [ox, oy] = polar(R_COMPASS, obj.horizontal.azimuth);
-    if (obj.kind === 'sun') {
-      // Warmes Gold statt des Rot-Akzents (der bei Nacht sogar türkis wäre) —
-      // dieselbe Farbe wie der Tagesring, dazu kurze Strahlen für den Sonnen-Look.
-      const r = above ? 9 : 6;
-      // Blende die Kompass-Linie hinter dem Marker aus, damit dieser bei
-      // reduzierter Deckkraft (unter dem Horizont) trotzdem darüber liegt.
-      svg.appendChild(el('circle', { cx: ox, cy: oy, r, fill: palette.bg }));
-      const g = el('g', {
-        opacity: above ? 1 : 0.35,
-        class: 'dial__hint',
-        'data-name': t('object.sun'),
-      });
-      for (let i = 0; i < 8; i++) {
-        const rad = (i / 8) * 2 * Math.PI;
-        g.appendChild(
-          el('line', {
-            x1: ox + Math.cos(rad) * (r + 3),
-            y1: oy + Math.sin(rad) * (r + 3),
-            x2: ox + Math.cos(rad) * (r + 7),
-            y2: oy + Math.sin(rad) * (r + 7),
-            stroke: palette.ringDay,
-            'stroke-width': 2,
-            'stroke-linecap': 'round',
-          })
-        );
-      }
-      g.appendChild(el('circle', { cx: ox, cy: oy, r, fill: palette.ringDay }));
-      const title = el('title', {});
-      title.textContent = t('object.sun');
-      g.appendChild(title);
-      svg.appendChild(g);
-    } else {
-      // Blende die Kompass-Linie hinter dem Marker aus, damit dieser bei
-      // reduzierter Deckkraft (unter dem Horizont) trotzdem darüber liegt.
-      svg.appendChild(el('circle', { cx: ox, cy: oy, r: 8, fill: palette.bg }));
-      const g = el('g', {
-        opacity: above ? 1 : 0.3,
-        class: 'dial__hint',
-        'data-name': t('object.moon'),
-      });
-      g.appendChild(el('circle', { cx: ox, cy: oy, r: 8, fill: palette.secondary }));
-      // Beleuchtungsgrad als Sichel andeuten
-      const illum = (obj.metadata?.illumination as number) ?? 0.5;
-      g.appendChild(
-        el('circle', {
-          cx: ox - (1 - illum) * 8,
-          cy: oy,
-          r: 8,
-          fill: palette.surface,
-          opacity: 0.55,
-        })
-      );
-      const title = el('title', {});
-      title.textContent = t('object.moon');
-      g.appendChild(title);
-      svg.appendChild(g);
-    }
-  }
-
-  // --- Innerer Ring: persönlicher Rhythmus (§26.4) ------------------------
-  if (state.chrono) {
-    const R_SLEEP = 92;
-    const onsetH = state.chrono.idealOnsetMin / 60;
-    let wakeH = state.chrono.idealWakeMin / 60;
-    if (wakeH <= onsetH) wakeH += 24; // Schlaffenster über Mitternacht
-    const sleepName = t('dial.sleepWindow');
-    const sleepGroup = el('g', { class: 'dial__hint', 'data-name': sleepName });
-    sleepGroup.appendChild(
-      el('path', {
-        d: annularSector(R_SLEEP + 5, R_SLEEP - 5, hourToAngle(onsetH), hourToAngle(wakeH)),
-        fill: palette.secondary,
-        opacity: 0.5,
-      })
+  // --- Gesetzliche Skala --------------------------------------------------
+  ring(R_TICKS, hair);
+  for (let i = 0; i < 288; i++) {
+    const quarter = i % 3 === 0;
+    tick(
+      R_TICKS - (quarter ? 10 : 6),
+      R_TICKS,
+      i * 1.25,
+      quarter ? p.textDim : faint,
+      quarter ? 1 : 0.8
     );
-    const [mx, my] = polar(R_SLEEP, hourToAngle(state.chrono.msfScMin / 60));
-    sleepGroup.appendChild(el('circle', { cx: mx, cy: my, r: 4, fill: palette.secondary }));
-    const sleepTitle = el('title', {});
-    sleepTitle.textContent = sleepName;
-    sleepGroup.appendChild(sleepTitle);
-    svg.appendChild(sleepGroup);
+  }
+  for (let i = 0; i < 96; i++) {
+    const a = i * 3.75;
+    if (i % 24 === 0) tick(330, 362, a, p.text, 2.2);
+    else if (i % 4 === 0) tick(338, 356, a, p.text, 1.2);
+    else tick(344, 352, a, faint, 1);
+  }
+  for (let h = 0; h < 24; h++) {
+    const major = h % 6 === 0;
+    text(
+      R_NUMBERS,
+      hourToAngle(h),
+      String(h).padStart(2, '0'),
+      major ? 17 : 12.5,
+      major ? p.text : p.textDim,
+      `class="dial__num${major ? ' dial__num--major' : ''}"`
+    );
   }
 
-  // --- Zeiger auf die aktuelle gesetzliche Zeit ---------------------------
-  const [hx, hy] = polar(R_TIME_OUT - 4, hourToAngle(nowHour));
-  svg.appendChild(el('circle', { cx: C, cy: C, r: 4, fill: palette.text }));
-  svg.appendChild(
-    el('line', {
-      x1: C,
-      y1: C,
-      x2: hx,
-      y2: hy,
-      stroke: palette.text,
-      'stroke-width': 2.5,
-      'stroke-linecap': 'round',
-    })
+  // --- Lichtring ----------------------------------------------------------
+  ring(R_LIGHT, hair);
+  const bandStyle: Record<string, string> = {
+    day: `stroke="${p.text}"`,
+    golden: `stroke="${p.textDim}"`,
+    blue: `stroke="${p.accent}" stroke-opacity="0.6"`,
+    twilight: `stroke="${faint}" stroke-dasharray="2 5"`,
+  };
+  for (const b of state.bands) {
+    if (b.id === 'night') continue;
+    const d = arc(R_LIGHT, hourToAngle(b.from / 60), hourToAngle(b.to / 60));
+    out.push(
+      hint(
+        t(`band.${b.id}`),
+        `<path d="${d}" fill="none" stroke-width="16" ${bandStyle[b.id]}/><path d="${d}" fill="none" stroke="transparent" stroke-width="22"/>`
+      )
+    );
+  }
+
+  // --- Sonnenzeit-Skala, um den Versatz verdreht --------------------------
+  const shift = state.offsetMinutes * 0.25;
+  ring(R_SOLAR, hair);
+  for (let h = 0; h < 24; h++) {
+    const major = h % 6 === 0;
+    const a = hourToAngle(h) + shift;
+    tick(R_SOLAR - (major ? 9 : 4), R_SOLAR, a, p.accent, major ? 1.6 : 1);
+    if (major) text(236, a, String(h).padStart(2, '0'), 12, p.accent, `class="dial__num"`);
+  }
+  if (Math.abs(state.offsetMinutes) >= 2) {
+    // Bogen vom gesetzlichen Mittag zum Sonnenhöchststand, Pfeil in Richtung der Sonne.
+    const [from, to] = shift > 0 ? [0, shift] : [shift, 0];
+    const dir = Math.sign(shift);
+    const [tx, ty] = polar(270, shift);
+    out.push(
+      hint(
+        t('dial.solarNoon', { time: clock(times.solarNoon) }),
+        `<path d="${arc(270, from, to)}" fill="none" stroke="${p.accent}" stroke-width="4"/>` +
+          `<path d="M0 0L${-dir * 14} -8V8Z" transform="translate(${tx} ${ty}) rotate(${shift.toFixed(1)})" fill="${p.accent}"/>`
+      )
+    );
+    text(
+      333,
+      dir * 3.6,
+      `Δ ${Math.abs(state.offsetMinutes)} MIN`,
+      11.5,
+      p.accent,
+      `class="dial__num" ${halo} style="text-anchor:${dir > 0 ? 'start' : 'end'}"`
+    );
+  }
+
+  // --- Auf- und Untergang -------------------------------------------------
+  for (const [at, key] of [
+    [times.sunrise, 'dial.sunrise'],
+    [times.sunset, 'dial.sunset'],
+  ] as const) {
+    if (!at) continue;
+    const a = angleOf(at);
+    const left = a < 0;
+    const [x, y] = polar(276, a);
+    const [lx, ly] = polar(226, a);
+    tick(R_NEXT, 276, a, p.textDim, 1, 'stroke-dasharray="3 3"');
+    out.push(
+      hint(
+        `${t(key)} ${clock(at)}`,
+        `<circle cx="${x}" cy="${y}" r="4" fill="${p.text}"/><text x="${lx}" y="${ly}" dy="-6" text-anchor="${left ? 'end' : 'start'}" transform="rotate(${(left ? a + 90 : a - 90).toFixed(1)} ${lx} ${ly})" font-size="11.5" fill="${p.textDim}" class="dial__num" ${halo}>${clock(at)}</text>`
+      )
+    );
+  }
+
+  // --- Angeheftetes Modul: Bögen (Zeitfenster) und Marker (Zeitpunkte) -----
+  for (const o of state.overlay?.arcs ?? []) {
+    if (!o.from || !o.to) continue;
+    const a0 = angleOf(o.from);
+    let a1 = angleOf(o.to);
+    if (a1 <= a0) a1 += 360; // Fenster über Mitternacht
+    out.push(
+      hint(
+        t(o.labelKey),
+        `<path d="${arc(R_OVERLAY, a0, a1)}" fill="none" stroke="${o.color}" stroke-width="6"/>`
+      )
+    );
+  }
+  for (const m of state.overlay?.markers ?? []) {
+    if (!m.at) continue;
+    const [x, y] = polar(R_OVERLAY, angleOf(m.at));
+    const look = m.hollow
+      ? `fill="${p.bg}" stroke="${m.color}" stroke-width="2.5"`
+      : `fill="${m.color}"`;
+    out.push(hint(t(m.labelKey), `<circle cx="${x}" cy="${y}" r="6" ${look}/>`));
+  }
+
+  // --- Persönlicher Rhythmus (§26.4) ---------------------------------------
+  ring(R_SLEEP, faint, 'stroke-dasharray="1 7"');
+  if (state.chrono) {
+    const a0 = hourToAngle(state.chrono.idealOnsetMin / 60);
+    let a1 = hourToAngle(state.chrono.idealWakeMin / 60);
+    if (a1 <= a0) a1 += 360;
+    const [x, y] = polar(R_SLEEP, hourToAngle(state.chrono.msfScMin / 60));
+    out.push(
+      hint(
+        t('dial.sleepWindow'),
+        `<path d="${arc(R_SLEEP, a0, a1)}" fill="none" stroke="${p.secondary}" stroke-width="9" stroke-opacity="0.6"/><circle cx="${x}" cy="${y}" r="5" fill="${p.secondary}"/>`
+      )
+    );
+  }
+
+  // --- Jetzt, mit Bogen bis zum nächsten Lichtwechsel ----------------------
+  const now = angleOf(state.time);
+  if (state.nextLight) {
+    let to = angleOf(state.nextLight);
+    if (to <= now) to += 360;
+    const [x, y] = polar(R_NEXT, to);
+    out.push(
+      hint(
+        t('dial.nextLight', { time: clock(state.nextLight) }),
+        `<path d="${arc(R_NEXT, now, to)}" fill="none" stroke="${p.text}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="${p.bg}" stroke="${p.text}" stroke-width="2"/>`
+      )
+    );
+  }
+  tick(R_NEXT, 302, now, p.text, 2);
+  const [dx, dy] = polar(302, now);
+  const [mx, my] = polar(R_LIGHT, now);
+  out.push(
+    `<circle cx="${dx}" cy="${dy}" r="6" fill="${p.text}"/>`,
+    `<circle cx="${mx}" cy="${my}" r="13" fill="${p.bg}" stroke="${p.accent}" stroke-width="2"/><circle cx="${mx}" cy="${my}" r="3.5" fill="${p.accent}"/>`
+  );
+  const sideways = Math.sin((now * Math.PI) / 180);
+  const anchor = Math.abs(sideways) < 0.25 ? 'middle' : sideways > 0 ? 'start' : 'end';
+  text(
+    364,
+    now,
+    state.live ? `${t('time.now').toUpperCase()} ${clock(state.time)}` : clock(state.time),
+    12.5,
+    p.text,
+    `class="dial__num dial__now" letter-spacing="1.5" ${halo} style="text-anchor:${anchor}"`
   );
 
-  // --- Barrierefreie Zustandsbeschreibung (§13) ---------------------------
-  const sunElev = sun ? Math.round(sun.horizontal.elevation) : 0;
-  const zone = t(zoneForElevation(sun?.horizontal.elevation ?? -90).nameKey);
-  const dir = t(azimuthDirKey(sun?.horizontal.azimuth ?? 0));
-  const timeStr = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(
-    time
-  );
-  const a11yLabel = t('a11y.dialState', { elev: sunElev, dir, time: timeStr, zone });
-  svg.setAttribute('aria-label', a11yLabel);
-
-  return { svg, a11yLabel };
+  const host = document.createElement('div');
+  host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW.min} ${VIEW.min} ${VIEW.size} ${VIEW.size}" width="100%" height="100%" role="img" class="dial" font-family="'Martian Mono', monospace" aria-label="${escapeHtml(state.a11yLabel)}">${out.join('')}</svg>`;
+  return host.firstElementChild as SVGElement;
 }

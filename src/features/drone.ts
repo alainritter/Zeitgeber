@@ -1,47 +1,34 @@
 /**
  * Fähigkeit `drone` — Flugfenster für Drohnen (Spec §31.4).
  *
- * EU-Betriebsregeln knüpfen an Tageslicht bzw. bürgerliche Dämmerung an. Zeigt
- * das Lichtfenster für heute und einen Countdown. **Es gilt §5.3: zeigt
+ * EU-Betriebsregeln knüpfen an Tageslicht bzw. bürgerliche Dämmerung an. **Es gilt §5.3: zeigt
  * Lichtverhältnisse, keine Rechtsauskunft** — der Hinweis ist verpflichtend.
- * Panel bei Bedarf (§7.4).
  */
 
-import type { GeoLocation } from '../core/astro-engine';
-import { sunPosition, sunTimes } from '../core/astro-engine';
-import type { Translator } from '../i18n';
+import { dayAnchor, sunTimes } from '../core/astro-engine';
+import { utcOffsetMinutes } from '../core/time-engine';
+import { dayGlyph, fmtRange, fmtSpan, type Card, type CardContext } from '../views/card';
 
-const fmt = (d: Date | null): string =>
-  d ? new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(d) : '—';
-const range = (a: Date | null, b: Date | null): string => (a && b ? `${fmt(a)} – ${fmt(b)}` : '—');
-
-export function renderDroneCard(location: GeoLocation, date: Date, t: Translator): string {
-  const times = sunTimes(date, location);
-  const sun = sunPosition(date, location);
-
+export function droneCard(ctx: CardContext): Card {
+  const { location, now, t } = ctx;
+  const times = sunTimes(dayAnchor(now, utcOffsetMinutes(now, location.timeZone)), location);
   // Lichtfenster: bürgerliche Dämmerung morgens bis abends (Sonne ≥ −6°).
   const from = times.civilDawn;
   const to = times.civilDusk;
-  const withinLight = sun.elevation >= -6;
-  let statusKey = 'drone.night';
-  let countdown = '';
-  if (withinLight && to) {
-    statusKey = 'drone.open';
-    const mins = Math.max(0, Math.round((to.getTime() - date.getTime()) / 60_000));
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    countdown = h === 0 ? `${m} ${t('unit.min')}` : `${h} ${t('unit.hour')} ${m} ${t('unit.min')}`;
+  const open = from && to ? now >= from && now < to : times.noonElevation > 0;
+  const rows: Card['rows'] = [
+    [t('drone.lightWindow'), fmtRange(from, to, ctx)],
+    [t('drone.daylight'), fmtRange(times.sunrise, times.sunset, ctx)],
+  ];
+  if (open && to) {
+    rows.unshift([t('drone.closesIn'), fmtSpan((to.getTime() - now.getTime()) / 60_000, t)]);
   }
-
-  return `
-    <div class="comfort__section">
-      <span class="comfort__k">${t('drone.status')}</span>
-      <p class="comfort__v">${t(statusKey)}${countdown ? ` · ${t('drone.remaining', { dur: countdown })}` : ''}</p>
-    </div>
-    <dl class="comfort__rows">
-      <div><dt>${t('drone.lightWindow')}</dt><dd>${range(from, to)}</dd></div>
-      <div><dt>${t('drone.daylight')}</dt><dd>${range(times.sunrise, times.sunset)}</dd></div>
-    </dl>
-    <p class="solar__note">${t('drone.legal')}</p>
-  `;
+  return {
+    chip: t(open ? 'drone.chipOpen' : 'drone.chipClosed'),
+    hot: open,
+    title: t(open ? 'drone.open' : 'drone.night'),
+    glyph: dayGlyph([[from, to]], 'g-ink', ctx),
+    rows,
+    note: t('drone.legal'),
+  };
 }

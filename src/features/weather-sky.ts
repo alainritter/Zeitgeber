@@ -42,7 +42,7 @@ const FINE_COLS = 48;
 const FINE_ROWS = 27;
 /** Textbereiche, die ihre Schriftfarbe lokal nach dem Bild dahinter wählen. */
 const TONE_ZONES =
-  '.info-card__head, .info-card__body > *, .sky__cell, .readout__legal, .readout__solar, .offset, .offset__explain, .locbar__cell, .brand__tag, .chip, .seg__btn';
+  '.where, .times, .offset, .elev, .brand__tag, .topbar__coords, .group__head, .foot__row, .seg__btn';
 
 interface Stage {
   el: HTMLElement;
@@ -308,8 +308,6 @@ export class WeatherSky {
       const px: string[] = [];
       for (const g of grids)
         for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) px.push(g[y * FINE_COLS + x]);
-      // Ohne Übergang: Die Karten werden jede Sekunde neu gebaut, die globale Farb-Transition
-      // (styles.css, `body *`) ließe sie sonst von der Palettenfarbe zur lokalen überblenden.
       el.dataset.tone = '';
       const text = adaptText(px, st.bg, this.scrim, st.text, 7);
       const dim = adaptText(px, st.bg, this.scrim, st.textDim, 4.5);

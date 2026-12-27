@@ -2,12 +2,14 @@
 
 **Ansichten**
 
-| Ansicht      | Beschreibung                                                                                                                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Zifferblatt  | 24-Stunden-Sonnenuhr mit kontinuierlichen Dämmerungszonen, Sonnenhöchststand-Marker, Kompassring und – bei aktivem Rhythmus – drei überlagerten Ringen (Sonne, gesetzliche Zeit, Körper-Rhythmus) |
-| Himmelskarte | 2D-Allsky-Karte, Zenit in der Mitte, alle Objekte an ihrer realen Position                                                                                                                        |
-| Objektliste  | „Heute Nacht sichtbar", sortiert nach Höhe, mit Helligkeit und Richtung                                                                                                                           |
-| Zeitreise    | jeder Zeitpunkt frei wählbar – Vergangenheit wie Zukunft, „Der Himmel bei deiner Geburt"                                                                                                          |
+| Ansicht      | Beschreibung                                                                                                                                                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Zifferblatt  | 24-Stunden-Instrument mit gesetzlicher Skala, Lichtring (Tag, goldene und blaue Stunde, Dämmerung), verdrehter Sonnenzeit-Skala und – bei aktivem Rhythmus – Schlaffenster; in der Mitte eine drehbare 3D-Erde mit Tag-Nacht-Grenze, Ort, Sonne, Mond und Planeten |
+| Himmelskarte | 2D-Allsky-Karte, Zenit in der Mitte, alle Objekte an ihrer realen Position                                                                                                                                                                                         |
+| Objektliste  | „Heute Nacht sichtbar", sortiert nach Höhe, mit Helligkeit und Richtung                                                                                                                                                                                            |
+| Tageslauf    | spielt 24 Stunden in 14 Sekunden ab                                                                                                                                                                                                                                |
+| Mond         | 3D-Mond in seiner heutigen Gestalt, mit Beleuchtung, Auf-/Untergang und den nächsten Hauptphasen                                                                                                                                                                   |
+| Zeitreise    | jeder Zeitpunkt frei wählbar – Vergangenheit wie Zukunft, „Der Himmel bei deiner Geburt"                                                                                                                                                                           |
 
 **Am Himmel**
 
@@ -45,9 +47,9 @@ Gerät.
 | Teilen & Export       | aktuelle Ansicht als hochauflösendes PNG mit Fußzeile                                                                                                                                                     |
 | Wandmodus             | lebende Wanduhr mit Abdunklung und Einbrennschutz                                                                                                                                                         |
 
-Alle optionalen Module sind **standardmäßig deaktiviert** – wer nichts
-konfiguriert, sieht ein ruhiges Zifferblatt. Die Breite wird erst sichtbar, wenn
-jemand danach sucht.
+Die neun Info-Karten stehen unter dem Zifferblatt in drei Gruppen (Draußen,
+Zuhause, Am Himmel) und sind **ab Werk eingeschaltet**; „Module verwalten“ im Fuß
+blendet sie einzeln aus. Himmels-Ebenen und Wetterhimmel sind ab Werk aus.
 
 ## Plattformen
 

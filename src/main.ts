@@ -11,7 +11,7 @@
 import './styles.css';
 
 import { ObjectBus } from './core/object-bus';
-import { paletteForElevation, zoneForElevation } from './core/theme-engine';
+import { mixHex, paletteForElevation, zoneForElevation, type Palette } from './core/theme-engine';
 import { solarOffset, utcOffsetMinutes } from './core/time-engine';
 import {
   DEFAULT_LOCATION,
@@ -25,7 +25,18 @@ import {
   type StoredLocation,
 } from './core/location';
 import type { GeoLocation, SunTimes } from './core/astro-engine';
-import { SYNODIC_MONTH_DAYS, sunPosition, sunTimes } from './core/astro-engine';
+import {
+  dayAnchor,
+  moonElongation,
+  moonInfo,
+  nextMoonPhases,
+  sunPosition,
+  sunTimes,
+} from './core/astro-engine';
+import { BODY_IDS, bodyStates, nextHorizonEvent, type BodyState } from './core/bodies';
+import { lightBands, type LightBand } from './core/light-bands';
+import { moonlightForecast } from './core/outdoor';
+import { skyDirection } from './core/sky-vector';
 import type { CelestialObject } from './core/types';
 import { sunProvider } from './providers/sun';
 import { moonProvider } from './providers/moon';
@@ -33,9 +44,12 @@ import { planetsProvider } from './providers/planets';
 import { starsProvider } from './providers/stars';
 import { deepSkyProvider } from './providers/deep-sky';
 import { satellitesProvider } from './providers/satellites';
-import { renderSatCard, refreshTles } from './features/satellites';
-import { renderDial } from './views/dial';
+import { satCard, refreshTles } from './features/satellites';
+import { renderCard, type Card, type CardContext } from './views/card';
+import { DIAL_CENTER, renderDial } from './views/dial';
+import type { Globe } from './views/globe';
 import { moonDiscSvg } from './views/moon-disc';
+import type { MoonSphere } from './views/moon-sphere';
 import { renderObjectList } from './views/object-list';
 import { renderSkyMap } from './views/sky-map';
 import { buildOverlay, type DialOverlay, type OverlayId } from './core/dial-overlay';
@@ -44,7 +58,7 @@ import { WallMode } from './features/wallmode';
 import {
   fetchNowcast,
   fetchWeather,
-  observationRating,
+  weatherCard,
   weatherCondition,
   type WeatherNow,
 } from './features/weather';
@@ -57,20 +71,20 @@ import {
   type WeatherAlert,
 } from './core/weather-alerts';
 import { sceneForCode, WEATHER_SCENES, type WeatherScene } from './core/weather-scene';
-import { fetchCivilWarnings, renderWarnCard } from './features/civil-warnings';
+import { fetchCivilWarnings, warnCard } from './features/civil-warnings';
 import { nearestKreis, type CivilWarning } from './core/civil-warnings';
 import { renderViewToBlob, shareOrDownload } from './features/share';
 import { openSolarYield } from './features/solar-yield';
 import { openPrayerTimes } from './features/prayer-times';
 import { openChronobiology, currentChrono } from './features/chronobiology';
-import { renderOutdoorCard } from './features/outdoor';
+import { outdoorCard } from './features/outdoor';
 import { openAbout } from './features/about';
-import { renderWheelCard } from './features/wheel-of-year';
+import { wheelCard } from './features/wheel-of-year';
 import { openGarden, openArchitecture } from './features/sun-hours-panels';
-import { renderComfortCard, refreshComfortTemps } from './features/comfort';
-import { renderWildlifeCard } from './features/wildlife';
-import { renderDroneCard } from './features/drone';
-import { renderMeteorCard } from './features/meteor-showers';
+import { comfortCard, refreshComfortTemps } from './features/comfort';
+import { wildlifeCard } from './features/wildlife';
+import { droneCard } from './features/drone';
+import { meteorCard } from './features/meteor-showers';
 import { openKids } from './features/kids';
 import {
   initReminders,
@@ -161,14 +175,11 @@ function setDialOverlay(id: OverlayId | null): void {
   rerender();
 }
 
-// Layout: ab 900px automatisch zweispaltig (Zifferblatt Mitte, Module
-// links/rechts), darunter automatisch gestapelt wie mobil — kein manueller
-// Umschalter mehr.
+// Ab 900px sitzt der Ansicht-Umschalter in der Kopfzeile, darunter in einer eigenen Zeile.
 const DESKTOP_LAYOUT_QUERY = window.matchMedia('(min-width: 900px)');
 
 function applyDesktopLayout(): void {
   const columns = DESKTOP_LAYOUT_QUERY.matches;
-  document.documentElement.dataset.desktopLayout = columns ? 'columns' : 'stacked';
   const target = columns ? $('.topbar__mid') : $('.controls');
   target.appendChild($('.seg'));
 }
@@ -308,7 +319,9 @@ const TOOL_MODULES: ToolModuleDef[] = [
 ];
 
 type InfoModuleKey =
-  'comfort' | 'outdoor' | 'wildlife' | 'meteor' | 'drone' | 'wheel' | 'sat' | 'warn';
+  'outdoor' | 'wildlife' | 'drone' | 'comfort' | 'weather' | 'warn' | 'wheel' | 'sat' | 'meteor';
+
+type GroupId = 'outdoor' | 'home' | 'sky';
 
 interface InfoModuleDef {
   key: InfoModuleKey;
@@ -316,40 +329,25 @@ interface InfoModuleDef {
   titleKey: string;
   icon: IconName;
   color: string;
-  /** Themenspalte im Breitbild-Layout: links = Vor-Ort/Umwelt, rechts = Himmel/Position (§9). */
-  side: 'left' | 'right';
-  render: (now: Date) => string;
+  group: GroupId;
+  card: (ctx: CardContext) => Card;
   /** Einmaliges Nachladen von Netzdaten, wenn die Karte eingeschaltet wird (§20). */
   onEnable?: () => void;
   /** Kurzer Zusatztext unter dem Label im Menü, z. B. eine Länder-Einschränkung. */
   hintKey?: string;
 }
 
-// Info-Module — reine Anzeige, bleiben als Dauer-Karte im Content-Bereich
-// sichtbar, solange eingeschaltet (§7.4, persistiert).
+// Info-Module — reine Anzeige, bleiben als Dauer-Karte sichtbar, solange eingeschaltet (§7.4,
+// persistiert). Die Reihenfolge bestimmt die Nummer der Karte (01–09).
 const INFO_MODULES: InfoModuleDef[] = [
-  {
-    key: 'comfort',
-    labelKey: 'comfort.button',
-    titleKey: 'comfort.title',
-    icon: 'thermometer-sun',
-    color: '#E8794A',
-    side: 'left',
-    render: now => renderComfortCard(location, now, t),
-    onEnable: () => void refreshComfortTemps(location).then(() => rerender()),
-  },
   {
     key: 'outdoor',
     labelKey: 'outdoor.button',
     titleKey: 'outdoor.title',
     icon: 'compass',
     color: '#4F9E8C',
-    side: 'left',
-    render: now =>
-      renderOutdoorCard(location, now, t, {
-        pinned: dialOverlay === 'outdoor',
-        onPin: (on: boolean) => setDialOverlay(on ? 'outdoor' : null),
-      }),
+    group: 'outdoor',
+    card: ctx => outdoorCard(ctx, dialOverlay === 'outdoor'),
   },
   {
     key: 'wildlife',
@@ -357,18 +355,8 @@ const INFO_MODULES: InfoModuleDef[] = [
     titleKey: 'wildlife.title',
     icon: 'bird',
     color: '#C98A5E',
-    side: 'left',
-    render: now => renderWildlifeCard(location, now, t),
-  },
-  {
-    key: 'warn',
-    labelKey: 'warn.button',
-    titleKey: 'warn.title',
-    icon: 'triangle-alert',
-    color: '#C94F3D',
-    side: 'left',
-    render: () => renderWarnCard(civilWarnings, nearestKreis(location)?.name ?? null, lang, t),
-    hintKey: 'warn.outsideDe',
+    group: 'outdoor',
+    card: wildlifeCard,
   },
   {
     key: 'drone',
@@ -376,8 +364,37 @@ const INFO_MODULES: InfoModuleDef[] = [
     titleKey: 'drone.title',
     icon: 'radar',
     color: '#5AA0D6',
-    side: 'right',
-    render: now => renderDroneCard(location, now, t),
+    group: 'outdoor',
+    card: droneCard,
+  },
+  {
+    key: 'comfort',
+    labelKey: 'comfort.button',
+    titleKey: 'comfort.title',
+    icon: 'thermometer-sun',
+    color: '#E8794A',
+    group: 'home',
+    card: comfortCard,
+    onEnable: () => void refreshComfortTemps(location).then(() => rerender()),
+  },
+  {
+    key: 'weather',
+    labelKey: 'weather.card',
+    titleKey: 'weather.card',
+    icon: 'cloud-sun',
+    color: '#6FA3C7',
+    group: 'home',
+    card: ctx => weatherCard(ctx, weather, weatherLoading, weatherAlertText()),
+  },
+  {
+    key: 'warn',
+    labelKey: 'warn.button',
+    titleKey: 'warn.title',
+    icon: 'triangle-alert',
+    color: '#C94F3D',
+    group: 'home',
+    card: ctx => warnCard(ctx, civilWarnings, nearestKreis(location)?.name ?? null),
+    hintKey: 'warn.outsideDe',
   },
   {
     key: 'wheel',
@@ -385,8 +402,8 @@ const INFO_MODULES: InfoModuleDef[] = [
     titleKey: 'wheel.title',
     icon: 'orbit',
     color: '#C77FA8',
-    side: 'right',
-    render: now => renderWheelCard(now, t),
+    group: 'sky',
+    card: wheelCard,
   },
   {
     key: 'sat',
@@ -394,8 +411,8 @@ const INFO_MODULES: InfoModuleDef[] = [
     titleKey: 'sat.title',
     icon: 'satellite',
     color: '#9AA0AD',
-    side: 'right',
-    render: now => renderSatCard(location, now, t),
+    group: 'sky',
+    card: satCard,
     onEnable: () => void refreshTles().then(() => rerender()),
   },
   {
@@ -404,18 +421,22 @@ const INFO_MODULES: InfoModuleDef[] = [
     titleKey: 'meteor.title',
     icon: 'sparkles',
     color: '#C9A94B',
-    side: 'right',
-    render: now => renderMeteorCard(location, now, t),
+    group: 'sky',
+    card: meteorCard,
   },
 ];
 
 const INFO_MODULES_KEY = 'zeitgeber.infoModules';
+/** Ohne gespeicherte Auswahl sind alle Karten an (Redesign, Karte 769). */
 const loadEnabledInfoModules = (): Set<InfoModuleKey> => {
+  const all = INFO_MODULES.map(m => m.key);
   try {
-    const raw = JSON.parse(localStorage.getItem(INFO_MODULES_KEY) ?? '[]') as string[];
-    return new Set(raw.filter((k): k is InfoModuleKey => INFO_MODULES.some(m => m.key === k)));
+    const raw = localStorage.getItem(INFO_MODULES_KEY);
+    if (raw === null) return new Set(all);
+    const saved = JSON.parse(raw) as string[];
+    return new Set(all.filter(k => saved.includes(k)));
   } catch {
-    return new Set();
+    return new Set(all);
   }
 };
 let enabledInfoModules: Set<InfoModuleKey> = loadEnabledInfoModules();
@@ -444,28 +465,32 @@ function toggleInfoModule(key: InfoModuleKey, row: HTMLElement): void {
   rerender();
 }
 
-// Bedürfnis-Profil aus dem Onboarding (§14-Erweiterung) → passende Module vorauswählen.
+/** Auswahl komplett ersetzen (Onboarding). */
+function setInfoModules(keys: InfoModuleKey[]): void {
+  for (const m of INFO_MODULES) setInfoModuleEnabled(m.key, keys.includes(m.key));
+}
+
+// Bedürfnis-Profil aus dem Onboarding (§14-Erweiterung) → nur die passenden Karten zeigen.
 // solar/sleep enthalten zusätzlich ein Werkzeug ohne An/Aus-Zustand (TOOL_MODULES) —
 // statt es zu „aktivieren“, öffnen wir es einmalig als Kennenlern-Moment.
 function applyOnboardProfile(profile: OnboardProfile | null): void {
   if (!profile) return;
   switch (profile) {
     case 'outdoor':
-      (['outdoor', 'wildlife', 'comfort'] as const).forEach(k => setInfoModuleEnabled(k, true));
+      setInfoModules(['outdoor', 'wildlife', 'drone', 'comfort', 'weather', 'warn']);
       break;
     case 'space':
-      // 'sat' lädt die TLEs bereits über sein onEnable (§20) — kein zweiter Fetch nötig.
-      (['sat', 'meteor', 'wheel'] as const).forEach(k => setInfoModuleEnabled(k, true));
+      setInfoModules(['weather', 'wheel', 'sat', 'meteor']);
       (['stars', 'planets', 'deep-sky', 'satellites'] as const).forEach(id =>
         setLayerEnabled(id, true)
       );
       break;
     case 'solar':
-      (['comfort', 'wheel'] as const).forEach(k => setInfoModuleEnabled(k, true));
+      setInfoModules(['outdoor', 'comfort', 'weather', 'wheel']);
       TOOL_MODULES.find(m => m.key === 'solar')?.open(currentTime());
       break;
     case 'sleep':
-      (['comfort', 'wildlife'] as const).forEach(k => setInfoModuleEnabled(k, true));
+      setInfoModules(['outdoor', 'wildlife', 'comfort', 'weather']);
       TOOL_MODULES.find(m => m.key === 'chrono')?.open(currentTime());
       break;
   }
@@ -480,7 +505,7 @@ app.innerHTML = `
     <header class="topbar">
       <div class="topbar__row">
         <div class="brand">
-          <img class="brand__mark" src="icon.svg" alt="" />
+          <svg class="brand__mark" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13"/><circle cx="15" cy="15" r="7" stroke-dasharray="2 2"/><path d="M15 0v8M15 22v8M0 15h8M22 15h8"/><circle class="brand__dot" cx="21.5" cy="8.5" r="2.6"/></svg>
           <div>
             <div class="brand__name" data-i18n="app.title"></div>
             <div class="brand__tag" data-i18n="app.tagline"></div>
@@ -488,22 +513,13 @@ app.innerHTML = `
         </div>
         <div class="topbar__mid"></div>
         <div class="topbar__actions">
-          <button class="iconbtn iconbtn--warn" id="warn-badge" aria-label="Warnungen" hidden>${icon('triangle-alert')}</button>
-          <button class="chip" id="t-share" data-i18n="share.button"></button>
-          <button class="iconbtn" id="burger" aria-label="Menü" aria-haspopup="dialog" aria-expanded="false">${icon('menu')}</button>
+          <span class="topbar__coords" id="coords"></span>
+          <button class="iconbtn iconbtn--warn" id="warn-badge" hidden>${icon('triangle-alert')}</button>
+          <button class="iconbtn" id="t-share">${icon('share')}</button>
+          <button class="iconbtn" id="burger" aria-haspopup="dialog" aria-expanded="false">${icon('menu')}</button>
         </div>
       </div>
-
-      <div class="timebar">
-        <div class="stepper">
-          <button class="chip chip--sm" id="t-day-back" data-i18n="time.dayBack"></button>
-          <button class="chip chip--sm" id="t-hr-back" data-i18n="time.hourBack"></button>
-          <button class="chip chip--sm" id="t-hr-fwd" data-i18n="time.hourFwd"></button>
-          <button class="chip chip--sm" id="t-day-fwd" data-i18n="time.dayFwd"></button>
-        </div>
-        <input class="t-input" id="t-input" type="datetime-local" aria-label="Zeitpunkt" />
-        <button class="chip" id="t-now" data-i18n="time.now"></button>
-      </div>
+      <div class="ruler"></div>
     </header>
 
     <div class="controls">
@@ -515,104 +531,128 @@ app.innerHTML = `
     </div>
 
     <main class="stage">
-      <div class="view-wrap" id="view-wrap"></div>
+      <div class="col col--read">
+        <form class="where" id="loc-search">
+          <span class="where__pin" aria-hidden="true">${icon('map-pin')}</span>
+          <input id="loc-input" type="text" autocomplete="off" />
+          <span class="where__date" id="where-date"></span>
+          <button class="where__submit" type="submit" data-i18n="loc.manual"></button>
+          <span class="where__msg" id="loc-msg" role="status" hidden></span>
+        </form>
 
-      <div class="dial-tip" id="dial-tip" role="tooltip" hidden></div>
-
-      <div class="overlay-key" id="overlay-key" hidden></div>
-
-      <section class="readout" id="readout" aria-live="polite">
-        <p class="readout__where" id="readout-where"></p>
-        <div class="readout__legal">
-          <span class="readout__label">${icon('clock')}<span class="sr-only" data-i18n="dial.legalTime"></span></span>
-          <span class="readout__time" id="legal-time">–</span>
-        </div>
-        <div class="readout__solar">
-          <span class="readout__label">${icon('sun')}<span class="sr-only" data-i18n="dial.solarTime"></span></span>
-          <span class="readout__solar-time" id="solar-time">–</span>
-          <span class="delta" id="delta">–</span>
-        </div>
-        <p class="offset" id="offset-line"></p>
-        <p class="offset__explain" id="offset-explain"></p>
-      </section>
-
-      <section class="sky">
-        <div class="sky__cell">
-          <span class="sky__k">${icon('angle')}<span class="sr-only" data-i18n="object.sun"></span></span>
-          <span class="sky__v" id="sun-elev">–</span>
-          <span class="sky__sub" id="sun-dir">–</span>
-        </div>
-        <div class="sky__cell">
-          <span class="sky__k"><span id="moon-disc"></span><span class="sr-only" data-i18n="object.moon"></span></span>
-          <span class="sky__v" id="moon-phase">–</span>
-          <span class="sky__sub" id="moon-illum">–</span>
-        </div>
-        <div class="sky__cell">
-          <span class="sky__k">${icon('sunrise')}<span class="sr-only" data-i18n="dial.sunrise"></span></span>
-          <span class="sky__v" id="sunrise">–</span>
-          <span class="sky__k">${icon('sunset')}<span class="sr-only" data-i18n="dial.sunset"></span></span>
-          <span class="sky__sub" id="sunset">–</span>
-        </div>
-      </section>
-
-      <section class="elev" id="elev" aria-labelledby="elev-h">
-        <div class="elev__head">
-          <h2 class="lights__h" id="elev-h" data-i18n="elev.title"></h2>
-          <span class="elev__v" id="elev-v">–</span>
-        </div>
-        <div class="elev__bar" aria-hidden="true"><span class="elev__mark" id="elev-mark"></span></div>
-        <div class="elev__ticks" aria-hidden="true"><span>−90°</span><span data-i18n="elev.horizon"></span><span>+90°</span></div>
-      </section>
-
-      <section class="lights" id="lights" aria-labelledby="lights-h">
-        <h2 class="lights__h" id="lights-h" data-i18n="lights.title"></h2>
-        <ul class="lights__list" id="lights-list"></ul>
-      </section>
-
-      <section class="bodies" id="bodies" aria-labelledby="bodies-h">
-        <h2 class="lights__h" id="bodies-h" data-i18n="bodies.title"></h2>
-        <ul class="lights__list" id="bodies-list"></ul>
-      </section>
-
-      <section class="timeline" id="timeline" aria-labelledby="timeline-h">
-        <h2 class="lights__h" id="timeline-h" data-i18n="timeline.title"></h2>
-        <input class="timeline__bar" id="timeline-bar" type="range" min="0" max="1439" step="1" aria-label="Uhrzeit des Tages" />
-        <div class="timeline__ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-      </section>
-
-      <header class="locbar">
-        <div class="locbar__row">
-          <div class="locbar__cell" id="weather-now" hidden>
-            <span class="locbar__spinner" aria-hidden="true"></span>
-            <span class="locbar__k" id="weather-now-icon"></span>
-            <span class="locbar__v" id="weather-now-temp">–</span>
-            <span class="locbar__sub" id="weather-now-label"></span>
+        <section class="times" id="readout">
+          <div class="times__legal">
+            <span class="micro" id="legal-label"></span>
+            <span class="times__big" id="legal-time">–</span>
           </div>
+          <div class="times__solar">
+            <span class="micro"><span data-i18n="dial.solarTime"></span><span class="times__long"> · <span data-i18n="dial.trueSolar"></span></span></span>
+            <span class="times__sun" id="solar-time">–</span>
+          </div>
+        </section>
 
-          <form class="locbar__cell loc" id="loc-search">
-            <span class="locbar__k loc__pin">${icon('map-pin')}</span>
-            <input class="locbar__v" id="loc-input" type="text" autocomplete="off" />
-            <button class="loc__submit" type="submit" data-i18n="loc.manual"></button>
-            <span class="locbar__sub" id="loc-msg" hidden></span>
-          </form>
+        <section class="offset">
+          <span class="offset__delta" id="delta">–</span>
+          <p class="offset__line" id="offset-line"></p>
+          <p class="offset__explain" id="offset-explain"></p>
+        </section>
 
-          <div class="locbar__cell" id="weather" hidden>
-            <span class="locbar__spinner" aria-hidden="true"></span>
-            <span class="locbar__k">${icon('eye')}<span class="sr-only" data-i18n="weather.title"></span></span>
-            <span class="locbar__v" id="weather-badge">–</span>
-            <span class="locbar__sub" id="weather-sub"></span>
+        <section class="elev" aria-labelledby="elev-h">
+          <div class="elev__head">
+            <h2 class="micro" id="elev-h" data-i18n="elev.title"></h2>
+            <span class="elev__v" id="elev-v">–</span>
+          </div>
+          <div class="elev__bar" aria-hidden="true"><i style="left:40%"></i><i style="left:43.33%"></i><i style="left:46.67%"></i><i class="is-zero" style="left:50%"></i><span class="elev__mark" id="elev-mark"></span></div>
+          <div class="elev__ticks" aria-hidden="true"><span>−90°</span><span data-i18n="elev.horizon"></span><span>+90°</span></div>
+        </section>
+
+        <section class="panel lights" aria-labelledby="lights-h">
+          <h2 class="micro panel__h" id="lights-h" data-i18n="lights.title"></h2>
+          <ul class="lights__list" id="lights-list"></ul>
+        </section>
+      </div>
+
+      <div class="col col--dial">
+        <div class="view-wrap" id="view-wrap">
+          <div class="view" id="view"></div>
+          <div class="globe" id="globe" role="img" tabindex="0"></div>
+          <button class="globe__play" id="t-play" type="button"></button>
+        </div>
+        <div class="dial-tip" id="dial-tip" role="tooltip" hidden></div>
+        <div class="overlay-key" id="overlay-key" hidden></div>
+
+        <section class="facts">
+          <div class="facts__cell">
+            <span class="micro" data-i18n="facts.outside"></span>
+            <span class="facts__v" id="fact-temp">–</span>
+            <span class="facts__sub" id="fact-weather"></span>
+          </div>
+          <div class="facts__cell">
+            <span class="micro" data-i18n="facts.day"></span>
+            <span class="facts__v" id="fact-day">–</span>
+            <span class="facts__sub" id="fact-sun"></span>
+          </div>
+        </section>
+      </div>
+
+      <div class="col col--sky">
+        <section class="panel moon" aria-labelledby="moon-h">
+          <div class="card__head">
+            <h2 class="micro" id="moon-h" data-i18n="moonp.title"></h2>
+            <span class="tag tag--moon" id="moon-chip"></span>
+          </div>
+          <div class="moon__stage">
+            <div class="moon__view" id="moon-view" role="img"></div>
+            <svg class="moon__rings" id="moon-rings" viewBox="0 0 200 200" aria-hidden="true"></svg>
+          </div>
+          <div class="moon__lit"><span class="facts__v" id="moon-illum">–</span><span class="micro" data-i18n="moonp.lit"></span></div>
+          <dl class="card__rows" id="moon-rows"></dl>
+        </section>
+
+        <section class="panel bodies" aria-labelledby="bodies-h">
+          <h2 class="micro panel__h" id="bodies-h" data-i18n="bodies.title"></h2>
+          <ul class="bodies__list" id="bodies-list"></ul>
+        </section>
+      </div>
+
+      <section class="panel timeline" aria-labelledby="timeline-h">
+        <div class="timeline__head">
+          <h2 class="micro" id="timeline-h" data-i18n="timeline.title"></h2>
+          <div class="timeline__key">
+            <span><i data-band="day"></i><b data-i18n="band.day"></b></span>
+            <span><i data-band="golden"></i><b data-i18n="band.golden"></b></span>
+            <span><i data-band="blue"></i><b data-i18n="band.blue"></b></span>
+            <span><i data-band="twilight"></i><b data-i18n="band.twilight"></b></span>
           </div>
         </div>
-      </header>
+        <div class="timeline__track">
+          <span class="timeline__now" id="timeline-now"></span>
+          <span class="timeline__mark" id="timeline-mark"></span>
+          <div class="timeline__bands" id="timeline-bands" aria-hidden="true"></div>
+          <div class="ruler" aria-hidden="true"></div>
+          <input class="timeline__range" id="timeline-bar" type="range" min="0" max="1439" step="1" />
+          <div class="timeline__ticks" aria-hidden="true"><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
+        </div>
+        <div class="timebar">
+          <button class="chip" id="t-day-back" data-i18n="time.dayBack"></button>
+          <button class="chip" id="t-hr-back" data-i18n="time.hourBack"></button>
+          <input class="t-input" id="t-input" type="datetime-local" />
+          <button class="chip" id="t-hr-fwd" data-i18n="time.hourFwd"></button>
+          <button class="chip" id="t-day-fwd" data-i18n="time.dayFwd"></button>
+          <button class="chip chip--solid" id="t-now" data-i18n="time.now"></button>
+        </div>
+      </section>
     </main>
 
-    <aside class="side side--left">
-      <div class="info-cards" id="info-cards-left" hidden></div>
-    </aside>
+    <div class="modules" id="modules"></div>
 
-    <aside class="side side--right">
-      <div class="info-cards" id="info-cards-right" hidden></div>
-    </aside>
+    <footer class="foot">
+      <div class="ruler"></div>
+      <div class="foot__row">
+        <span class="micro" data-i18n="footer.local"></span>
+        <button class="foot__link" id="foot-modules" type="button"><span data-i18n="footer.modules"></span> →</button>
+      </div>
+    </footer>
   </div>
 
   <div class="drawer" id="drawer" hidden>
@@ -651,7 +691,18 @@ function applyStaticI18n(): void {
   app.querySelectorAll<HTMLElement>('[data-i18n]').forEach(node => {
     node.textContent = t(node.dataset.i18n as string);
   });
-  $('#burger').setAttribute('aria-label', t('menu.open'));
+  for (const [sel, key] of [
+    ['#burger', 'menu.open'],
+    ['#t-share', 'share.button'],
+    ['#globe', 'globe.a11y'],
+    ['#timeline-bar', 'timeline.slider'],
+    ['#t-input', 'time.point'],
+    ['#t-day-back', 'time.dayBackLong'],
+    ['#t-hr-back', 'time.hourBackLong'],
+    ['#t-hr-fwd', 'time.hourFwdLong'],
+    ['#t-day-fwd', 'time.dayFwdLong'],
+  ])
+    $(sel).setAttribute('aria-label', t(key));
   $('#drawer-close').setAttribute('aria-label', t('menu.close'));
   renderWarnBadge();
   const locInput = $('#loc-input') as HTMLInputElement;
@@ -757,219 +808,449 @@ function closeDrawer(): void {
 
 // --- Haupt-Render -----------------------------------------------------------
 
-function render(now: Date): void {
-  const ctx = { time: now, location };
-  const objects = bus.collect(ctx);
-  const sun = objects.find(o => o.kind === 'sun');
-  const moon = objects.find(o => o.kind === 'moon');
+/** Mitternacht am Ort als Epoch-Millisekunden. */
+const localMidnight = (now: Date, tz: number): number => {
+  const local = now.getTime() + tz * 60_000;
+  return local - (((local % 86_400_000) + 86_400_000) % 86_400_000) - tz * 60_000;
+};
 
+const signed = (v: number, digits = 1): string =>
+  `${v < 0 ? '−' : '+'}${Math.abs(v)
+    .toFixed(digits)
+    .replace('.', lang === 'de' ? ',' : '.')}°`;
+
+const height = (h: { elevation: number; azimuth: number }): string =>
+  `${signed(h.elevation)} · ${t(azimuthDirKey(h.azimuth, 'dirShort'))}`;
+
+/** Lichtabschnitte des Tages, je Tag und Ort einmal berechnet. */
+let bandsCache: { key: string; bands: LightBand[] } | null = null;
+function bandsFor(dayStart: number): LightBand[] {
+  const key = `${dayStart}|${location.latitude}|${location.longitude}`;
+  if (bandsCache?.key !== key) bandsCache = { key, bands: lightBands(dayStart, location) };
+  return bandsCache.bands;
+}
+
+/** Nächster Wechsel zwischen Hell und Dunkel: nachts der Beginn der Morgendämmerung. */
+function nextLightChange(now: Date, day: Date, times: SunTimes): Date | null {
+  const tomorrow = sunTimes(new Date(day.getTime() + 86_400_000), location);
+  return (
+    [times.civilDawn, times.sunrise, times.sunset, times.civilDusk, tomorrow.civilDawn].find(
+      (d): d is Date => d !== null && d > now
+    ) ?? null
+  );
+}
+
+/** `cards: false` lässt die Modul-Karten stehen (Tageslauf: viele Bilder je Sekunde). */
+function render(now: Date, { cards = true } = {}): void {
+  const objects = bus.collect({ time: now, location });
+  const sun = sunPosition(now, location);
   const tz = utcOffsetMinutes(now, location.timeZone);
+  const day = dayAnchor(now, tz);
+  const times = sunTimes(day, location);
+  const dayStart = localMidnight(now, tz);
+  const bands = bandsFor(dayStart);
+  const bodies = bodyStates(now, location);
+  const off = solarOffset(now, location, location.timeZone);
+
   const {
     palette,
     nightness,
     sky: gradient,
-  } = paletteForElevation(devSky().elevation ?? sun?.horizontal.elevation ?? -90);
+  } = paletteForElevation(devSky().elevation ?? sun.elevation);
   applyPalette(palette, gradient, nightness);
   wall?.setNightness(nightness);
-  updateSky(sun?.horizontal.elevation ?? -90, palette);
+  updateSky(sun.elevation, palette);
 
-  // Ansicht (Achse B): Zifferblatt, Himmelskarte oder Objektliste
-  const wrap = $('#view-wrap');
-  if (currentView === 'dial') {
-    const chr = currentChrono();
-    const chrono = chr
-      ? { idealOnsetMin: chr.idealOnsetMin, idealWakeMin: chr.idealWakeMin, msfScMin: chr.msfScMin }
-      : null;
-    const overlay = buildOverlay(dialOverlay, now, location);
-    const { svg } = renderDial({
-      time: now,
-      location,
-      tzOffsetMinutes: tz,
-      objects,
-      t,
-      chrono,
-      overlay,
-    });
-    wrap.replaceChildren(svg);
-    renderOverlayKey(overlay);
-    $('#readout').hidden = false;
-  } else if (currentView === 'map') {
-    const { svg } = renderSkyMap(objects, t);
-    wrap.replaceChildren(svg);
-    renderOverlayKey(null);
-    $('#readout').hidden = false;
-  } else {
-    wrap.replaceChildren(renderObjectList(objects, t));
-    renderOverlayKey(null);
-    $('#readout').hidden = true;
-  }
+  renderView(now, objects, { tz, day, times, bands, palette, sun, offset: off.minutes });
+  renderGlobe(sun, bodies, palette);
 
-  // Zeit-Readout — konsequent in der Zeitzone des ausgewählten Ortes, sonst
-  // widerspricht sich die gesetzliche Zeit mit dem verglichenen Sonnenstand.
-  const legal = fmtTime(now, true, location.timeZone);
-  $('#legal-time').innerHTML =
-    `${legal.slice(0, -2)}<span class="readout__sec">${legal.slice(-2)}</span>`;
-
-  const off = solarOffset(now, location, location.timeZone);
+  // Ablesung — konsequent in der Zeitzone des ausgewählten Ortes, sonst widerspricht sich die
+  // gesetzliche Zeit mit dem verglichenen Sonnenstand.
+  renderSeconds(now);
+  $('#legal-label').textContent = `${t('dial.legalTime')} · ${zoneName(now).split(' · ')[0]}`;
   const solarClock = new Date(now.getTime() - off.minutes * 60_000);
   $('#solar-time').textContent = fmtTime(solarClock, false, location.timeZone);
-  $('#delta').textContent = Math.abs(off.minutes) < 2 ? '—' : `Δ ${fmtDuration(off.minutes)}`;
-
-  const line = $('#offset-line');
-  if (Math.abs(off.minutes) < 2) line.textContent = t('offset.exact');
-  else if (off.minutes > 0) line.textContent = t('offset.ahead', { m: fmtDuration(off.minutes) });
-  else line.textContent = t('offset.behind', { m: fmtDuration(off.minutes) });
+  $('#delta').textContent =
+    `Δ ${off.minutes < 0 ? '−' : '+'}${fmtDuration(off.minutes).toUpperCase()}`;
+  $('#offset-line').textContent =
+    Math.abs(off.minutes) < 2
+      ? t('offset.exact')
+      : t(off.minutes > 0 ? 'offset.ahead' : 'offset.behind', { m: fmtDuration(off.minutes) });
   $('#offset-explain').textContent = t('offset.explain', {
     noon: fmtTime(off.solarNoon, false, location.timeZone),
   });
+  $('#coords').textContent = coordinates();
+  $('#where-date').textContent = `· ${dateLabel(now)}`;
 
-  // Sky-Strip
-  if (sun) {
-    $('#sun-elev').textContent = `${Math.round(sun.horizontal.elevation)}°`;
-    const zoneName = t(zoneForElevation(sun.horizontal.elevation).nameKey);
-    $('#sun-dir').textContent = `${t(azimuthDirKey(sun.horizontal.azimuth))} · ${zoneName}`;
-  }
-  if (moon) {
-    const illum = (moon.metadata?.illumination as number) ?? 0;
-    $('#moon-phase').textContent = t((moon.metadata?.phaseKey as string) ?? 'object.moon');
-    $('#moon-illum').textContent = `${Math.round(illum * 100)} %`;
-    const ageDays = (moon.metadata?.ageDays as number) ?? 0;
-    $('#moon-disc').innerHTML = moonDiscSvg(ageDays / SYNODIC_MONTH_DAYS, location.latitude < 0);
-  }
+  $('#elev-v').textContent = height(sun);
+  $('#elev-mark').style.left = `${((sun.elevation + 90) / 180) * 100}%`;
 
-  // Auf-/Untergang
-  const times = sunTimes(now, location);
-  $('#sunrise').textContent = times.sunrise
-    ? fmtTime(times.sunrise, false, location.timeZone)
-    : '—';
-  $('#sunset').textContent = times.sunset ? fmtTime(times.sunset, false, location.timeZone) : '—';
-
-  renderLights(now, times, objects);
-  renderWhere(now);
-  if (sun) {
-    const e = sun.horizontal.elevation;
-    $('#elev-v').textContent = `${e
-      .toFixed(1)
-      .replace('.', lang === 'de' ? ',' : '.')
-      .replace('-', '−')}° · ${t(azimuthDirKey(sun.horizontal.azimuth))}`;
-    $('#elev-mark').style.left = `${((e + 90) / 180) * 100}%`;
-  }
-  renderTimeline(now, palette);
-
+  renderLights(now, day, times);
+  renderMoon(now, bodies);
+  renderBodies(now, bodies);
+  renderFacts(times);
+  renderTimeline(now, dayStart, bands);
   renderLocbar();
-
-  renderWeather(moon);
-  renderInfoCards(now);
+  if (cards) renderCards(now);
   updateTimebar(now);
   sky?.adaptZones();
 }
 
-/** Zeitachse über den lokalen Kalendertag: Zonenfarben nach Sonnenhöhe (10-min-Raster,
- * gecacht pro Tag/Ort/Palette), der Schieber springt in die Zeitreise. */
-let timelineKey = '';
-function renderTimeline(
+/** Ansicht (Achse B): Zifferblatt, Himmelskarte oder Objektliste. */
+let viewKey = '';
+function renderView(
   now: Date,
-  palette: ReturnType<typeof paletteForElevation>['palette']
+  objects: CelestialObject[],
+  d: {
+    tz: number;
+    day: Date;
+    times: SunTimes;
+    bands: LightBand[];
+    palette: Palette;
+    sun: { elevation: number; azimuth: number };
+    offset: number;
+  }
 ): void {
-  const [h, m] = fmtTime(now, false, location.timeZone).split(':').map(Number);
-  const minutes = h * 60 + m;
-  const dayStart = now.getTime() - (minutes * 60 + now.getSeconds()) * 1000 - now.getMilliseconds();
+  const view = $('#view');
+  const isDial = currentView === 'dial';
+  $('#view-wrap').dataset.view = currentView;
+  $('#t-play').textContent = `${playing ? 'II' : '▶'} ${fmtTime(now, false, location.timeZone)}`;
+  $('#t-play').setAttribute('aria-label', t(playing ? 'time.pause' : 'time.play'));
+  if (!isDial) {
+    viewKey = '';
+    view.replaceChildren(
+      currentView === 'map' ? renderSkyMap(objects, t).svg : renderObjectList(objects, t)
+    );
+    renderOverlayKey(null);
+    return;
+  }
+
+  const chr = currentChrono();
+  // Das Zifferblatt zeigt Minuten: nur neu zeichnen, wenn sich sichtbar etwas ändert.
+  const key = [
+    Math.floor(now.getTime() / 60_000),
+    location.latitude,
+    location.longitude,
+    lang,
+    dialOverlay,
+    frozenTime === null,
+    d.palette.bg,
+    d.palette.text,
+    chr?.idealOnsetMin,
+    chr?.idealWakeMin,
+  ].join('|');
+  if (key === viewKey) return;
+  viewKey = key;
+
+  const overlay = buildOverlay(dialOverlay, d.day, location);
+  view.replaceChildren(
+    renderDial({
+      time: now,
+      tzOffsetMinutes: d.tz,
+      zone: zoneName(now),
+      place: placeLabel(location),
+      dateLabel: dateLabel(now),
+      coordinates: coordinates(),
+      live: frozenTime === null,
+      times: d.times,
+      bands: d.bands,
+      offsetMinutes: d.offset,
+      nextLight: nextLightChange(now, d.day, d.times),
+      palette: d.palette,
+      a11yLabel: t('a11y.dialState', {
+        elev: Math.round(d.sun.elevation),
+        dir: t(azimuthDirKey(d.sun.azimuth)),
+        time: fmtTime(now, false, location.timeZone),
+        zone: t(zoneForElevation(d.sun.elevation).nameKey),
+      }),
+      t,
+      chrono: chr,
+      overlay,
+    })
+  );
+  renderOverlayKey(overlay);
+}
+
+// --- 3D (three.js): Standort-Kugel und Mond -----------------------------------
+// Eigenes Paket, nach dem ersten Bild geladen. Ohne WebGL bleibt die Mitte des Zifferblatts leer
+// und der Mond erscheint als gezeichnete Scheibe.
+
+let globe: Globe | null = null;
+let moonSphere: MoonSphere | null = null;
+
+async function load3D(): Promise<void> {
+  try {
+    const [g, m] = await Promise.all([import('./views/globe'), import('./views/moon-sphere')]);
+    globe = new g.Globe($('#globe'));
+    $('#moon-view').replaceChildren();
+    moonSphere = new m.MoonSphere($('#moon-view'));
+  } catch (err) {
+    console.warn('3D-Ansicht nicht verfügbar:', err);
+  }
+  rerender();
+}
+
+function renderGlobe(
+  sun: { elevation: number; azimuth: number },
+  bodies: BodyState[],
+  p: Palette
+): void {
+  globe?.update({
+    sun: skyDirection(sun, location),
+    sunLabel: t('object.sun'),
+    bodies: bodies.map(b => ({
+      id: b.id,
+      dir: skyDirection(b, location),
+      label: t(`object.${b.id}`),
+      altitude: signed(b.elevation, 0),
+      up: b.up,
+    })),
+    location,
+    place: placeLabel(location),
+    colors: {
+      bg: p.bg,
+      ink: p.text,
+      dim: p.textDim,
+      faint: mixHex(p.textDim, p.bg, 0.3),
+      accent: p.accent,
+      bodies: p,
+    },
+  });
+}
+
+/** Mond-Feld: Gestalt, Beleuchtung, nächster Horizontdurchgang und Hauptphasen. */
+function renderMoon(now: Date, bodies: BodyState[]): void {
+  const elongation = moonElongation(now);
+  const waxing = elongation < 180;
+  const southern = location.latitude < 0;
+  const info = moonInfo(now, location);
+  const pct = Math.round(info.illumination * 100);
+  $('#moon-chip').textContent = t(waxing ? 'moonp.waxing' : 'moonp.waning');
+  $('#moon-illum').textContent = `${pct} %`;
+  $('#moon-view').setAttribute('aria-label', t('moonp.a11y', { phase: t(info.phaseKey), pct }));
+  if (moonSphere) moonSphere.update(elongation, southern);
+  else $('#moon-view').innerHTML = moonDiscSvg(elongation / 360, southern);
+
+  // Terminator als Ellipse; `side` = beleuchtete Seite im Bild (1 rechts, −1 links).
+  const side = waxing !== southern ? 1 : -1;
+  const bulge = Math.cos((elongation * Math.PI) / 180) * side;
+  const x = 100 + side * 84;
+  $('#moon-rings').innerHTML =
+    `<circle class="g-dim" cx="100" cy="100" r="94" stroke-dasharray="1 4"/><circle class="g-hair" cx="100" cy="100" r="84"/>` +
+    `<path class="g-ink" d="M100 4v9M100 187v9M4 100h9M187 100h9"/>` +
+    `<path class="g-acc" stroke-dasharray="2 4" d="M100 28A${(Math.abs(bulge) * 72).toFixed(1)} 72 0 0 ${bulge > 0 ? 1 : 0} 100 172"/>` +
+    `<path class="g-fill-acc" d="M${x} 100l${side * 9} -5v10z"/>` +
+    `<text class="moon__sun" x="${100 + side * 98}" y="88" text-anchor="${side > 0 ? 'end' : 'start'}">${t('object.sun')}</text>`;
+
+  const moon = bodies.find(b => b.id === 'moon') as BodyState;
+  const shortDate = (d: Date): string =>
+    new Intl.DateTimeFormat(lang, {
+      timeZone: location.timeZone,
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+    }).format(d);
+  const rows: [string, string][] = [
+    [t('moonp.height'), height(moon)],
+    horizonRow(moon, now),
+    ...nextMoonPhases(now, 2).map((p): [string, string] => [t(p.key), shortDate(p.at)]),
+    [t('moonp.night'), t(`outdoor.moon.${moonlightForecast(now, location).level}`)],
+  ];
+  $('#moon-rows').innerHTML = rows
+    .map(([k, v]) => `<div class="card__row"><dt>${k}</dt><dd>${v}</dd></div>`)
+    .join('');
+}
+
+/** „Untergang 00:04“ für sichtbare, „Aufgang 22:22“ für nicht sichtbare Körper. */
+function horizonRow(b: BodyState, now: Date): [string, string] {
+  const ev = nextHorizonEvent(b.id, now, location);
+  return ev
+    ? [
+        t(ev.kind === 'rise' ? 'dial.sunrise' : 'dial.sunset'),
+        fmtTime(ev.at, false, location.timeZone),
+      ]
+    : [t(b.up ? 'dial.sunset' : 'dial.sunrise'), '—'];
+}
+
+function renderBodies(now: Date, bodies: BodyState[]): void {
+  $('#bodies-list').innerHTML = bodies
+    .map(
+      b => `<li class="bodies__row${b.up ? '' : ' is-down'}" style="--body:var(--${b.id})">
+        <i></i><span>${t(`object.${b.id}`)}<small>${horizonRow(b, now).join(' ')}</small></span><b>${height(b)}</b>
+      </li>`
+    )
+    .join('');
+}
+
+/** Außentemperatur und Tageslänge unter dem Zifferblatt. */
+function renderFacts(times: SunTimes): void {
+  $('#fact-temp').textContent = weather ? `${Math.round(weather.temperatureC)} °C` : '—';
+  $('#fact-weather').textContent = weather
+    ? (weatherAlertText() ?? t(weatherCondition(weather.weatherCode, weather.isDay).labelKey))
+    : t(weatherLoading ? 'weather.loading' : 'weather.offline');
+  const { sunrise, sunset } = times;
+  if (sunrise && sunset) {
+    const m = Math.round((sunset.getTime() - sunrise.getTime()) / 60_000);
+    $('#fact-day').textContent = `${Math.floor(m / 60)}:${pad2(m % 60)} h`;
+    $('#fact-sun').textContent =
+      `${fmtTime(sunrise, false, location.timeZone)} – ${fmtTime(sunset, false, location.timeZone)}`;
+  } else {
+    const polarDay = times.noonElevation > 0;
+    $('#fact-day').textContent = polarDay ? '24:00 h' : '0:00 h';
+    $('#fact-sun').textContent = t(polarDay ? 'dial.polarDay' : 'dial.polarNight');
+  }
+}
+
+/** Zeitachse über den Kalendertag am Ort; der Schieber springt in die Zeitreise. */
+function renderTimeline(now: Date, dayStart: number, bands: LightBand[]): void {
+  const minutes = Math.min(1439, Math.floor((now.getTime() - dayStart) / 60_000));
   const bar = $('#timeline-bar') as HTMLInputElement;
   bar.value = String(minutes);
   bar.dataset.dayStart = String(dayStart);
-
-  const key = `${Math.round(dayStart / 60_000)}|${location.latitude}|${location.longitude}|${palette.ringDay}|${palette.ringNight}`;
-  if (key === timelineKey) return;
-  timelineKey = key;
-  const color: Record<string, string> = {
-    day: palette.ringDay,
-    goldenHour: palette.ringGolden,
-    civil: palette.ringCivil,
-    nautical: palette.ringNautical,
-    astronomical: palette.ringAstro,
-    night: palette.ringNight,
-  };
-  const stops: string[] = [];
-  for (let i = 0; i < 144; i++) {
-    const at = new Date(dayStart + (i * 10 + 5) * 60_000);
-    const c = color[zoneForElevation(sunPosition(at, location).elevation).id];
-    stops.push(`${c} ${(i / 144) * 100}% ${((i + 1) / 144) * 100}%`);
-  }
-  bar.style.setProperty('--timeline-bg', `linear-gradient(90deg, ${stops.join(', ')})`);
+  bar.setAttribute('aria-valuetext', fmtTime(now, false, location.timeZone));
+  $('#timeline-bands').innerHTML = bands
+    .map(b => `<i data-band="${b.id}" style="flex:${b.to - b.from} 1 0"></i>`)
+    .join('');
+  const pos = `${(minutes / 1440) * 100}%`;
+  $('#timeline-mark').style.left = pos;
+  const label = $('#timeline-now');
+  label.style.left = pos;
+  label.classList.toggle('is-right', minutes < 240);
+  const time = fmtTime(now, false, location.timeZone);
+  label.textContent = frozenTime === null ? `${t('time.now')} ${time}` : time;
 }
 
-/** Kopfzeile der Ablesung: Zeitzone, UTC-Versatz und Koordinaten des Ortes. */
-function renderWhere(now: Date): void {
-  const zone =
+const zoneName = (now: Date): string => {
+  const name =
     new Intl.DateTimeFormat(lang, { timeZone: location.timeZone, timeZoneName: 'short' })
       .formatToParts(now)
       .find(p => p.type === 'timeZoneName')?.value ?? '';
   const off = utcOffsetMinutes(now, location.timeZone) / 60;
-  const num = (v: number): string =>
-    Math.abs(v)
-      .toFixed(2)
-      .replace('.', lang === 'de' ? ',' : '.');
-  const ns = location.latitude >= 0 ? 'N' : 'S';
-  const eo = location.longitude >= 0 ? (lang === 'de' ? 'O' : 'E') : 'W';
-  $('#readout-where').textContent =
-    `${t('dial.legalTime')} · ${zone} · UTC${off >= 0 ? '+' : '−'}${Math.abs(off)} · ${num(location.latitude)}° ${ns} · ${num(location.longitude)}° ${eo}`;
-}
+  const utc = `UTC${off >= 0 ? '+' : '−'}${Math.abs(off)}`;
+  // Ohne eigenen Kurznamen nennt Intl selbst nur den Versatz („GMT+9“).
+  return /^(GMT|UTC)/.test(name) ? utc : `${name} · ${utc}`;
+};
 
-/** Lichtereignisse des Tages (nächstes hervorgehoben) und Mond/Planeten über dem
- * Horizont, nach Höhe sortiert — reine Ableitung aus bereits berechneten Daten. */
-function renderLights(now: Date, times: SunTimes, objects: CelestialObject[]): void {
-  const fmt = (d: Date): string => fmtTime(d, false, location.timeZone);
+const coordinates = (): string => {
+  const part = (v: number, pos: string, neg: string): string =>
+    `${Math.abs(v)
+      .toFixed(2)
+      .replace('.', lang === 'de' ? ',' : '.')}° ${v >= 0 ? pos : neg}`;
+  return `${part(location.latitude, 'N', 'S')} · ${part(location.longitude, t('dirShort.E'), 'W')}`;
+};
+
+const dateLabel = (now: Date): string =>
+  new Intl.DateTimeFormat(lang, {
+    timeZone: location.timeZone,
+    weekday: 'short',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+    .format(now)
+    .replace(/[.,]+ /, ' ');
+
+/** Lichtereignisse des Tages: vergangene zurückgenommen, das nächste hervorgehoben. */
+function renderLights(now: Date, day: Date, times: SunTimes): void {
   const events: [string, Date | null][] = [
-    [t('lights.civilDawn'), times.civilDawn],
-    [t('dial.sunrise'), times.sunrise],
+    [t('lights.blueStart'), times.civilDawn],
+    [t('lights.sunrise'), times.sunrise],
     [t('lights.noon'), times.solarNoon],
-    [t('dial.sunset'), times.sunset],
+    [t('lights.sunset'), times.sunset],
     [t('lights.civilDusk'), times.civilDusk],
   ];
-  const upcoming = events.find(([, d]) => d && d.getTime() > now.getTime())?.[1];
-  const row = (label: string, value: string, strong = false): string =>
-    `<li class="lights__row${strong ? ' is-next' : ''}"><span>${label}</span><span class="lights__v">${value}</span></li>`;
+  if (times.civilDusk && now > times.civilDusk) {
+    const next = sunTimes(new Date(day.getTime() + 86_400_000), location).civilDawn;
+    const weekday = next
+      ? new Intl.DateTimeFormat(lang, { timeZone: location.timeZone, weekday: 'short' }).format(
+          next
+        )
+      : '';
+    events.push([t('lights.next', { day: weekday }), next]);
+  }
+  const upcoming = events.find(([, d]) => d && d > now)?.[1];
   $('#lights-list').innerHTML = events
     .filter((e): e is [string, Date] => e[1] !== null)
-    .map(([label, d]) => row(label, fmt(d), d === upcoming))
-    .join('');
-
-  const bodies = objects
-    .filter(o => (o.kind === 'moon' || o.kind === 'planet') && o.horizontal.elevation > -0.833)
-    .sort((a, b) => b.horizontal.elevation - a.horizontal.elevation);
-  $('#bodies').hidden = bodies.length === 0;
-  $('#bodies-list').innerHTML = bodies
-    .map(o => {
-      const dir = t(azimuthDirKey(o.horizontal.azimuth));
-      return row(
-        (o.metadata?.name as string) ?? t(o.nameKey),
-        `${Math.round(o.horizontal.elevation)}° · ${dir}`
-      );
+    .map(([label, d]) => {
+      const state = d === upcoming ? ' is-next' : d <= now ? ' is-past' : '';
+      return `<li class="lights__row${state}"><i></i><time>${fmtTime(d, false, location.timeZone)}</time><span>${label}</span></li>`;
     })
     .join('');
 }
 
-/** Dauer-Karten der eingeschalteten Info-Module (§7.4) — reine Ableitung aus
- * bereits vorhandenen/gecachten Daten, kein Netz-Zugriff pro Tick. Zwei
- * Container nach Themenspalte (§9), statt einer einzelnen Liste. */
-function renderInfoCards(now: Date): void {
-  const cardHtml = (m: InfoModuleDef): string => `
-    <section class="info-card" data-info-card="${m.key}">
-      <header class="info-card__head">
-        <span class="info-card__ic" style="color:${m.color}">${icon(m.icon)}</span>
-        <span class="info-card__title">${t(m.titleKey)}</span>
-      </header>
-      <div class="info-card__body">${m.render(now)}</div>
-    </section>`;
+/** Dauer-Karten der eingeschalteten Info-Module (§7.4) — reine Ableitung aus bereits
+ * vorhandenen Daten, kein Netz-Zugriff. */
+function renderCards(now: Date): void {
+  const ctx: CardContext = { location, now, t, lang };
+  const groups: [GroupId, string][] = [
+    ['outdoor', 'A'],
+    ['home', 'B'],
+    ['sky', 'C'],
+  ];
+  $('#modules').innerHTML = groups
+    .map(([group, letter]) => {
+      const cards = INFO_MODULES.map((m, i) =>
+        m.group === group && enabledInfoModules.has(m.key)
+          ? renderCard(m.key, i + 1, t(m.titleKey), m.card(ctx))
+          : ''
+      ).join('');
+      if (!cards) return '';
+      return `<section class="group">
+        <div class="group__head"><span class="micro">${letter}</span><h2>${t(`group.${group}`)}</h2></div>
+        <div class="group__cards">${cards}</div>
+      </section>`;
+    })
+    .join('');
+}
 
-  for (const side of ['left', 'right'] as const) {
-    const active = INFO_MODULES.filter(m => m.side === side && enabledInfoModules.has(m.key));
-    const container = $(`#info-cards-${side}`);
-    container.hidden = active.length === 0;
-    const [letter, key] = side === 'left' ? ['A', 'group.outdoor'] : ['B', 'group.sky'];
-    const heading = `<h2 class="info-cards__group" data-letter="${letter}">${t(key)}</h2>`;
-    container.innerHTML = heading + active.map(cardHtml).join('');
-  }
+/** Sekundentakt: nur die Sekunden; alles andere ändert sich im Minutentakt (§8). */
+function renderSeconds(now: Date): void {
+  const [hm, sec] = [
+    fmtTime(now, false, location.timeZone),
+    pad2(Math.floor(now.getTime() / 1000) % 60),
+  ];
+  $('#legal-time').innerHTML = `${hm}<span class="times__sec">:${sec}</span>`;
+}
+
+let renderedMinute = -1;
+function tick(): void {
+  if (playing) return;
+  const now = currentTime();
+  const minute = Math.floor(now.getTime() / 60_000);
+  // Karte und Liste zeigen auch schnelle Objekte (Satelliten).
+  if (minute !== renderedMinute || currentView !== 'dial') {
+    renderedMinute = minute;
+    rerender();
+  } else renderSeconds(now);
+}
+
+// --- Tageslauf: 24 Stunden in 14 Sekunden --------------------------------------
+
+let playing = false;
+
+function stopPlay(): void {
+  if (!playing) return;
+  playing = false;
+  rerender();
+}
+
+function startPlay(): void {
+  playing = true;
+  let last = performance.now();
+  let time = currentTime().getTime();
+  let drawn = 0;
+  const step = (at: number): void => {
+    if (!playing) return;
+    time += Math.min(100, at - last) * (86_400_000 / 14_000);
+    last = at;
+    frozenTime = new Date(time);
+    if (at - drawn > 40) {
+      drawn = at;
+      render(frozenTime, { cards: false });
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 const pad2 = (n: number): string => String(n).padStart(2, '0');
@@ -979,54 +1260,26 @@ function toLocalInputValue(d: Date): string {
 
 function updateTimebar(now: Date): void {
   const input = $('#t-input') as HTMLInputElement;
-  if (document.activeElement !== input) input.value = toLocalInputValue(now);
-  const live = frozenTime === null;
-  const nowBtn = $('#t-now');
-  nowBtn.classList.toggle('is-on', !live); // hervorgehoben, solange man in der Zeitreise ist
-  app.classList.toggle('is-travelling', !live);
+  // Wie alle Anzeigen in der Zeitzone des Ortes, nicht des Geräts.
+  if (document.activeElement !== input)
+    input.value = toLocalInputValue(new Date(now.getTime() + deviceShift(now)));
+  app.classList.toggle('is-travelling', frozenTime !== null);
 }
 
-function renderWeather(moon?: {
-  horizontal: { elevation: number };
-  metadata?: Record<string, unknown>;
-}): void {
-  const nowPanel = $('#weather-now');
-  const panel = $('#weather');
+/** Abstand der Ortszeit zur Gerätezeit in Millisekunden. */
+const deviceShift = (at: Date): number =>
+  (utcOffsetMinutes(at, location.timeZone) - utcOffsetMinutes(at)) * 60_000;
 
-  // Während des Abrufs bleiben beide Zellen sichtbar (reservierter Platz,
-  // §Layout) und zeigen nur den Spinner — kein Ein-/Ausblenden, das die
-  // Ortszeile verschiebt.
-  nowPanel.hidden = false;
-  panel.hidden = false;
-  nowPanel.classList.toggle('is-loading', weatherLoading);
-  panel.classList.toggle('is-loading', weatherLoading);
-  if (weatherLoading) return;
-
-  if (!weather) {
-    nowPanel.hidden = true;
-    panel.hidden = true;
-    return;
-  }
-  const cond = weatherCondition(weather.weatherCode, weather.isDay);
-  $('#weather-now-icon').innerHTML = icon(cond.icon);
-  $('#weather-now-temp').textContent = `${Math.round(weather.temperatureC)}°`;
-  $('#weather-now-label').textContent = t(cond.labelKey);
-
-  panel.hidden = false;
-  const moonUp = (moon?.horizontal.elevation ?? -90) > 0;
-  const illum = (moon?.metadata?.illumination as number) ?? 0;
-  const rating = observationRating(weather, illum, moonUp);
-  const badge = $('#weather-badge');
-  badge.textContent = t(`weather.${rating}`);
-  badge.dataset.rating = rating;
-  const stamp = t('weather.stamp', { time: fmtTime(new Date(weather.fetchedAt)) });
+/** Wichtigster Hinweis der nächsten 2 Stunden als Text, sonst null. */
+function weatherAlertText(): string | null {
   const alert = currentWeatherAlert();
-  $('#weather-sub').textContent = alert
-    ? t(alert.msgKey, {
-        n: Math.round(alert.gustKmh ?? 0),
-        time: fmtTime(alert.at, false, location.timeZone),
-      })
-    : `${t('weather.clouds')} ${Math.round(weather.cloudCover)} % · ${stamp}`;
+  return (
+    alert &&
+    t(alert.msgKey, {
+      n: Math.round(alert.gustKmh ?? 0),
+      time: fmtTime(alert.at, false, location.timeZone),
+    })
+  );
 }
 
 function renderOverlayKey(overlay: DialOverlay | null): void {
@@ -1063,11 +1316,9 @@ function renderOverlayKey(overlay: DialOverlay | null): void {
 }
 
 async function refreshWeather(): Promise<void> {
-  weatherLoading = true;
-  renderWeather(bus.collect({ time: currentTime(), location }).find(o => o.kind === 'moon'));
   [weather, nowcast] = await Promise.all([fetchWeather(location), fetchNowcast(location)]);
   weatherLoading = false;
-  renderWeather(bus.collect({ time: currentTime(), location }).find(o => o.kind === 'moon'));
+  rerender();
 }
 
 function renderWarnBadge(): void {
@@ -1079,10 +1330,11 @@ function renderWarnBadge(): void {
 async function refreshCivilWarnings(): Promise<void> {
   civilWarnings = await fetchCivilWarnings(location);
   renderWarnBadge();
+  rerender();
 }
 
 async function exportCurrentView(): Promise<void> {
-  const svg = $('#view-wrap').querySelector('svg');
+  const svg = $('#view').querySelector('svg');
   if (!svg) return; // Listenansicht hat kein Bild
   const now = currentTime();
   const css = getComputedStyle(document.documentElement);
@@ -1096,6 +1348,10 @@ async function exportCurrentView(): Promise<void> {
       bg: css.getPropertyValue('--bg').trim() || '#0B0D12',
       text: css.getPropertyValue('--text').trim() || '#E8E8E8',
       textDim: css.getPropertyValue('--text-dim').trim() || '#8A8F9C',
+      center:
+        currentView === 'dial' && globe
+          ? { ...DIAL_CENTER, draw: () => (globe as Globe).snapshot() }
+          : undefined,
     });
     await shareOrDownload(
       blob,
@@ -1124,6 +1380,7 @@ function applyPalette(
   r.setProperty('--good', p.good);
   r.setProperty('--fair', p.fair);
   r.setProperty('--on-accent', p.onAccent);
+  for (const id of BODY_IDS) r.setProperty(`--${id}`, p[id]);
   // Das Datumsfeld ist ein natives <input>; sein Kalender-Icon zeichnet der
   // Browser nach `color-scheme`, nicht nach unseren Palette-Variablen. Die
   // App wechselt Tag/Nacht nach Sonnenstand, nicht nach OS-Einstellung —
@@ -1158,7 +1415,10 @@ function renderLocbar(): void {
   // Sekundentakt-Rerender den Eingabewert nicht überschreiben — sonst reißt
   // ein Klick auf den Button (der den Fokus vom Feld nimmt) die Eingabe weg,
   // bevor die Fehlermeldung überhaupt gelesen werden kann.
-  if (!form.contains(document.activeElement)) input.value = guessed ? '' : placeLabel(location);
+  if (!form.contains(document.activeElement)) {
+    input.value = guessed ? '' : placeLabel(location);
+    input.size = Math.max(6, (input.value || input.placeholder).length); // ohne `field-sizing`
+  }
 }
 
 /**
@@ -1168,6 +1428,10 @@ function renderLocbar(): void {
  * ja tatsächlich dort steht.
  */
 function setLocation(loc: GeoLocation & { timeZone?: string }, source: LocationSource): void {
+  weatherLoading = true;
+  weather = null; // Werte des alten Ortes nicht unter neuem Namen zeigen
+  nowcast = null;
+  civilWarnings = [];
   location = { latitude: loc.latitude, longitude: loc.longitude, source, timeZone: loc.timeZone };
   saveLocation(location);
   rerender();
@@ -1298,7 +1562,7 @@ function wireEvents(): void {
       setInfoModuleEnabled('warn', true);
       rerender();
     }
-    $('#info-cards-left')
+    $('#modules')
       .querySelector('[data-info-card="warn"]')
       ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
@@ -1335,9 +1599,11 @@ function wireEvents(): void {
     }
   });
 
-  // Outdoor-Karte wird bei jedem Tick neu gerendert — der Pin-Toggle meldet
+  $('#foot-modules').addEventListener('click', openDrawer);
+
+  // Die Karten werden jede Minute neu gebaut — der Pin-Schalter meldet
   // sich daher per Delegation statt per eigenem Listener (§7.4).
-  $('#info-cards-left').addEventListener('click', e => {
+  $('#modules').addEventListener('click', e => {
     const el = (e.target as HTMLElement).closest(
       '[data-action="outdoor-pin"]'
     ) as HTMLElement | null;
@@ -1347,6 +1613,7 @@ function wireEvents(): void {
 
   // Zeitreise (§24)
   const stepBy = (ms: number) => {
+    playing = false;
     frozenTime = new Date(currentTime().getTime() + ms);
     rerender();
   };
@@ -1355,11 +1622,13 @@ function wireEvents(): void {
   $('#t-hr-fwd').addEventListener('click', () => stepBy(3_600_000));
   $('#t-day-fwd').addEventListener('click', () => stepBy(86_400_000));
   $('#t-now').addEventListener('click', () => {
+    playing = false;
     frozenTime = null; // zurück in die Gegenwart
     rerender();
   });
   $('#timeline-bar').addEventListener('input', e => {
     const bar = e.target as HTMLInputElement;
+    playing = false;
     frozenTime = new Date(Number(bar.dataset.dayStart) + Number(bar.value) * 60_000);
     rerender();
   });
@@ -1367,9 +1636,15 @@ function wireEvents(): void {
     const val = (e.target as HTMLInputElement).value;
     const d = new Date(val);
     if (!Number.isNaN(d.getTime())) {
-      frozenTime = d;
+      playing = false;
+      frozenTime = new Date(d.getTime() - deviceShift(d));
       rerender();
     }
+  });
+
+  $('#t-play').addEventListener('click', () => (playing ? stopPlay() : startPlay()));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPlay();
   });
 
   // Teilen/Export (§33)
@@ -1431,6 +1706,7 @@ async function boot(): Promise<void> {
   sky.setEnabled(skyOn || devSky().scene !== undefined);
   applyStaticI18n();
   rerender();
+  void load3D();
   await adoptGpsIfAllowed();
   void refreshWeather();
   void refreshCivilWarnings();
@@ -1444,8 +1720,7 @@ async function boot(): Promise<void> {
     applyOnboardProfile(await showOnboarding(t, geo => setLocation(geo, 'gps')));
   }
 
-  // Sekundentakt für den Zeiger; Ephemeriden nur bei Bedarf teuer (§8).
-  window.setInterval(() => rerender(), 1000);
+  window.setInterval(tick, 1000);
   // Wetter deutlich seltener aktualisieren (§8, §28).
   window.setInterval(() => void refreshWeather(), 15 * 60_000);
   window.setInterval(() => void refreshCivilWarnings(), 15 * 60_000);

@@ -6,7 +6,7 @@
  * reduzierte Genauigkeit gemeldet (§10). Panel zeigt den nächsten ISS-Überflug.
  */
 
-import type { GeoLocation } from '../core/astro-engine';
+import { fmtClock, glyph, type Card, type CardContext } from '../views/card';
 import {
   FALLBACK_TLES,
   getTles,
@@ -15,8 +15,6 @@ import {
   setTles,
   type Tle,
 } from '../core/satellites';
-import type { Translator } from '../i18n';
-import { icon } from '../icons';
 
 const CELESTRAK = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=TLE';
 
@@ -68,37 +66,36 @@ async function fetchTles(): Promise<boolean> {
   }
 }
 
-const fmt = (d: Date): string =>
-  new Intl.DateTimeFormat(undefined, {
-    weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(d);
-
-export function renderSatCard(location: GeoLocation, date: Date, t: Translator): string {
+export function satCard(ctx: CardContext): Card {
+  const { location, now, t, lang } = ctx;
   const iss = getTles().find(s => s.nameKey === 'sat.iss') ?? FALLBACK_TLES[0];
-  const now = satellitePosition(iss, date, location);
-  const pass = nextPass(iss, date, location, 48);
-  const ageWarn = now && Math.abs(now.tleAgeDays) > 7;
+  const state = satellitePosition(iss, now, location);
+  const pass = nextPass(iss, now, location, 48);
+  const age = Math.round(Math.abs(state?.tleAgeDays ?? 0));
+  const weekday = pass
+    ? new Intl.DateTimeFormat(lang, { timeZone: location.timeZone, weekday: 'short' }).format(
+        pass.rise
+      )
+    : '';
+  const max = pass ? `${pass.maxElevation}° MAX` : '';
 
-  const passLine = pass
-    ? `<dl class="comfort__rows">
-        <div><dt>${t('sat.rise')}</dt><dd>${fmt(pass.rise)}</dd></div>
-        <div><dt>${t('sat.max')}</dt><dd>${fmt(pass.max)} · ${pass.maxElevation}°</dd></div>
-        <div><dt>${t('sat.set')}</dt><dd>${fmt(pass.set)}</dd></div>
-      </dl>`
-    : `<p class="comfort__v">${t('sat.noPass')}</p>`;
-
-  return `
-    <div class="comfort__section">
-      <span class="comfort__k">${t('sat.issNow')}</span>
-      <p class="comfort__v">${now && now.above ? t('sat.visible', { elev: String(Math.round(now.elevation)) }) : t('sat.below')}</p>
-    </div>
-    <div class="comfort__section">
-      <span class="comfort__k">${t('sat.nextPass')}</span>
-      ${passLine}
-    </div>
-    ${ageWarn ? `<p class="solar__note solar__note--warn">${icon('triangle-alert')} ${t('sat.stale', { days: String(Math.round(Math.abs(now!.tleAgeDays))) })}</p>` : ''}
-    <p class="solar__note">${t('sat.note')}</p>
-  `;
+  return {
+    chip: state?.above
+      ? t('sat.chipUp', { elev: Math.round(state.elevation) })
+      : t('sat.chipBelow'),
+    hot: !!state?.above,
+    title: pass ? t('sat.nextPass', { day: weekday }) : t('sat.noPass'),
+    glyph: glyph(
+      `<path class="g-ink" d="M6 52h56"/><path class="g-acc" stroke-width="1.8" stroke-dasharray="3 3" d="M12 52Q34 22 56 52"/><g transform="translate(34 37) rotate(-10)"><path class="g-fill-acc" d="M-3-3h6v6h-6z"/><path class="g-ink" d="M-13-2h8v4h-8zM5-2h8v4H5z"/></g><text class="g-text" x="34" y="62">${max}</text>`
+    ),
+    rows: pass
+      ? [
+          [t('sat.rise'), fmtClock(pass.rise, ctx)],
+          [t('sat.max'), `${fmtClock(pass.max, ctx)} · ${pass.maxElevation}°`],
+          [t('sat.set'), fmtClock(pass.set, ctx)],
+        ]
+      : [],
+    alert: age > 7 ? t('sat.stale', { days: age }) : undefined,
+    note: t('sat.note'),
+  };
 }

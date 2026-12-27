@@ -6,7 +6,17 @@ Versionierung nach [SemVer](https://semver.org/lang/de/).
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- Vorzeichen des Sonnenzeit-Versatzes: Die App meldete „hinter der Sonne“, wenn die Uhr
+  vorausgeht, und zeigte die Sonnenzeit in die falsche Richtung verschoben
+- Uhrzeiten, Kalendertag und Zeitreise-Feld gelten durchgehend am gewählten Ort
+
 ### Hinzugefügt
+
+- Instrument-Oberfläche: neues Zifferblatt, drehbare 3D-Erde und 3D-Mond (three.js),
+  Mond- und Himmelsfeld, Zeitachse mit Lichtabschnitten, Tageslauf zum Abspielen
+- Wetter als eigene Karte; Karten in Gruppen (Draußen, Zuhause, Am Himmel), ab Werk an
 
 - Wetterhimmel: Schriftfarbe (`--text`, `--text-dim`) richtet sich je Textbereich nach der
   Helligkeit des Bilds dahinter und folgt beim Scrollen (AA auf Wolken wie auf Blau)

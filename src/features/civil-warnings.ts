@@ -15,8 +15,8 @@ import {
   severityColor,
   type CivilWarning,
 } from '../core/civil-warnings';
-import { icon } from '../icons';
-import type { Lang, Translator } from '../i18n';
+import { glyph, type Card, type CardContext } from '../views/card';
+import { escapeHtml } from '../views/html';
 
 // warnung.bund.de sendet kein Access-Control-Allow-Origin — ein Browser-Fetch
 // scheitert dort immer an CORS. Der eigene Server (api/warnings.ts) holt die
@@ -24,18 +24,9 @@ import type { Lang, Translator } from '../i18n';
 // bereits tut.
 const WARN_API = `${import.meta.env.BASE_URL}api/warnings`;
 
-// Titel & Co. kommen von einer externen API (warnung.bund.de) — anders als
-// die übrigen Panels, die nur aus dem eigenen i18n-Wörterbuch interpolieren,
-// ist das hier echter Fremd-Content und muss vor dem Einsetzen in innerHTML
-// escaped werden (XSS-Härtung).
-const escapeHtml = (s: string): string =>
-  s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
+// Titel & Co. kommen von einer externen API (warnung.bund.de) — anders als die übrigen Karten,
+// die nur aus dem eigenen i18n-Wörterbuch interpolieren, ist das hier echter Fremd-Content und
+// muss vor dem Einsetzen in innerHTML maskiert werden (XSS-Härtung).
 const KNOWN_SEVERITIES = ['Minor', 'Moderate', 'Severe', 'Extreme'] as const;
 
 /** Aktive Warnungen für den Kreis am Standort. `type: 'Cancel'` (Entwarnung) wird herausgefiltert. */
@@ -56,41 +47,44 @@ export async function fetchCivilWarnings(loc: GeoLocation): Promise<CivilWarning
   }
 }
 
-export function renderWarnCard(
+export function warnCard(
+  ctx: CardContext,
   warnings: CivilWarning[],
-  kreisName: string | null,
-  lang: Lang,
-  t: Translator
-): string {
+  kreisName: string | null
+): Card {
+  const { t, lang } = ctx;
   const items = warnings
     .map(w => {
       const title = w.i18nTitle[lang] ?? w.i18nTitle.de ?? w.id;
       // Laufzeit-Absicherung: `as CivilWarning[]` beim Parsen ist nur eine
       // Type-Assertion, kein Schutz gegen unerwartete API-Werte. Ein
       // unbekannter severity-Wert würde sonst als roher i18n-Key-String
-      // (Fallback in createTranslator()) ungeescaped ins DOM gelangen.
+      // (Fallback in createTranslator()) unmaskiert ins DOM gelangen.
       const severity = KNOWN_SEVERITIES.includes(w.severity as (typeof KNOWN_SEVERITIES)[number])
         ? w.severity
         : 'Moderate';
       return `
       <p class="warn__item">
-        <span class="warn__ic" aria-hidden="true">${icon('triangle-alert')}</span>
-        <span class="warn__body">
-          <span class="warn__sev" style="background:${severityColor(severity)}">${t(`warn.severity.${severity.toLowerCase()}`)}</span>
-          <span class="warn__title">${escapeHtml(title)}</span>
-        </span>
+        <span class="warn__sev" style="background:${severityColor(severity)}">${t(`warn.severity.${severity.toLowerCase()}`)}</span>
+        <span class="warn__title">${escapeHtml(title)}</span>
       </p>`;
     })
     .join('');
-  return `
-    ${kreisName ? `<p class="chrono__intro">${escapeHtml(kreisName)}</p>` : ''}
-    ${
-      warnings.length
-        ? items
-        : kreisName
-          ? `<p class="chrono__intro">${t('warn.empty')}</p>`
-          : `<p class="chrono__intro">${t('warn.outsideDe')}</p>`
-    }
-    <p class="solar__note">${t('warn.disclaimer')}</p>
-  `;
+  const n = warnings.length;
+  const mark = n
+    ? '<path class="g-acc" stroke-width="2.4" stroke-linecap="round" d="M34 25v10M34 41v.5"/>'
+    : kreisName
+      ? '<path class="g-acc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M27 33l5 5 9-10"/>'
+      : '';
+  return {
+    chip: n ? t('warn.chipActive', { n }) : t(kreisName ? 'warn.chipNone' : 'warn.chipNa'),
+    hot: n > 0,
+    title: n ? t('warn.active') : t(kreisName ? 'warn.empty' : 'warn.onlyDe'),
+    glyph: glyph(
+      `<path class="g-ink" stroke-linejoin="round" d="M34 14l15 6v11c0 10-6.5 16-15 19-8.5-3-15-9-15-19V20z"/>${mark}`
+    ),
+    rows: kreisName ? [[t('warn.district'), escapeHtml(kreisName)]] : [],
+    extra: items,
+    note: t(kreisName ? 'warn.disclaimer' : 'warn.outsideDe'),
+  };
 }

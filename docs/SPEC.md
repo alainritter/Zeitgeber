@@ -166,7 +166,7 @@ Die Kernbotschaft muss für **alle** Gruppen funktionieren, ohne eine davon name
 
 Die Spezialisierung passiert über optionale Module, nicht über die Startseite.
 
-**Risiko der Breite:** Eine Anwendung, die alles kann, wirkt schnell beliebig. Gegenmittel ist die Grundregel aus Abschnitt 7.4 — alle Module sind standardmäßig deaktiviert. Die Breite existiert, wird aber erst sichtbar, wenn jemand danach sucht. Nach außen bleibt die Kommunikation auf **eine** Aussage konzentriert.
+**Risiko der Breite:** Eine Anwendung, die alles kann, wirkt schnell beliebig. Gegenmittel ist die Grundregel aus Abschnitt 7.4 — das Zifferblatt steht zuerst, die Module folgen gruppiert darunter und lassen sich einzeln ausblenden. Nach außen bleibt die Kommunikation auf **eine** Aussage konzentriert.
 
 ---
 
@@ -354,7 +354,7 @@ Ansichten abonnieren den `object-bus` und erhalten alle aktiven Objekte. Sie ken
 - **Neue Ansicht** → zeigt automatisch alle Objekte
 - **Fehlerisolierung pro Modul**: Ein ausgefallener Provider entfernt nur seine Objekte aus dem Bus, alle anderen laufen weiter
 - **Capability-Detection**: Ansichten mit Sensoranforderung werden auf Geräten ohne entsprechende Hardware gar nicht erst registriert (Abschnitt 10)
-- **Grundregel Sichtbarkeit**: Alle optionalen Module sind standardmäßig deaktiviert. Wer nichts konfiguriert, sieht ein ruhiges Zifferblatt — kein Werkzeugmenü.
+- **Grundregel Sichtbarkeit**: Das Zifferblatt steht immer zuerst. Die Info-Karten folgen darunter in drei Gruppen (Draußen, Zuhause, Am Himmel) und sind ab Werk eingeschaltet; Onboarding und Menü blenden sie aus. Himmels-Ebenen, Wetterhimmel und Overlays bleiben ab Werk aus.
 - Keine Freischaltungs- oder Lizenzprüfung nötig (Open Source, Abschnitt 36) — das vereinfacht den Core spürbar
 
 ---
@@ -446,8 +446,8 @@ Der Nachtmodus folgt einem echten Nachtsicht-Gedanken: reduzierte Blauanteile, g
 Mit wachsender Modulzahl darf die Hauptoberfläche nicht zur Knopfleiste werden.
 Ein **einzelner Eintrag** öffnet ein Raster aller optionalen Fähigkeits-Panels;
 wer nichts sucht, sieht nichts davon. Das setzt die Grundregel aus Abschnitt 7.4
-in der Oberfläche um: standardmäßig ein ruhiges Zifferblatt, die Breite erst auf
-Nachfrage. Provider-Layer, die eine Ansicht verändern (Planeten, Sterne), bleiben
+in der Oberfläche um: oben das Zifferblatt, darunter die Karten in Gruppen,
+einzeln abschaltbar. Provider-Layer, die eine Ansicht verändern (Planeten, Sterne), bleiben
 als direkte Umschalter — sie sind keine Panels.
 
 ---

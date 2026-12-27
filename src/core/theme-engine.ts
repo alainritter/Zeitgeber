@@ -50,6 +50,13 @@ export interface Palette {
   ringNautical: string;
   ringAstro: string;
   ringNight: string;
+  /** Himmelskörper — auch als Textfarbe benutzt. */
+  moon: string;
+  mercury: string;
+  venus: string;
+  mars: string;
+  jupiter: string;
+  saturn: string;
 }
 
 // Tag- und Nacht-Basispaletten aus Spec §11.2.
@@ -70,6 +77,12 @@ const DAY: Palette = {
   ringNautical: '#6C6FA0',
   ringAstro: '#343A6B',
   ringNight: '#1A1E33',
+  moon: '#6E737C',
+  mercury: '#7C6C60',
+  venus: '#8F7A35',
+  mars: '#B0442D',
+  jupiter: '#9C6F3F',
+  saturn: '#8A7535',
 };
 
 const NIGHT: Palette = {
@@ -91,6 +104,12 @@ const NIGHT: Palette = {
   ringNautical: '#5A5490',
   ringAstro: '#333765',
   ringNight: '#1E2140',
+  moon: '#C9CCD2',
+  mercury: '#A89A8E',
+  venus: '#E9DDB0',
+  mars: '#E0705A',
+  jupiter: '#DDBB92',
+  saturn: '#D3BF85',
 };
 
 const hex = (h: string): [number, number, number] => [
@@ -326,6 +345,9 @@ export function paletteForElevation(elevation: number): {
   palette.accent = ensureContrastAll(palette.accent, grounds, 4.5, palette.text);
   palette.good = ensureContrastAll(palette.good, grounds, 4.5, palette.text);
   palette.fair = ensureContrastAll(palette.fair, grounds, 4.5, palette.text);
+  for (const k of ['moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'] as const) {
+    palette[k] = ensureContrastAll(palette[k], grounds, 4.5, palette.text);
+  }
   palette.secondary = ensureContrastAll(palette.secondary, grounds.slice(0, 6), 3, palette.text);
 
   // Text auf Akzentflächen an die tatsächlich gemischte Akzentfarbe koppeln.

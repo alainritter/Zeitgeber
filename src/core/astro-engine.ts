@@ -206,6 +206,15 @@ export function sunEclipticLongitude(date: Date): number {
   return mod360(sunApparentLong(julianCentury(julianDay(date))));
 }
 
+/**
+ * Zeitpunkt nahe am Mittag des Kalendertags am Ort. `sunTimes` rechnet mit dem UTC-Datum; ohne
+ * diesen Anker lieferte es kurz nach Mitternacht (bzw. abends westlich von UTC) den falschen Tag.
+ */
+export function dayAnchor(date: Date, tzOffsetMinutes: number): Date {
+  const local = new Date(date.getTime() + tzOffsetMinutes * 60_000);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), 12));
+}
+
 /** Sonnendeklination für den lokalen Kalendertag (Grad). */
 export function solarDeclination(date: Date): number {
   const noon = new Date(date);
@@ -318,7 +327,8 @@ export function fullMoonDistance(ageDays: number): FullMoonDistance {
     : { days: Math.round(sinceLast), direction: 'since' };
 }
 
-export function moonInfo(date: Date, loc: GeoLocation): MoonInfo {
+/** Geozentrische Ekliptikkoordinaten des Mondes mit den Hauptperturbationen (Bogenmaß). */
+function moonEcliptic(date: Date): { lon: number; lat: number } {
   const d = julianDay(date) - 2_451_543.5;
 
   // Bahnelemente des Mondes.
@@ -373,6 +383,44 @@ export function moonInfo(date: Date, loc: GeoLocation): MoonInfo {
     0.017 * Math.sin(2 * M + F);
   lon += dLon * RAD;
   lat += dLat * RAD;
+  return { lon, lat };
+}
+
+/**
+ * Elongation des Mondes zur Sonne in Ekliptiklänge (Grad, 0…360): 0 Neumond, 90 erstes
+ * Viertel, 180 Vollmond, 270 letztes Viertel.
+ */
+export function moonElongation(date: Date): number {
+  return mod360(moonEcliptic(date).lon * DEG - sunEclipticLongitude(date));
+}
+
+type MainPhaseKey = 'moon.new' | 'moon.firstQuarter' | 'moon.full' | 'moon.lastQuarter';
+const MAIN_PHASES: MainPhaseKey[] = [
+  'moon.new',
+  'moon.firstQuarter',
+  'moon.full',
+  'moon.lastQuarter',
+];
+
+/** Die nächsten `count` Hauptphasen ab `now`, chronologisch. */
+export function nextMoonPhases(now: Date, count: number): { key: MainPhaseKey; at: Date }[] {
+  const start = moonElongation(now);
+  const first = Math.floor(start / 90) + 1;
+  return Array.from({ length: count }, (_, i) => {
+    const quarter = first + i;
+    // Mittlere Elongationsbewegung ≈ 12,19°/Tag; danach Nullstelle per Newton.
+    let at = new Date(now.getTime() + ((quarter * 90 - start) / 12.19) * 86_400_000);
+    for (let k = 0; k < 8; k++) {
+      const diff = ((quarter * 90 - moonElongation(at) + 540) % 360) - 180;
+      at = new Date(at.getTime() + (diff / 12.19) * 86_400_000);
+    }
+    return { key: MAIN_PHASES[quarter % 4], at };
+  });
+}
+
+export function moonInfo(date: Date, loc: GeoLocation): MoonInfo {
+  const d = julianDay(date) - 2_451_543.5;
+  const { lon, lat } = moonEcliptic(date);
 
   // Ekliptik → Äquator.
   const ecl = (23.4393 - 3.563e-7 * d) * RAD;
@@ -401,7 +449,7 @@ export function moonInfo(date: Date, loc: GeoLocation): MoonInfo {
   );
 
   // Phase über Elongation.
-  const elong = mod360((Lm - Ls) * DEG);
+  const elong = moonElongation(date);
   const illumination = (1 - Math.cos(elong * RAD)) / 2;
   const ageDays = (elong / 360) * SYNODIC_MONTH_DAYS;
 

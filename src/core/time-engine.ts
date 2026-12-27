@@ -75,7 +75,8 @@ export function solarOffset(date: Date, loc: GeoLocation, timeZone?: string): So
   // Gesetzlicher Mittag (12:00 Ortszeit) als UTC-Zeitpunkt.
   const legalNoon = new Date(dayStart.getTime() + (720 - tzMin) * 60_000);
 
-  const minutes = Math.round((legalNoon.getTime() - solarNoon.getTime()) / 60_000);
+  // Abgerundet wie jede Uhrzeitanzeige, damit Versatz und angezeigter Höchststand zusammenpassen.
+  const minutes = Math.floor((solarNoon.getTime() - legalNoon.getTime()) / 60_000);
 
   return {
     minutes,

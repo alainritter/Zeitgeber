@@ -11,6 +11,9 @@ src/
     astro-engine.ts      Sonne, Mond, Ereignisse, Koordinatentransformation
     time-engine.ts       Sonnenzeit-Versatz, Zeitgleichung, Zeitzonen
     theme-engine.ts      Zonen nach Sonnenhöhe, kontinuierliche Paletten
+    bodies.ts            Mond und Planeten: Stand jetzt, nächster Auf-/Untergang
+    light-bands.ts       Lichtabschnitte eines Tages für Zifferblatt und Zeitachse
+    sky-vector.ts        Himmelsrichtungen als Vektoren für die 3D-Kugel
     planets.ts           geozentrische Planetenpositionen
     stars.ts             heller Fixstern-Katalog + Transformation
     deep-sky.ts          kuratierter Messier-/NGC-Katalog
@@ -34,7 +37,9 @@ src/
     object-bus.ts        aggregiert aktive Provider, Fehlerisolierung pro Modul
     location.ts          GPS, manuelle Eingabe, lokale Persistenz
   providers/           Achse A – sun, moon, planets, stars, deep-sky, satellites
-  views/               Achse B – dial, sky-map, object-list
+  views/               Achse B – dial, sky-map, object-list; card (Gestalt der Info-Karten),
+                                 globe und moon-sphere (three.js, nachgeladen, Gerüst in scene),
+                                 moon-disc (Mond ohne WebGL)
   features/            Achse C – onboarding, wallmode, weather, weather-sky, share, solar-yield,
                                  prayer-times, chronobiology, outdoor, wheel-of-year,
                                  sun-hours-panels, comfort, wildlife, drone, civil-warnings,

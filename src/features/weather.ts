@@ -7,11 +7,12 @@
  * (§28, §10). Ruhige, icon-basierte Darstellung ohne Unwetter-Dramatik.
  */
 
-import type { GeoLocation } from '../core/astro-engine';
+import { moonInfo, type GeoLocation } from '../core/astro-engine';
 import type { HourTemp } from '../core/comfort';
 import { pressureTrend, type PressureChange, type PressurePoint } from '../core/pressure';
 import { nowcastUrl, parseNowcast, type Nowcast } from '../core/weather-alerts';
 import type { IconName } from '../icons';
+import { fmtClock, ringGlyph, type Card, type CardContext } from '../views/card';
 
 export interface WeatherNow {
   cloudCover: number; // %
@@ -23,7 +24,7 @@ export interface WeatherNow {
   fetchedAt: number; // epoch ms
 }
 
-export type ObservationRating = 'good' | 'fair' | 'poor';
+type ObservationRating = 'good' | 'fair' | 'poor';
 
 const STORAGE_KEY = 'zeitgeber.weather';
 const OPEN_METEO = 'https://api.open-meteo.com/v1/forecast';
@@ -202,14 +203,51 @@ export function weatherCondition(code: number, isDay: boolean): WeatherCondition
  * Beobachtungseignung als abgeleiteter Indikator aus Bewölkung, Niederschlag
  * und (falls über dem Horizont) Mondhelligkeit (§28).
  */
-export function observationRating(
-  w: WeatherNow,
-  moonIllumination = 0,
-  moonUp = false
-): ObservationRating {
+function observationRating(w: WeatherNow, moonIllumination = 0, moonUp = false): ObservationRating {
   const moonPenalty = moonUp ? moonIllumination * 30 : 0;
   const score = w.cloudCover + w.precipitationProbability * 0.5 + moonPenalty;
   if (score < 40) return 'good';
   if (score < 90) return 'fair';
   return 'poor';
+}
+
+/** Karte „Wetter“: Lage, Eignung zum Beobachten, Ausblick. `alert` ist der fertige Hinweistext. */
+export function weatherCard(
+  ctx: CardContext,
+  w: WeatherNow | null,
+  loading: boolean,
+  alert: string | null
+): Card {
+  const { t, now, location } = ctx;
+  const clouds = w ? Math.round(w.cloudCover) : 0;
+  const cloud =
+    '<path class="g-ink" stroke-linejoin="round" d="M24 40h20a5.5 5.5 0 0 0 .5-11A8 8 0 0 0 29 31a5 5 0 0 0-5 9z"/>';
+  if (!w) {
+    return {
+      chip: '—',
+      title: t(loading ? 'weather.loading' : 'weather.offline'),
+      glyph: ringGlyph(0, 'g-dim', cloud),
+      rows: [],
+    };
+  }
+  const moon = moonInfo(now, location);
+  const rating = observationRating(w, moon.illumination, moon.elevation > 0);
+  return {
+    chip: t(`weather.${rating}`),
+    hot: rating === 'good',
+    title: `${Math.round(w.temperatureC)} °C, ${t(weatherCondition(w.weatherCode, w.isDay).labelKey)}`,
+    glyph: ringGlyph(
+      clouds / 100,
+      'g-ink',
+      `${cloud}<text class="g-text" x="34" y="52">${clouds}%</text>`
+    ),
+    rows: [
+      [t('weather.clouds'), `${clouds} %`],
+      [t('weather.title'), t(`weather.${rating}`)],
+      [t('weather.rainChance'), `${Math.round(w.precipitationProbability)} %`],
+      [t('weather.view'), `${Math.round(w.visibilityKm)} km`],
+    ],
+    alert: alert ?? undefined,
+    note: t('weather.source', { time: fmtClock(new Date(w.fetchedAt), ctx) }),
+  };
 }
