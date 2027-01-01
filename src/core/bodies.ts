@@ -10,6 +10,16 @@ import { planetPosition } from './planets';
 export const BODY_IDS = ['moon', 'saturn', 'jupiter', 'mars', 'venus', 'mercury'] as const;
 export type BodyId = (typeof BODY_IDS)[number];
 
+/** Dargestellter Radius relativ zur Erdkugel; Kugel und Himmelskarte nutzen dieselben Verhältnisse. */
+export const BODY_RADIUS: Record<BodyId, number> = {
+  moon: 0.066,
+  saturn: 0.043,
+  jupiter: 0.052,
+  mars: 0.036,
+  venus: 0.043,
+  mercury: 0.031,
+};
+
 const position = (id: BodyId, date: Date, loc: GeoLocation): HorizontalCoords =>
   id === 'moon' ? moonInfo(date, loc) : planetPosition(id, date, loc);
 

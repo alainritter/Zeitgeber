@@ -33,7 +33,7 @@ import {
   Vector3,
 } from 'three';
 import type { GeoLocation } from '../core/astro-engine';
-import type { BodyId } from '../core/bodies';
+import { BODY_RADIUS, type BodyId } from '../core/bodies';
 import { surfaceVector, type Vec3 } from '../core/sky-vector';
 import { LAND_MASK } from '../data/land-mask';
 import { escapeHtml } from './html';
@@ -44,15 +44,6 @@ const RAD = Math.PI / 180;
 const HALF = 0.5 / 0.38;
 const R_ORBIT = 0.45 / 0.38;
 const DOTS = 16_000;
-
-const BODY_RADIUS: Record<BodyId, number> = {
-  moon: 0.066,
-  saturn: 0.043,
-  jupiter: 0.052,
-  mars: 0.036,
-  venus: 0.043,
-  mercury: 0.031,
-};
 
 interface GlobeColors {
   bg: string;

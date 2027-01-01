@@ -8,6 +8,7 @@
  * keine einzelnen Provider (Achse B).
  */
 
+import { BODY_IDS, BODY_RADIUS, type BodyId } from '../core/bodies';
 import { paletteForElevation } from '../core/theme-engine';
 import type { CelestialObject } from '../core/types';
 import { azimuthDirKey, type Translator } from '../i18n';
@@ -16,6 +17,10 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const SIZE = 400;
 const C = SIZE / 2;
 const R = 180;
+/** Kartenradius je Einheit von BODY_RADIUS (Mond ≈ 7). */
+const BODY_SCALE = 110;
+
+const isBody = (id: string): id is BodyId => (BODY_IDS as readonly string[]).includes(id);
 
 const el = (tag: string, attrs: Record<string, string | number>): SVGElement => {
   const node = document.createElementNS(SVG_NS, tag);
@@ -146,14 +151,23 @@ export function renderSkyMap(
     } else if (o.kind === 'moon') {
       const illum = (o.metadata?.illumination as number) ?? 0.5;
       const g = el('g', {});
-      g.appendChild(el('circle', { cx: x, cy: y, r: 7, fill: palette.secondary }));
+      const r = BODY_RADIUS.moon * BODY_SCALE;
+      g.appendChild(el('circle', { cx: x, cy: y, r, fill: palette.moon }));
       g.appendChild(
-        el('circle', { cx: x - (1 - illum) * 7, cy: y, r: 7, fill: palette.surface, opacity: 0.55 })
+        el('circle', { cx: x - (1 - illum) * r, cy: y, r, fill: palette.surface, opacity: 0.55 })
       );
       svg.appendChild(g);
       addLabel(svg, x, y, objName(o, t), palette.text);
     } else {
-      svg.appendChild(el('circle', { cx: x, cy: y, r: 4, fill: palette.secondary }));
+      // Uranus, Neptun und Satelliten kennt die Kugel nicht: neutraler Punkt.
+      const body = isBody(o.id) ? o.id : null;
+      const r = body ? BODY_RADIUS[body] * BODY_SCALE : 4;
+      const fill = body ? palette[body] : palette.secondary;
+      svg.appendChild(el('circle', { cx: x, cy: y, r, fill }));
+      if (body === 'saturn') {
+        const ring = { cx: x, cy: y, rx: r * 1.9, ry: r * 0.6, fill: 'none', stroke: fill };
+        svg.appendChild(el('ellipse', { ...ring, transform: `rotate(-17 ${x} ${y})` }));
+      }
       addLabel(svg, x, y, objName(o, t), palette.textDim);
     }
   }
