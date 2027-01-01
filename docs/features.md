@@ -2,14 +2,15 @@
 
 **Ansichten**
 
-| Ansicht      | Beschreibung                                                                                                                                                                                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Zifferblatt  | 24-Stunden-Instrument mit gesetzlicher Skala, Lichtring (Tag, goldene und blaue Stunde, Dämmerung), verdrehter Sonnenzeit-Skala und – bei aktivem Rhythmus – Schlaffenster; in der Mitte eine drehbare 3D-Erde mit Tag-Nacht-Grenze, Ort, Sonne, Mond und Planeten |
-| Himmelskarte | 2D-Allsky-Karte, Zenit in der Mitte, alle Objekte an ihrer realen Position                                                                                                                                                                                         |
-| Objektliste  | „Heute Nacht sichtbar", sortiert nach Höhe, mit Helligkeit und Richtung                                                                                                                                                                                            |
-| Tageslauf    | spielt 24 Stunden in 14 Sekunden ab                                                                                                                                                                                                                                |
-| Mond         | 3D-Mond in seiner heutigen Gestalt, mit Beleuchtung, Auf-/Untergang und den nächsten Hauptphasen                                                                                                                                                                   |
-| Zeitreise    | jeder Zeitpunkt frei wählbar – Vergangenheit wie Zukunft, „Der Himmel bei deiner Geburt"                                                                                                                                                                           |
+| Ansicht      | Beschreibung                                                                                                                                                               |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kugel        | Startansicht: drehbare 3D-Erde mit Tag-Nacht-Grenze, Ort, Sonne, Mond und Planeten; ohne WebGL startet die App mit dem Zifferblatt                                         |
+| Zifferblatt  | 24-Stunden-Instrument mit gesetzlicher Skala, Lichtring (Tag, goldene und blaue Stunde, Dämmerung), verdrehter Sonnenzeit-Skala und – bei aktivem Rhythmus – Schlaffenster |
+| Himmelskarte | 2D-Allsky-Karte, Zenit in der Mitte, alle Objekte an ihrer realen Position                                                                                                 |
+| Objektliste  | „Heute Nacht sichtbar", sortiert nach Höhe, mit Helligkeit und Richtung                                                                                                    |
+| Tageslauf    | spielt 24 Stunden in 14 Sekunden ab                                                                                                                                        |
+| Mond         | 3D-Mond in seiner heutigen Gestalt, mit Beleuchtung, Auf-/Untergang und den nächsten Hauptphasen                                                                           |
+| Zeitreise    | jeder Zeitpunkt frei wählbar – Vergangenheit wie Zukunft, „Der Himmel bei deiner Geburt"                                                                                   |
 
 **Am Himmel**
 

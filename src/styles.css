@@ -596,7 +596,7 @@ button {
   background: currentColor;
 }
 
-/* Zifferblatt mit Kugel */
+/* Ansichten: Kugel, Zifferblatt, Karte, Liste */
 .view-wrap {
   position: relative;
   width: 100%;
@@ -604,11 +604,12 @@ button {
   transition: transform 4s ease;
 }
 
-.view-wrap[data-view='dial'] {
+.view-wrap:is([data-view='globe'], [data-view='dial']) {
   aspect-ratio: 1;
 }
 
-.view-wrap:not([data-view='dial']) > :is(.globe, .globe__play) {
+.view-wrap:not([data-view='globe']) > .globe,
+.view-wrap:is([data-view='map'], [data-view='list']) > .globe__play {
   display: none;
 }
 
@@ -642,13 +643,9 @@ button {
   pointer-events: none;
 }
 
-/* Lage und Größe entsprechen DIAL_CENTER in views/dial.ts. */
 .globe {
   position: absolute;
-  top: 26.163%;
-  left: 26.163%;
-  width: 47.674%;
-  height: 47.674%;
+  inset: 0;
 }
 
 .globe canvas,
@@ -1260,7 +1257,8 @@ button {
   .controls .seg__btn {
     flex: 1;
     padding: 0 4px;
-    letter-spacing: 0.1em;
+    font-size: 11px;
+    letter-spacing: 0;
   }
 
   .stage {
@@ -1309,7 +1307,7 @@ button {
   }
 
   /* Das Instrument nutzt auf dem Handy die volle Bildschirmbreite. */
-  .stage .view-wrap[data-view='dial'] {
+  .stage .view-wrap:is([data-view='globe'], [data-view='dial']) {
     width: calc(100% + 24px);
     margin-inline: -12px;
   }
@@ -1383,7 +1381,7 @@ button {
   }
 }
 
-/* ── Wandmodus (§25): nur Zifferblatt und Uhrzeit ── */
+/* ── Wandmodus (§25): nur Kugel oder Zifferblatt und Uhrzeit ── */
 
 .is-wall .frame {
   justify-content: center;

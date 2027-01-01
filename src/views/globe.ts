@@ -1,5 +1,5 @@
 /**
- * globe — Standort-Kugel in der Mitte des Zifferblatts (three.js).
+ * globe — Ansicht `globe`: Standort-Kugel, Startansicht der App (three.js).
  *
  * Punktraster-Erde mit Tag-Nacht-Grenze; Sonne, Mond und Planeten stehen in ihrer wahren Richtung
  * um die Erde. Ziehen dreht die Kugel, Doppelklick stellt sie zurück. Beschriftungen sind HTML,
@@ -237,7 +237,7 @@ export class Globe {
   private turned = false;
   private locationKey = '';
 
-  /** Wirft, wenn WebGL fehlt — der Aufrufer lässt die Mitte dann leer. */
+  /** Wirft, wenn WebGL fehlt — der Aufrufer zeigt dann das Zifferblatt. */
   constructor(host: HTMLElement) {
     this.view = new View3D(host, HALF);
     this.labels = document.createElement('div');

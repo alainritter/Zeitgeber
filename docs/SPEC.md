@@ -354,7 +354,7 @@ Ansichten abonnieren den `object-bus` und erhalten alle aktiven Objekte. Sie ken
 - **Neue Ansicht** → zeigt automatisch alle Objekte
 - **Fehlerisolierung pro Modul**: Ein ausgefallener Provider entfernt nur seine Objekte aus dem Bus, alle anderen laufen weiter
 - **Capability-Detection**: Ansichten mit Sensoranforderung werden auf Geräten ohne entsprechende Hardware gar nicht erst registriert (Abschnitt 10)
-- **Grundregel Sichtbarkeit**: Das Zifferblatt steht immer zuerst. Die Info-Karten folgen darunter in drei Gruppen (Draußen, Zuhause, Am Himmel) und sind ab Werk eingeschaltet; Onboarding und Menü blenden sie aus. Himmels-Ebenen, Wetterhimmel und Overlays bleiben ab Werk aus.
+- **Grundregel Sichtbarkeit**: Die Hauptansicht (ab Werk die Kugel, umschaltbar aufs Zifferblatt) steht immer zuerst. Die Info-Karten folgen darunter in drei Gruppen (Draußen, Zuhause, Am Himmel) und sind ab Werk eingeschaltet; Onboarding und Menü blenden sie aus. Himmels-Ebenen, Wetterhimmel und Overlays bleiben ab Werk aus.
 - Keine Freischaltungs- oder Lizenzprüfung nötig (Open Source, Abschnitt 36) — das vereinfacht den Core spürbar
 
 ---
@@ -446,7 +446,7 @@ Der Nachtmodus folgt einem echten Nachtsicht-Gedanken: reduzierte Blauanteile, g
 Mit wachsender Modulzahl darf die Hauptoberfläche nicht zur Knopfleiste werden.
 Ein **einzelner Eintrag** öffnet ein Raster aller optionalen Fähigkeits-Panels;
 wer nichts sucht, sieht nichts davon. Das setzt die Grundregel aus Abschnitt 7.4
-in der Oberfläche um: oben das Zifferblatt, darunter die Karten in Gruppen,
+in der Oberfläche um: oben Kugel oder Zifferblatt, darunter die Karten in Gruppen,
 einzeln abschaltbar. Provider-Layer, die eine Ansicht verändern (Planeten, Sterne), bleiben
 als direkte Umschalter — sie sind keine Panels.
 

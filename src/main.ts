@@ -46,7 +46,7 @@ import { deepSkyProvider } from './providers/deep-sky';
 import { satellitesProvider } from './providers/satellites';
 import { satCard, refreshTles } from './features/satellites';
 import { renderCard, type Card, type CardContext } from './views/card';
-import { DIAL_CENTER, renderDial } from './views/dial';
+import { renderDial } from './views/dial';
 import type { Globe } from './views/globe';
 import { moonDiscSvg } from './views/moon-disc';
 import type { MoonSphere } from './views/moon-sphere';
@@ -118,9 +118,9 @@ bus.register(satellitesProvider); // optional, standardmäßig deaktiviert (§7.
 
 const app = document.getElementById('app') as HTMLElement;
 let wall: WallMode;
-type ViewId = 'dial' | 'list' | 'map';
+type ViewId = 'globe' | 'dial' | 'list' | 'map';
 type LayerId = 'planets' | 'stars' | 'deep-sky' | 'satellites';
-let currentView: ViewId = 'dial';
+let currentView: ViewId = 'globe';
 let weather: WeatherNow | null = null;
 // Der Abruf dauert spürbar; ohne eigenes Flag ist "lädt noch" von "kein Wetter
 // am Ort verfügbar" nicht zu unterscheiden — beides wäre sonst `weather === null`.
@@ -524,7 +524,8 @@ app.innerHTML = `
 
     <div class="controls">
       <div class="seg" role="tablist" aria-label="Ansicht">
-        <button class="seg__btn is-active" id="view-dial" role="tab" aria-selected="true" aria-controls="view-wrap" data-i18n="view.dial"></button>
+        <button class="seg__btn is-active" id="view-globe" role="tab" aria-selected="true" aria-controls="view-wrap" data-i18n="view.globe"></button>
+        <button class="seg__btn" id="view-dial" role="tab" aria-selected="false" aria-controls="view-wrap" data-i18n="view.dial"></button>
         <button class="seg__btn" id="view-map" role="tab" aria-selected="false" aria-controls="view-wrap" data-i18n="view.map"></button>
         <button class="seg__btn" id="view-list" role="tab" aria-selected="false" aria-controls="view-wrap" data-i18n="view.list"></button>
       </div>
@@ -896,7 +897,7 @@ function render(now: Date, { cards = true } = {}): void {
   sky?.adaptZones();
 }
 
-/** Ansicht (Achse B): Zifferblatt, Himmelskarte oder Objektliste. */
+/** Ansicht (Achse B): Kugel, Zifferblatt, Himmelskarte oder Objektliste. */
 let viewKey = '';
 function renderView(
   now: Date,
@@ -912,15 +913,14 @@ function renderView(
   }
 ): void {
   const view = $('#view');
-  const isDial = currentView === 'dial';
   $('#view-wrap').dataset.view = currentView;
   $('#t-play').textContent = `${playing ? 'II' : '▶'} ${fmtTime(now, false, location.timeZone)}`;
   $('#t-play').setAttribute('aria-label', t(playing ? 'time.pause' : 'time.play'));
-  if (!isDial) {
+  if (currentView !== 'dial') {
     viewKey = '';
-    view.replaceChildren(
-      currentView === 'map' ? renderSkyMap(objects, t).svg : renderObjectList(objects, t)
-    );
+    if (currentView === 'map') view.replaceChildren(renderSkyMap(objects, t).svg);
+    else if (currentView === 'list') view.replaceChildren(renderObjectList(objects, t));
+    else view.replaceChildren(); // die Kugel hat ihre eigene Ebene (renderGlobe)
     renderOverlayKey(null);
     return;
   }
@@ -972,8 +972,8 @@ function renderView(
 }
 
 // --- 3D (three.js): Standort-Kugel und Mond -----------------------------------
-// Eigenes Paket, nach dem ersten Bild geladen. Ohne WebGL bleibt die Mitte des Zifferblatts leer
-// und der Mond erscheint als gezeichnete Scheibe.
+// Eigenes Paket, nach dem ersten Bild geladen. Ohne WebGL entfällt die Kugel-Ansicht
+// zugunsten des Zifferblatts, und der Mond erscheint als gezeichnete Scheibe.
 
 let globe: Globe | null = null;
 let moonSphere: MoonSphere | null = null;
@@ -986,6 +986,10 @@ async function load3D(): Promise<void> {
     moonSphere = new m.MoonSphere($('#moon-view'));
   } catch (err) {
     console.warn('3D-Ansicht nicht verfügbar:', err);
+  }
+  if (!globe) {
+    $('#view-globe').hidden = true;
+    if (currentView === 'globe') setView('dial');
   }
   rerender();
 }
@@ -1218,7 +1222,7 @@ function tick(): void {
   const now = currentTime();
   const minute = Math.floor(now.getTime() / 60_000);
   // Karte und Liste zeigen auch schnelle Objekte (Satelliten).
-  if (minute !== renderedMinute || currentView !== 'dial') {
+  if (minute !== renderedMinute || currentView === 'map' || currentView === 'list') {
     renderedMinute = minute;
     rerender();
   } else renderSeconds(now);
@@ -1334,24 +1338,20 @@ async function refreshCivilWarnings(): Promise<void> {
 }
 
 async function exportCurrentView(): Promise<void> {
-  const svg = $('#view').querySelector('svg');
-  if (!svg) return; // Listenansicht hat kein Bild
+  const source = currentView === 'globe' ? globe?.snapshot() : $('#view').querySelector('svg');
+  if (!source) return; // Listenansicht hat kein Bild
   const now = currentTime();
   const css = getComputedStyle(document.documentElement);
   const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   const place = placeLabel(location);
   try {
-    const blob = await renderViewToBlob(svg as SVGElement, {
+    const blob = await renderViewToBlob(source, {
       title: t('app.title'),
       caption: `${fmt.format(now)} · ${place}`,
       brand: t('share.brand'),
       bg: css.getPropertyValue('--bg').trim() || '#0B0D12',
       text: css.getPropertyValue('--text').trim() || '#E8E8E8',
       textDim: css.getPropertyValue('--text-dim').trim() || '#8A8F9C',
-      center:
-        currentView === 'dial' && globe
-          ? { ...DIAL_CENTER, draw: () => (globe as Globe).snapshot() }
-          : undefined,
     });
     await shareOrDownload(
       blob,
@@ -1444,6 +1444,7 @@ function setLocation(loc: GeoLocation & { timeZone?: string }, source: LocationS
 function setView(view: ViewId): void {
   currentView = view;
   for (const [id, v] of [
+    ['#view-globe', 'globe'],
     ['#view-dial', 'dial'],
     ['#view-map', 'map'],
     ['#view-list', 'list'],
@@ -1512,6 +1513,7 @@ async function toggleWall(): Promise<void> {
 }
 
 function wireEvents(): void {
+  $('#view-globe').addEventListener('click', () => setView('globe'));
   $('#view-dial').addEventListener('click', () => setView('dial'));
   $('#view-map').addEventListener('click', () => setView('map'));
   $('#view-list').addEventListener('click', () => setView('list'));
@@ -1608,7 +1610,9 @@ function wireEvents(): void {
       '[data-action="outdoor-pin"]'
     ) as HTMLElement | null;
     if (!el) return;
-    setDialOverlay(el.getAttribute('aria-checked') === 'true' ? null : 'outdoor');
+    const pin = el.getAttribute('aria-checked') !== 'true';
+    setDialOverlay(pin ? 'outdoor' : null);
+    if (pin) setView('dial'); // nur dort ist das Angeheftete zu sehen
   });
 
   // Zeitreise (§24)

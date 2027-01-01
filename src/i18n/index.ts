@@ -44,6 +44,7 @@ const de: Dict = {
   'sat.note':
     'Berechnung per SGP4 aus TLE-Bahndaten. Aktuelle Daten von CelesTrak, lokal auf dem Gerät gerechnet.',
   'sat.close': 'Schließen',
+  'view.globe': 'Kugel',
   'view.dial': 'Zifferblatt',
   'view.list': 'Liste',
   'view.map': 'Himmelskarte',
@@ -584,6 +585,7 @@ const en: Dict = {
   'sat.note':
     'Computed via SGP4 from TLE orbit data. Current data from CelesTrak, computed locally on the device.',
   'sat.close': 'Close',
+  'view.globe': 'Globe',
   'view.dial': 'Dial',
   'view.list': 'List',
   'view.map': 'Sky map',

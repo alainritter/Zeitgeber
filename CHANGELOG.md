@@ -16,6 +16,8 @@ Versionierung nach [SemVer](https://semver.org/lang/de/).
 
 - Instrument-Oberfläche: neues Zifferblatt, drehbare 3D-Erde und 3D-Mond (three.js),
   Mond- und Himmelsfeld, Zeitachse mit Lichtabschnitten, Tageslauf zum Abspielen
+- Kugel als eigene Ansicht und Startansicht; das Zifferblatt ist eine separate Ansicht mit
+  Zeiger aus der Mitte
 - Wetter als eigene Karte; Karten in Gruppen (Draußen, Zuhause, Am Himmel), ab Werk an
 
 - Wetterhimmel: Schriftfarbe (`--text`, `--text-dim`) richtet sich je Textbereich nach der

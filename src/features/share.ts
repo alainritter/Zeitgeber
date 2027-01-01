@@ -1,8 +1,8 @@
 /**
  * Fähigkeit `sharing` — Teilen & Export (Spec §33).
  *
- * Hoher Verbreitungswert bei geringem Aufwand. Die aktuelle Ansicht (Zifferblatt
- * oder Himmelskarte) wird direkt aus dem SVG in ein sauberes Bild gerendert —
+ * Hoher Verbreitungswert bei geringem Aufwand. Die aktuelle Ansicht (Kugel,
+ * Zifferblatt oder Himmelskarte) wird direkt in ein sauberes Bild gerendert —
  * kein Bildschirmfoto, dadurch volle Auflösung ohne Bedienelemente. Das Bild
  * trägt dezent Datum, Uhrzeit, Ort und einen kurzen Projekthinweis.
  *
@@ -17,22 +17,26 @@ export interface ShareMeta {
   bg: string;
   text: string;
   textDim: string;
-  /** Bild über der Mitte (Kugel); Lage und Größe als Anteil der Kantenlänge. */
-  center?: { offset: number; size: number; draw: () => HTMLCanvasElement };
 }
 
 const OUT = 800; // Kantenlänge des Exports
 const PAD = 48;
 
-/** Rendert ein SVG-Element in einen PNG-Blob mit Fusszeile. */
-export async function renderViewToBlob(svg: SVGElement, meta: ShareMeta): Promise<Blob> {
+function svgImage(svg: SVGElement): Promise<HTMLImageElement> {
   const clone = svg.cloneNode(true) as SVGElement;
   clone.setAttribute('width', String(OUT));
   clone.setAttribute('height', String(OUT));
   const xml = new XMLSerializer().serializeToString(clone);
-  const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  return loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml));
+}
 
-  const img = await loadImage(svgUrl);
+/** Rendert die Ansicht in einen PNG-Blob mit Fusszeile. */
+export async function renderViewToBlob(
+  source: SVGElement | HTMLCanvasElement,
+  meta: ShareMeta
+): Promise<Blob> {
+  // Die Kugel ohne Umweg über await zeichnen: Ihr WebGL-Puffer gilt nur bis zum nächsten Bild.
+  const img = source instanceof HTMLCanvasElement ? source : await svgImage(source);
 
   const canvas = document.createElement('canvas');
   canvas.width = OUT + PAD * 2;
@@ -43,11 +47,6 @@ export async function renderViewToBlob(svg: SVGElement, meta: ShareMeta): Promis
   ctx.fillStyle = meta.bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(img, PAD, PAD, OUT, OUT);
-  if (meta.center) {
-    const { offset, size, draw } = meta.center;
-    const at = PAD + offset * OUT;
-    ctx.drawImage(draw(), at, at, size * OUT, size * OUT);
-  }
 
   // Fusszeile: Titel + Datum/Ort + Projekthinweis.
   const cx = canvas.width / 2;

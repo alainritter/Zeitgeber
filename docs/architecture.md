@@ -37,7 +37,7 @@ src/
     object-bus.ts        aggregiert aktive Provider, Fehlerisolierung pro Modul
     location.ts          GPS, manuelle Eingabe, lokale Persistenz
   providers/           Achse A – sun, moon, planets, stars, deep-sky, satellites
-  views/               Achse B – dial, sky-map, object-list; card (Gestalt der Info-Karten),
+  views/               Achse B – globe, dial, sky-map, object-list; card (Gestalt der Info-Karten),
                                  globe und moon-sphere (three.js, nachgeladen, Gerüst in scene),
                                  moon-disc (Mond ohne WebGL)
   features/            Achse C – onboarding, wallmode, weather, weather-sky, share, solar-yield,

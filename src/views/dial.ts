@@ -7,7 +7,7 @@
  *  · Lichtring nach Sonnenhöhe (Tag, goldene/blaue Stunde, Dämmerung)
  *  · Sonnenzeit-Skala im Akzent, um den Versatz verdreht (§2)
  *  · Bogen von jetzt bis zum nächsten Lichtwechsel
- *  · Mitte: Platz für die Standort-Kugel (globe.ts), siehe DIAL_CENTER
+ *  · Zeiger von der Mitte zur aktuellen Uhrzeit
  *
  * Reine Funktion von Zustand zu Bild, nicht an den Lebenszyklus gekoppelt — Voraussetzung für
  * Widgets und Wandmodus (§25). Farben als Hex statt CSS-Variablen, damit der Export (share.ts)
@@ -23,12 +23,6 @@ import { escapeHtml } from './html';
 
 const C = 420;
 const VIEW = { min: -10, size: 860 };
-const R_CENTER = 205;
-/** Quadrat für die Kugel, als Anteil der Bildkante (HTML-Ebene und Export). */
-export const DIAL_CENTER = {
-  offset: (C - R_CENTER - VIEW.min) / VIEW.size,
-  size: (2 * R_CENTER) / VIEW.size,
-};
 
 const R_TICKS = 382;
 const R_NUMBERS = 316;
@@ -285,10 +279,11 @@ export function renderDial(state: DialState): SVGElement {
       )
     );
   }
-  tick(R_NEXT, 302, now, p.text, 2);
+  tick(-36, 302, now, p.text, 2);
   const [dx, dy] = polar(302, now);
   const [mx, my] = polar(R_LIGHT, now);
   out.push(
+    `<circle cx="${C}" cy="${C}" r="7" fill="${p.bg}" stroke="${p.text}" stroke-width="2"/>`,
     `<circle cx="${dx}" cy="${dy}" r="6" fill="${p.text}"/>`,
     `<circle cx="${mx}" cy="${my}" r="13" fill="${p.bg}" stroke="${p.accent}" stroke-width="2"/><circle cx="${mx}" cy="${my}" r="3.5" fill="${p.accent}"/>`
   );
